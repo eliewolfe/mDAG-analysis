@@ -26,10 +26,7 @@ except ImportError:
 
 from utilities import partsextractor
 from collections import defaultdict
-try:
-    from supports_beyond_esep import SmartSupportTesting
-except:
-    print("Testing infeasible supports requires pysat.")
+from support_backend import SmartSupportTesting
 from hypergraphs import Hypergraph, LabelledHypergraph, UndirectedGraph, LabelledUndirectedGraph, hypergraph_full_cleanup
 import methodtools
 from directed_structures import LabelledDirectedStructure, DirectedStructure
@@ -144,7 +141,7 @@ class mDAG:
     # ------------------------------------------------------------------
     # The numeric DAG: visible nodes 0..n-1, then one latent per row of as_extended_bit_array (latent n + r is row
     # r: the lexsorted extended simplicial complex, singleton latents included), exactly the numbering that
-    # parents_of_for_supports_analysis hands to supports.py. Every graph computation below (d-separation,
+    # parents_of_for_supports_analysis hands to the support backend. Every graph computation below (d-separation,
     # e-separation, predecessors, descendants, automorphisms) runs on these bitmasks; networkx is kept for plotting.
     # ------------------------------------------------------------------
 
@@ -246,7 +243,7 @@ class mDAG:
     @cached_property
     def parents_of(self) -> List[List[int]]:
         """The parents of each visible node (visible parents, then latents numbered as in parents_masks: the
-        supports.py convention, singleton latents included)."""
+        indexed support convention, singleton latents included)."""
         return [sg.bits_of(int(m)) for m in self.parents_masks[:self.number_of_visible]]
 
     @cached_property

@@ -21,7 +21,7 @@ from directed_structures import DirectedStructure
 from mDAG_advanced import mDAG
 from canonical_forms import CanonicalForms, MAX_FULL_ENUMERATION_NODES
 # from functools import lru_cache
-from supports import explore_candidates
+from support_backend import explore_candidates
 
 def eprint(*args, **kwargs):
     print(*args, file=stderr, **kwargs)

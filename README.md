@@ -8,7 +8,26 @@ This checkout documents **`main`**. The repository maintains [`main`](https://gi
 
 ## Installation
 
-The package is managed with poetry (`poetry install`). Two dependencies deserve a note:
+Clone with `git clone --recurse-submodules https://github.com/eliewolfe/mDAG-analysis.git`, or run
+`git submodule update --init --recursive` in an existing checkout. Run `poetry install` with Poetry 2.2 or newer
+at the repository root. The lockfile installs the pinned `external/classical-supports` checkout as a local
+dependency. Run scripts and tests with `poetry run python` and `poetry run pytest`.
+
+Graph methods such as `mDAG.support_testing_instance` retain their indexed NumPy interface. For direct use,
+import `SupportTester`, `SupportTesting`, `SmartSupportTesting`, `CumulativeSupportTesting`, `one_off` and the
+separation filters from `support_backend`. This replaces the former `supports` and `supports_beyond_esep`
+modules. Ordinary decisions use the district solver. Model-returning calls and custom causal symmetries keep
+their explicit indexed response-table clauses. The standalone package also exposes replayable certificates
+through `classical_supports.decide` and `classical_supports.verify_decision`. Run
+`poetry run python example_of_testing_supports.py triangle` for the named model and core example, or select
+`separation` to run the d-separation and e-separation examples.
+
+The support regression suite compares verdicts, catalogue IDs and ordering, filters, mixed cardinalities, and
+partial supports against a frozen snapshot. Set `MDAG_SUPPORTS_REFERENCE` to a checkout of upstream revision
+`361c9f900542a40f33d78ec4175ab203c6059b5b` to regenerate that snapshot in a separate interpreter and compare
+it in the same run. CI runs both checks on Python 3.12.
+
+Two optional dependencies are available.
 
 * `numba` (optional group `jit`, `poetry install --with jit`) compiles the kernels of `semigraphoid.py`: the
   semigraphoid closure, the default certificate engine of the Fritz piggyback (manuscript Section 7), and the

@@ -2,7 +2,7 @@ from __future__ import absolute_import
 from hypergraphs import Hypergraph
 from directed_structures import DirectedStructure
 from mDAG_advanced import mDAG
-from supports_beyond_esep import SmartSupportTesting
+from support_backend import SmartSupportTesting
 
 
 list_shashaank=[[['', '', '', 'AC', 'AB'], 'BCDE'],

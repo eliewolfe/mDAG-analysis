@@ -1,0 +1,3 @@
+[submodule "external/classical-supports"]
+	path = external/classical-supports
+	url = https://github.com/PI-QF/classical-supports.git

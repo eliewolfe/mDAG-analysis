@@ -2,7 +2,7 @@ from __future__ import absolute_import
 from metagraph_advanced import Observable_unlabelled_mDAGs
 from quantum_mDAG import as_classical_QmDAG
 import gc
-from supports import explore_candidates
+from support_backend import explore_candidates
 # from the_7_hard_graphs import the_7_hard_graphs
 # the_7_hard_ids = set(m.unique_unlabelled_id for m in the_7_hard_graphs)
 

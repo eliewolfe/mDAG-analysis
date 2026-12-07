@@ -16,8 +16,7 @@ from functools import cached_property
 
 from collections import defaultdict
 from operator import itemgetter
-from supports import SupportTesting
-from supports_beyond_esep import SmartSupportTesting
+from support_backend import SmartSupportTesting, SupportTesting
 
 
 class mDAG:

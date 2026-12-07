@@ -1,0 +1,15 @@
+{
+  "filters": [[12,14,20,21,28,29],[12,14,20,21,28,29],[10]],
+  "graph-chain": [10,28,29],
+  "mixed": [[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true]],
+  "observed-only-parent": [[false,true],[true,true],[true,true],[true,true],[true,true],[false,true],[false,true],[false,true],[false,false],[false,false]],
+  "one-off": [false,true,false],
+  "perfect-prediction": [20,21,28,29],
+  "separate": [[true,true],[true,true],[false,true],[false,true],[true,true],[true,true],[false,false],[false,true],[false,true],[false,true]],
+  "shared-catalogue": [[6],[],[],[]],
+  "shared-response-tables": [false,false],
+  "topologically-unordered": [[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true]],
+  "triangle": [[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[false,true],[true,true],[true,true],[true,true],[true,true],[false,true],[true,true],[true,true],[true,true],[false,true],[true,true],[true,true],[false,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true],[false,false],[false,true],[true,true],[true,true],[false,false],[true,true],[false,true],[false,false],[false,true],[false,true],[false,true],[true,true],[true,true],[false,true],[false,true],[false,true],[false,true],[true,true],[false,true],[false,false],[false,true],[false,true],[false,false],[true,true],[false,true],[true,true],[true,true],[false,true],[false,true],[false,true],[true,true],[false,true],[false,false],[false,true],[true,true],[true,true],[false,true],[true,true],[false,true],[false,true],[false,true],[true,true],[false,true],[false,true],[false,true],[false,true],[true,true],[true,true],[true,true],[true,true],[true,true],[true,true]],
+  "triangle-catalogue": [[10,14,29],[14,29],[14,21,28,29],[14,21,28,29]],
+  "unequal-catalogue": [[8,9,11],[9,11],[9,11],[9,11]]
+}
