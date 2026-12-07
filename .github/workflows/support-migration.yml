@@ -1,0 +1,30 @@
+name: Support migration
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: eliewolfe/mDAG-analysis
+          ref: 361c9f900542a40f33d78ec4175ab203c6059b5b
+          path: reference
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'poetry>=2.2,<3'
+      - run: poetry install
+      - run: poetry run pytest -q
+        env:
+          MDAG_SUPPORTS_REFERENCE: ${{ github.workspace }}/reference

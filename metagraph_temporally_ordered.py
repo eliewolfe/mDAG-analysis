@@ -17,7 +17,7 @@ from functools import cached_property
 from hypergraphs import Hypergraph
 from directed_structures import DirectedStructure
 from mDAG_advanced import mDAG
-from supports import explore_candidates
+from support_backend import explore_candidates
 
 def eprint(*args, **kwargs):
     print(*args, file=stderr, **kwargs)

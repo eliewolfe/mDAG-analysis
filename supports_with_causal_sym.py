@@ -1,5 +1,5 @@
 import itertools
-from supports import SupportTester
+from support_backend import SupportTester
 import numpy as np
 import numpy.typing as npt
 import methodtools

@@ -1,4 +1,4 @@
-"""The support-testing pipeline (supports.py, supports_beyond_esep.py, radix.py): the SAT feasibility test against a
+"""The support-testing pipeline (support_backend.py, radix.py): the SAT feasibility test against a
 brute-force oracle on small graphs, and one regression per finding of the October 2026 review (symmetry tables with
 mixed cardinalities, coherent relabelling, the verdict of model-returning calls, stale selector ids, radix limits,
 the causal-symmetry tester, one_off's definite events, solver options on the early-exit scan)."""
@@ -9,8 +9,8 @@ import pytest
 from pysat.solvers import NoSuchSolverError
 
 import radix
-from supports import SupportTester, SupportTesting, one_off, verdict
-from supports_beyond_esep import SmartSupportTesting
+from support_backend import SupportTester, SupportTesting, one_off, verdict
+from support_backend import SmartSupportTesting
 
 TRIANGLE = ([3, 4], [4, 5], [3, 5])          # visible 0, 1, 2; one latent per pair
 SHARED = ([2], [2])                           # two visible nodes with one common latent

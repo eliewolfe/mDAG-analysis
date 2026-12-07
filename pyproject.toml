@@ -2,20 +2,19 @@
 name = "mDAG-analysis"
 version = "0.0.1"
 description = "Code to find mDAG equivalence classes"
+package-mode = false
 authors = ["Elie Wolfe <elupus@gmail.com>"]
 
 [tool.poetry.dependencies]
-python = ">=3.11"
+python = ">=3.11,<4"
 progressbar2 = "^4.0.0"
 numpy = "^2.0.0"
 scipy = "^1.9.1"
-python-sat = {extras = ["pblib", "aiger"], version = "^0.1.7-alpha.19"}
+classical-supports = {path = "external/classical-supports", extras = ["mdag"], develop = true}
 networkx = "^3.0.0"
 more-itertools = "^8.14.0"
 methodtools = "^0.4.5"
 matplotlib = "^3.5.3"
-
-[tool.poetry.dev-dependencies]
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
@@ -35,7 +34,7 @@ optional = true
 
 [tool.poetry.group.lp.dependencies]
 # Entropy-vector LPs for the entropic Fritz piggyback (Mosek Optimizer API; needs a licence).
-mosek = "^11.0"
+mosek = {version = "^11.0", python = "<3.15"}
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
