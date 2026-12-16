@@ -1,7 +1,8 @@
 """
 Breadth-first search over causal structures connected by piggyback tricks.
 
-A *piggyback* maps a QmDAG G to a QmDAG G' such that a quantum-classical (QC) gap in G' implies a QC gap in G. Every
+A piggyback reduces a target to a familiar graph. A quantum-classical gap on the familiar graph proves a gap
+on the target, subject to any witness requirements. Cardinality steps end at a specific seed experiment. Every
 transition is recorded with its provenance (which trick, with which parameters, from which structure), so that each
 discovered gap comes with a human-readable certificate, and so that reachability restricted to any subset of tricks is
 a cheap graph query over the recorded transitions. Structures are identified up to relabelling by their unlabelled id;
@@ -21,6 +22,8 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Callable, Dict, FrozenSet, Iterable, List, Optional, Set, Tuple
 
 from quantum_mDAG import QmDAG
+import cardinality_fritz as CF
+from known_QC_gaps import SEEDS
 
 if TYPE_CHECKING:   # pragma: no cover
     from equivalence_classes import ClassIndex
@@ -49,6 +52,7 @@ PIGGYBACK_VERSIONS: Dict[str, int] = {
     'naive_marginalization': 1,
     'teleportation_marginalization': 1,
     'degradation': 1,                  # quantum source to classical source (lookup only)
+    CF.TRICK: 1,                       # prediction through a binary message, tied to a seed witness
     'Fritz': 8,                        # 1 original; 2 common/others; 3 predictors removed soundly; 4 unified trick:
                                        #   d-separation first, LP (relabel targets) on failure, both predictor modes;
                                        #   5 one deletion per (target, predictor set), no noise-only deletions,
@@ -150,7 +154,8 @@ Stage = Tuple[str, Dict[str, Callable], bool, Optional[FrozenSet[str]], bool]   
 def default_stages(max_visible: int = 5, with_entropic: bool = True, with_split_predictors: bool = True,
                    max_predictors: int = 1, districts_check: bool = False, strict_conditioning: bool = True,
                    pool: str = 'siblings', allow_descendants: bool = False, max_targets: Optional[int] = None,
-                   lp_markov_target: bool = False, engine: Optional[str] = None) -> List[Stage]:
+                   lp_markov_target: bool = False, engine: Optional[str] = None,
+                   with_cardinality: bool = True) -> List[Stage]:
     """The cascade (manuscript 9.1), cheapest first; each stage runs only on the inputs the earlier ones left
     unproven, and every structure proven in a stage is a known gap for the next.
     (1) The elementary reductions, closed over everything reachable from every input.
@@ -166,6 +171,7 @@ def default_stages(max_visible: int = 5, with_entropic: bool = True, with_split_
     engine='lp', both with engine='both'), single targets only, each root stopping at its first success (early
     exit); with_entropic=False omits them. The engine tries the `relabel` target set only (lp_markov_target=True
     turns the `markov` set back on; it never decided an input in the four-node census).
+    (11) Cardinality-aware prediction with a certified seed witness. No LP is required.
     The predictor pool of the certified stages is the latent siblings of the target that are not its visible parents
     nor its descendants (`pool`); allow_descendants=True keeps the descendants (the experiment of manuscript 8.10).
     Joint predictor sets are available (max_predictors) but off; max_targets bounds the joint target sets."""
@@ -195,6 +201,8 @@ def default_stages(max_visible: int = 5, with_entropic: bool = True, with_split_
                            fritz_tricks(predictor_mode=predictor_mode, target_modes=(target_mode,), lp_only=True, pool=pool,
                                         **common),
                            True, reductions, True))
+    if with_cardinality:
+        stages.append((CF.STAGE, CF.cardinality_tricks(SEEDS), True, reductions, False))
     return stages
 
 
@@ -203,7 +211,7 @@ MARGINALIZATION_TRICKS = frozenset({'naive_marginalization', 'teleportation_marg
 # For the report, "provable with T" uses the tricks in the group, and "provable only via T" removes just the trick
 # itself from the full set. The Fritz trick is only meaningful together with marginalization (its outputs are
 # typically larger than the original and need to be reduced), so its group includes the marginalizations.
-FRITZ_TRICKS_ALL = frozenset({'Fritz'})
+FRITZ_TRICKS_ALL = frozenset({'Fritz', CF.TRICK})
 LOOKUP_TRICKS = frozenset({'degradation', 'upward'})   # always allowed: part of what "known" means
 # "Provable with T alone" and "provable only via T" are reported for the elementary reductions only; the expensive
 # trick is assessed by the cumulative ladder. The lookups (degradation, upward) are part of every group; 'identity'
@@ -238,6 +246,7 @@ class ClosureExplorer:
                  max_states: int = 200000, lookup_tricks: Optional[Dict[str, Callable]] = None,
                  index: Optional["ClassIndex"] = None) -> None:
         self.tricks = dict(tricks)
+        self.cardinality_rule = tricks.get(CF.TRICK)
         self.index = index
         if lookup_tricks is None:   # the defaults: degradation, plus whatever the class index contributes (upward)
             lookup_tricks = {'degradation': degradation, **(index.lookup_tricks() if index is not None else {})}
@@ -373,6 +382,8 @@ class ClosureExplorer:
 
     def begin_stage(self, name: str, extra_tricks: Dict[str, Callable]) -> None:
         """Records a new stage (for certificate preference and per-stage counts); idempotent per name."""
+        if CF.TRICK in extra_tricks:
+            self.cardinality_rule = extra_tricks[CF.TRICK]
         if name not in self.stage_names:
             self.stage_names.append(name)
             self.stage_tricks.append(self.stage_tricks[-1] | frozenset(extra_tricks))
@@ -630,8 +641,22 @@ def group_seeds_by_key(key: Callable[[QmDAG], UnlabelledId], seeds: Dict[str, Qm
     return {k: '+'.join(sorted(names)) for k, names in by_key.items()}
 
 
+def terminal_seed(chain, fallback):
+    """Do not attribute a bounded witness to every member of its seed class."""
+    if chain and chain[-1].trick == CF.TRICK:
+        return dict(chain[-1].params)['seed']
+    return fallback
+
+
 def _seed_keys(explorer: ClosureExplorer, seeds: Dict[str, QmDAG], known: Optional[Dict[str, UnlabelledId]]) -> Dict[UnlabelledId, str]:
     """key -> name of the known gap: the seeds (group_seeds_by_key) and the extra known gaps by key."""
+    # A recorded terminal step requires its actual seed experiment.
+    # An equivalent graph reinstated as a goal cannot take its place.
+    if explorer.cardinality_rule is not None:
+        active = {tuple(CF.certificate(w)) for w in CF.active_witnesses(seeds)}
+        if any(t.trick == CF.TRICK and t.params[1:] not in active
+               for steps in explorer.edges.values() for t in steps):
+            raise ValueError("A recorded cardinality witness is unavailable. Re-run prove_gaps with the new seeds.")
     seed_ids = group_seeds_by_key(explorer.key, seeds)
     seed_ids.update({gid: name for name, gid in (known or {}).items()})
     return seed_ids
@@ -653,7 +678,7 @@ def prove_gaps(inputs: Iterable[QmDAG], seeds: Dict[str, QmDAG], tricks: Optiona
     if stages is None:
         stages = [('base', dict(tricks), False, None, False)] if tricks is not None \
             else default_stages(max_visible=max_visible, with_entropic=with_entropic)
-    name, first = stages[0][0], stages[0][1]
+    name, first = stages[0][0], CF.bind(stages[0][1], seeds)
     explorer = ClosureExplorer(first, max_visible=max_visible, index=index)
     explorer.stage_names[0] = name
     t0 = time.time()
@@ -693,6 +718,7 @@ def add_stage(report: GapReport, extra_tricks: Dict[str, Callable],
     known = report.known if known is None else known
     if seeds is not report.seeds or inputs is not report.inputs or known is not report.known:
         report = build_report(explorer, inputs, seeds, _trick_groups_for(explorer, trick_groups), known=known)
+    extra_tricks = CF.bind(extra_tricks, seeds)
     roots = list(dict.fromkeys(report.remaining)) if roots_only else list({explorer.key(g): g for g in inputs}.values())
     explorer.begin_stage(name, extra_tricks)   # the stage is counted even when nothing is left to expand
     goals = set(_seed_keys(explorer, seeds, known)) if early_exit else None
@@ -756,7 +782,7 @@ def build_report(explorer: ClosureExplorer, inputs: List[QmDAG], seeds: Dict[str
                     continue
                 last = chain[-1].target
                 proven[gid] = chain + proven.get(last, [])
-                seed_hit[gid] = seed_ids.get(last, seed_hit.get(last))
+                seed_hit[gid] = terminal_seed(proven[gid], seed_ids.get(last, seed_hit.get(last)))
             goals.add(gid)
             pending.discard(gid)
             progressed = True
@@ -788,7 +814,9 @@ def predictor_mode_of(t: Transition) -> Optional[str]:
 
 
 def certificate_of(t: Transition) -> Optional[str]:
-    """'parent', 'dsep', 'semigraphoid' or 'entropic' for a Fritz transition, None otherwise."""
+    """The Fritz certificate, including 'cardinality' for a bounded experiment, or None."""
+    if t.trick == CF.TRICK:
+        return 'cardinality'
     return dict(t.params).get('certificate') if t.trick == 'Fritz' else None
 
 
@@ -812,16 +840,19 @@ def beyond_dsep(t: Transition) -> bool:
 # The cascade, cheapest first: (stage name, predicate "this transition belongs to this rung or an earlier one").
 # `default_stages` runs exactly these stages: the parent piggyback, the four d-separation stages, then the four
 # semigraphoid-closure stages (the LP with engine='lp'), so a stage's cumulative count coincides with its rung of the
-# ladder (the slow test checks it). A rung is ('parent', None, None) or (closure, target_mode, predictor_mode).
+# ladder (the slow test checks it). The parent and cardinality rungs have no target or predictor mode.
 PARENT_RUNG = ('parent', None, None)
+CARDINALITY_RUNG = ('cardinality', None, None)
 _RUNGS = [PARENT_RUNG] + [(closure, target_mode, predictor_mode) for closure in (False, True)
                           for target_mode, predictor_mode in
-                          (('unsplit', 'unsplit'), ('unsplit', 'split'), ('split', 'unsplit'), ('split', 'split'))]
+                          (('unsplit', 'unsplit'), ('unsplit', 'split'), ('split', 'unsplit'), ('split', 'split'))] + [CARDINALITY_RUNG]
 
 
 def rung_of(t: Transition) -> Tuple:
     """The rung a Fritz transition belongs to. A transition without the mode params (an older record) sits on the
     cheapest rung of its certificate."""
+    if t.trick == CF.TRICK:
+        return CARDINALITY_RUNG
     if certificate_of(t) == 'parent':
         return PARENT_RUNG
     return (beyond_dsep(t), target_mode_of(t) or 'unsplit', predictor_mode_of(t) or 'unsplit')
@@ -844,6 +875,8 @@ PARENT_STAGE_NAME = 'Fritz, parent predictor'
 
 def _rung_name(closure, target_mode: Optional[str], predictor_mode: Optional[str], engine: Optional[str] = None) -> str:
     """Stage name; the beyond-d-separation stages name the engine that runs them (the closure by default)."""
+    if closure == 'cardinality':
+        return CF.STAGE
     if closure == 'parent':
         return PARENT_STAGE_NAME
     beyond = _ENGINE_LABEL.get(engine, 'beyond d-separation')

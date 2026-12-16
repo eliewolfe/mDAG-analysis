@@ -11,84 +11,33 @@ Usage: python "Special Applications/census_breakdowns.py" [--no-entropic] [--eng
 import os
 import sys
 import time
-from typing import Callable, Dict, List, Optional, Set
+from typing import Callable, Dict, Set
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(_HERE))
 sys.path.insert(0, _HERE)
 
-from known_QC_gaps import SEEDS  # noqa: E402
-from qc_gap_search import (ClosureExplorer, Transition, GapReport, fritz_tricks, add_stage, render_certificate,  # noqa: E402
-                           LADDER, _fixpoint_if, is_fritz_type)
+from qc_gap_search import (Transition, GapReport, fritz_tricks, add_stage, render_certificate,  # noqa: E402
+                           LADDER, _fixpoint_if, is_fritz_type, terminal_seed)
 from proving_QC_Gaps import run_search, print_report  # noqa: E402
 
 Predicate = Callable[[Transition], bool]
 
 
-def _goals(report: GapReport) -> Dict:
-    return dict(report.seed_keys)
-
-
-def _path(explorer: ClosureExplorer, root, goals: Set, keep: Predicate) -> Optional[List[Transition]]:
-    """Shortest chain of transitions satisfying `keep` from root to a goal."""
-    from collections import deque
-    if root in goals:
-        return []
-    parent: Dict = dict()
-    frontier = deque([root])
-    seen = {root}
-    while frontier:
-        current = frontier.popleft()
-        for t in explorer.edges.get(current, ()):
-            if not keep(t) or t.target in seen:
-                continue
-            seen.add(t.target)
-            parent[t.target] = t
-            if t.target in goals:
-                chain = []
-                node = t.target
-                while node != root:
-                    chain.append(parent[node])
-                    node = parent[node].source
-                return list(reversed(chain))
-            frontier.append(t.target)
-    return None
-
-
-def full_certificate(report: GapReport, gid, keep: Predicate, proven: Optional[Set] = None) -> Optional[List[Transition]]:
-    """Shortest chain under `keep` to a seed or to another proven input, chained down to a seed. `proven` is the
-    set of inputs provable under `keep` (computed if not given)."""
-    goals = _goals(report)
-    if proven is None:
-        proven = _fixpoint_if(report, keep)
-
-    def rec(node, excluded: Set):
-        known = set(goals) | (proven - excluded)
-        chain = _path(report.explorer, node, known, keep)
-        if chain is None:
-            return None
-        last = chain[-1].target
-        if last in goals:
-            return chain
-        rest = rec(last, excluded | {node})
-        return None if rest is None else chain + rest
-    return rec(gid, {gid})
-
-
-def show_examples(report: GapReport, lost: Set, keep: Predicate, title: str, limit: int = 3) -> None:
-    goals = _goals(report)
-    print(f"\n==== {title}: {len(lost)} inputs lost")
-    proven = _fixpoint_if(report, keep)
+def show_examples(report: GapReport, classes: Set, keep: Predicate, title: str, limit: int = 3) -> None:
+    goals = set(report.seed_keys)
+    print(f"\n==== {title}: {len(classes)} inputs")
     chains = []
-    for gid in sorted(lost):
-        chain = full_certificate(report, gid, keep, proven)
+    for gid in sorted(classes):
+        chain = report.explorer.path(gid, goals, keep=keep)
         if chain is not None:
             chains.append((len(chain), report.explorer.representatives[gid].number_of_visible, gid, chain))
     chains.sort(key=lambda x: (x[0], x[1], x[2]))
     for _, _, gid, chain in chains[:limit]:
         print("--- input (unlabelled id %s):" % (gid,))
         print("    " + report.explorer.representatives[gid].as_string.replace("\n", "\n    ").rstrip())
-        print(render_certificate(report.explorer, chain, goals[chain[-1].target]))
+        seed = terminal_seed(chain, report.seed_keys[chain[-1].target if chain else gid])
+        print(render_certificate(report.explorer, chain, seed))
 
 
 def examples(with_entropic: bool = True, engine=None) -> None:
@@ -112,7 +61,8 @@ def examples(with_entropic: bool = True, engine=None) -> None:
     previous = _fixpoint_if(report, LADDER[0][1])
     for name, keep in LADDER[1:]:
         proven = _fixpoint_if(report, keep)
-        show_examples(report, proven - previous, keep, f"new at rung {name}", limit=3)
+        new = proven - previous
+        show_examples(report, new, keep, f"new at rung {name}", limit=len(new))
         previous = proven
 
     known = report.proven_structure_ids()

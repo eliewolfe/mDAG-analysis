@@ -1,6 +1,6 @@
 # Piggybacks for quantum-classical gaps
 
-> Branch: **`main`**. This document describes this branch's rules and results. See the [branch guide](../BRANCHES.md) for the differences between the two maintained branches.
+> The [branch guide](../BRANCHES.md) describes the maintained branches. The census here includes cardinality-aware Fritz prediction ([7.10](#710-cardinality-aware-fritz-prediction)).
 
 *What each structural transformation in this repository proves, why it is sound, what it contributes to the four-node census, and where it lives in the code.*
 
@@ -9,11 +9,11 @@
 * For the results, read Section [1](#1-results-the-four-node-census): which classes of four-node structures are proven to have a quantum-classical gap, and which transformation proves what.
 * For the vocabulary, read Section [0](#0-setting): structures, piggybacks, the two directions of every proof, and the names the code uses. Its last subsection, [0.8](#08-glossary), is a glossary.
 * Sections 2 to 5 present the elementary transformations, one per section, each with its statement, its proof and its place in the code.
-* Sections 6 to 8 present the Fritz piggyback: the mechanism, the theorem and worked examples (6), the stronger test by conditional independences (7), and how the search applies it (8).
+* Sections 6 to 8 present Fritz prediction. Section [6](#6-the-fritz-piggyback-fritz) gives the mechanism and examples. Section [7](#7-the-semigraphoid-closure-certificate-for-the-fritz-piggyback-semigraphoidpy-qmdag_semigraphoid_certificate) introduces the conditional independence test and the cardinality argument. Section [8](#8-the-fritz-search-procedure-qmdagfritz_steps-qc_gap_searchfritz_tricks) describes the search.
 * Section [9](#9-search-certificates-and-the-four-node-census-qc_gap_searchpy-special-applicationsproving_qc_gapspy) describes how the census is run, how to reproduce it and how to read its record. Section [10](#10-open-questions) lists what remains open.
 * [Appendix A](#appendix-a-the-piggybacks-in-reverse) discusses the transformations in reverse. [Appendix B](#appendix-b-the-entropic-lp-as-an-alternative-certificate-engine-entropic_lppy-qmdag_entropic_certificate) presents the entropic linear program, the alternative to the test of Section [7](#7-the-semigraphoid-closure-certificate-for-the-fritz-piggyback-semigraphoidpy-qmdag_semigraphoid_certificate). [Appendix C](#appendix-c-five-nodes-the-two-metagraphs-and-their-counts) gives the counts of structures and classes on five nodes.
 
-Two companion notes: [open_classes.md](open_classes.md) on how the 46 open classes relate, and [kpc_figure4_vs_code.md](kpc_figure4_vs_code.md) on the KPC structure and on why the search uses prediction and not perfect correlation.
+The [illustrated proof of cardinality-aware Fritz prediction](cardinality-aware-fritz/cardinality-aware-fritz.pdf) follows a Bell experiment through both directions of the proof. [Open classes](open_classes.md) discusses the 41 remaining classes. The [KPC comparison](kpc_figure4_vs_code.md) explains why the search needs only one direction of prediction.
 
 <details><summary><b>Contents</b></summary>
 
@@ -55,6 +55,7 @@ Two companion notes: [open_classes.md](open_classes.md) on how the 46 open class
   - [7.7 Theorem (semigraphoid closure certificate)](#77-theorem-semigraphoid-closure-certificate)
   - [7.8 Further examples from the census](#78-further-examples-from-the-census)
   - [7.9 Strength, agreement with the LP, and cost](#79-strength-agreement-with-the-lp-and-cost)
+  - [7.10 Cardinality-aware Fritz prediction](#710-cardinality-aware-fritz-prediction)
 - [8. The Fritz search procedure (`QmDAG.fritz_steps`, `qc_gap_search.fritz_tricks`)](#8-the-fritz-search-procedure-qmdagfritz_steps-qc_gap_searchfritz_tricks)
   - [8.1 The pool and its order (`QmDAG.fritz_pool`, `QmDAG.fritz_targets`)](#81-the-pool-and-its-order-qmdagfritz_pool-qmdagfritz_targets)
   - [8.2 What a predictor sees, and the deletion it dictates (`QmDAG.fritz_deletion`)](#82-what-a-predictor-sees-and-the-deletion-it-dictates-qmdagfritz_deletion)
@@ -64,8 +65,9 @@ Two companion notes: [open_classes.md](open_classes.md) on how the 46 open class
   - [8.6 Modes and the surgery (`QmDAG._restrict_targets`, `QmDAG.fritz_realise`)](#86-modes-and-the-surgery-qmdag_restrict_targets-qmdagfritz_realise)
   - [8.7 Two kinds of stage: d-separation breadth-first, then the semigraphoid closure with early exit](#87-two-kinds-of-stage-d-separation-breadth-first-then-the-semigraphoid-closure-with-early-exit)
   - [8.8 What the procedure decides, and what it does not](#88-what-the-procedure-decides-and-what-it-does-not)
-  - [8.9 The six classes that need a Fritz step](#89-the-six-classes-that-need-a-fritz-step)
+  - [8.9 Six classes proven by the ordinary Fritz stages](#89-six-classes-proven-by-the-ordinary-fritz-stages)
   - [8.10 Experiment: descendants as predictors](#810-experiment-descendants-as-predictors)
+  - [8.11 Searching with witness cardinalities](#811-searching-with-witness-cardinalities)
 - [9. Search, certificates and the four-node census (`qc_gap_search.py`, `Special Applications/proving_QC_Gaps.py`)](#9-search-certificates-and-the-four-node-census-qc_gap_searchpy-special-applicationsproving_qc_gapspy)
   - [9.1 The cascade and the deeper census](#91-the-cascade-and-the-deeper-census)
   - [9.2 Reading the tables, and why the seeds matter](#92-reading-the-tables-and-why-the-seeds-matter)
@@ -75,7 +77,7 @@ Two companion notes: [open_classes.md](open_classes.md) on how the 46 open class
   - [9.6 Bookkeeping: the explorer, the cache and the record](#96-bookkeeping-the-explorer-the-cache-and-the-record)
   - [9.7 Reproducing the results](#97-reproducing-the-results)
 - [10. Open questions](#10-open-questions)
-  - [10.1 The 46 open classes](#101-the-46-open-classes)
+  - [10.1 The 41 open classes](#101-the-41-open-classes)
   - [10.2 Open questions](#102-open-questions)
   - [10.3 Variants tried, settled or left out](#103-variants-tried-settled-or-left-out)
 - [Appendix A. The piggybacks in reverse](#appendix-a-the-piggybacks-in-reverse)
@@ -120,7 +122,7 @@ The **effective DAG** of a QmDAG ([`QmDAG.effective_DAG_data`](../quantum_mDAG.p
 
 ### 0.2 Piggybacks
 
-A **piggyback** is a map $G\mapsto G'$ together with a proof of
+A **piggyback** reduces a target graph $G$ to a familiar graph $G'$ with a proof of
 
 ```math
 \mathcal Q(G')\not\subseteq\mathcal C(G')\;\Longrightarrow\;\mathcal Q(G)\not\subseteq\mathcal C(G).
@@ -128,12 +130,14 @@ A **piggyback** is a map $G\mapsto G'$ together with a proof of
 
 Every proof in this document has the same two halves.
 
-* **The quantum direction.** A quantum model of $G$ can produce every quantum distribution of $G'$ in disguise. Given $P'\in\mathcal Q(G')\setminus\mathcal C(G'),$ build $P\in\mathcal Q(G)$ from which $P'$ is recovered by a fixed operation $\pi$ (a marginal, a conditional, a coarse-graining, or the identity): $\pi(P)=P'.$ The construction may give $P$ extra observable properties, such as one node perfectly predicting another.
+* **The quantum direction.** Implement the required witness of the familiar graph on the target. Given $P'\in\mathcal Q(G')\setminus\mathcal C(G'),$ build $P\in\mathcal Q(G)$ from which $P'$ is recovered by a fixed operation $\pi$ (a marginal, a conditional, a coarse-graining, or the identity): $\pi(P)=P'.$ The construction may give $P$ extra observable properties, such as one node perfectly predicting another.
 * **The classical direction.** If $P$ were classical in $G,$ then $P'$ would be classical in $G'.$ Show that every classical model of $G$ for a distribution with those observable properties yields a classical model of $G'$ for $\pi(P).$
 
 Then $P\in\mathcal C(G)$ would give $P'=\pi(P)\in\mathcal C(G'),$ a contradiction, so $P\in\mathcal Q(G)\setminus\mathcal C(G).$ Below, the *constructed distribution* is a $P$ that the quantum direction produces.
 
-All piggybacks here are **caveat-free**: the hypothesis is a QC gap of $G'$ as a structure, with no side condition on the gap-witnessing distribution. This is what lets them be composed in any order and searched as a closure (Section [9](#9-search-certificates-and-the-four-node-census-qc_gap_searchpy-special-applicationsproving_qc_gapspy)). Structures are identified up to relabelling by [`unique_unlabelled_id`](../quantum_mDAG.py#L177), and every count in this document is a count of distinct structures up to relabelling.
+The transformations are **QC-gap-non-decreasing** in the direction from the familiar graph to the target, abbreviated **gap-preserving**. Ordinary steps work with any witness on the familiar graph, so the search can compose them using just a proven gap. The cardinality-aware step ([7.10](#710-cardinality-aware-fritz-prediction)) additionally requires a witness with specified support bounds and roles. The census discharges that requirement at a named seed. The resulting gap on the target can then be used by any ordinary step.
+
+Structures are identified up to relabelling by [`unique_unlabelled_id`](../quantum_mDAG.py#L177). Unless stated otherwise, a count of structures counts each unlabelled structure once.
 
 ### 0.3 Two general facts
 
@@ -152,7 +156,7 @@ Hence $\mathcal Q(G')\not\subseteq\mathcal C(G')$ implies $\mathcal Q(G)\not\sub
 
 **What the piggyback says.** This is the facet counterpart of (F1) and the only piggyback that changes no edge and no node. It says that a QC gap is **monotone under upgrading sources**: the structures worth recording are the *weakest* ones, with as many facets classical as the gap allows, and every structure above them in the upgrade order is a gap for free.
 
-**Example.** Take G(3) of [6.10](#610-example-a-split-predictor-and-a-split-target-worked-out-in-full), written with the copy 3′ relabelled 3: 0→1→2; Q{0,1}, Q{0,2}, C{0,1,3}, C{0,1,2}. It has a gap (one teleportation marginalization to [`QG_Instrumental_C`](../known_QC_gaps.py#L41)), hence so do
+**Example.** Take G(3) of [6.10](#610-example-a-split-predictor-and-a-split-target-worked-out-in-full), written with the copy 3′ relabelled 3: 0→1→2; Q{0,1}, Q{0,2}, C{0,1,3}, C{0,1,2}. It has a gap (one teleportation marginalization to [`QG_Instrumental_C`](../known_QC_gaps.py#L42)), hence so do
 
 * 0→1→2; Q{0,1}, Q{0,2}, Q{1,2}, C{0,1,3}, C{0,1,2} (a quantum facet added inside C{0,1,2});
 * 0→1→2; Q{0,1}, Q{0,2}, Q{1,2}, Q{0,3}, C{0,1,3}, C{0,1,2}, and likewise with Q{1,3}, or with both;
@@ -160,17 +164,17 @@ Hence $\mathcal Q(G')\not\subseteq\mathcal C(G')$ implies $\mathcal Q(G)\not\sub
 * 0→1→2; C{0,1,3}, Q{0,1,2} (C{0,1,2} upgraded; it absorbs Q{0,1} and Q{0,2});
 * and so on up to 0→1→2; Q{0,1,3}, Q{0,1,2}, every source quantum.
 
-**How the search applies it: as a lookup.** A **degradation** of a structure is that structure with some of its quantum facets made classical (the $G'$ of the map). The search applies the piggyback as a **lookup**, not as an expansion ([`degradation`](../qc_gap_search.py#L82), [`ClosureExplorer.lookup_tricks`](../qc_gap_search.py#L227)): every structure the search meets, whether an input of the census ([0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks)) or an intermediate structure, has its degradations registered as transitions to structures that are never expanded. A structure is therefore known as soon as any of its degradations is, at the cost of one id computation per degradation and no search.
+**How the search applies it: as a lookup.** A **degradation** of a structure is that structure with some of its quantum facets made classical (the $G'$ of the map). The search applies the piggyback as a **lookup**, not as an expansion ([`degradation`](../qc_gap_search.py#L86), [`ClosureExplorer.lookup_tricks`](../qc_gap_search.py#L235)): every structure the search meets, whether an input of the census ([0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks)) or an intermediate structure, has its degradations registered as transitions to structures that are never expanded. A structure is therefore known as soon as any of its degradations is, at the cost of one id computation per degradation and no search.
 
 Expanding the degradations would not help. It would multiply the structures to explore by up to $2^k$ for a structure with $k$ quantum facets (one degradation for each choice of the facets made classical), and it could prove nothing new, since a degradation is harder to prove than the structure it comes from.
 
-**The seeds are kept in weakest form.** The list of seeds, the structures with an established QC gap ([0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks)), is kept in **weakest form only** ([`known_QC_gaps.SEEDS`](../known_QC_gaps.py#L108): a named gap is dropped when another named gap is a degradation of it, and one representative per relabelling class is kept), so [`QG_Triangle`](../known_QC_gaps.py#L42) stands for all three triangle colourings. Certificates end with the degradation step that reaches the weakest form.
+**The seeds are kept in weakest form.** The list of seeds, the structures with an established QC gap ([0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks)), is kept in **weakest form only** ([`known_QC_gaps.SEEDS`](../known_QC_gaps.py#L109): a named gap is dropped when another named gap is a degradation of it, and one representative per relabelling class is kept), so [`QG_Triangle`](../known_QC_gaps.py#L43) stands for all three triangle colourings. Certificates end with the degradation step that reaches the weakest form.
 
 ### 0.5 When a classical source is as good as a quantum one
 
 Some degradations change nothing: the classical facet gives the same model sets as the quantum facet, so the classical source can be replaced by a quantum one for free. The code name of the rule that recognises these facets is [`QmDAG.lift`](../quantum_mDAG.py#L235). The notion it rests on, a premeasurable node, is also what the edge rule for quantum models in [0.6](#06-quantum-observational-equivalence-and-the-two-metagraphs) rests on.
 
-**Premeasurable nodes.** Call a node *premeasurable* when it has no visible parent and exactly one facet ([`mDAG.is_premeasurable`](../mDAG_advanced.py#L593)): its measurement is then fixed, and the facet's source can perform it in the node's place, since measuring one share before distribution changes no statistics.
+**Premeasurable nodes.** Call a node *premeasurable* when it has no visible parent and exactly one facet ([`mDAG.is_premeasurable`](../mDAG_advanced.py#L590)): its measurement is then fixed, and the facet's source can perform it in the node's place, since measuring one share before distribution changes no statistics.
 
 **The rule.** A classical facet all of whose members but at most one are premeasurable is *the same* as the quantum facet:
 
@@ -182,7 +186,7 @@ Making such a facet classical shrinks neither model set, and the two structures 
 
 **In the code.** [`QmDAG.lift`](../quantum_mDAG.py#L235) returns the all-quantum structure of a hybrid whose classical facets are all of this kind, and the census identifies the two ([0.6](#06-quantum-observational-equivalence-and-the-two-metagraphs)).
 
-**Which seeds the rule covers.** The rule applies to every Bell seed and every instrumental seed: the setting facets C{0,2}, C{1,3} and C{0,1} of the Bell family sit on settings, which have no parents and no other facet, and so does C{0,1} of the instrumental variants. These seeds therefore *are* the quantum classes of their all-quantum versions. The rule does not apply to [`QG_Triangle`](../known_QC_gaps.py#L42), since every node of the triangle holds two facets: this seed remains a degradation target (a structure that others reach by the degradation lookup of [0.4](#04-the-degradation-piggyback-quantum-source-to-classical-source)), strictly weaker than the all-quantum triangle.
+**Which seeds the rule covers.** The rule applies to every Bell seed and every instrumental seed: the setting facets C{0,2}, C{1,3} and C{0,1} of the Bell family sit on settings, which have no parents and no other facet, and so does C{0,1} of the instrumental variants. These seeds therefore *are* the quantum classes of their all-quantum versions. The rule does not apply to [`QG_Triangle`](../known_QC_gaps.py#L43), since every node of the triangle holds two facets: this seed remains a degradation target (a structure that others reach by the degradation lookup of [0.4](#04-the-degradation-piggyback-quantum-source-to-classical-source)), strictly weaker than the all-quantum triangle.
 
 ### 0.6 Quantum observational equivalence and the two metagraphs
 
@@ -193,10 +197,10 @@ The census ([0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks)) counts 
 **The metagraph and its three rules.** The repository's **metagraph** ([`metagraph_advanced.py`](../metagraph_advanced.py)) proves equivalences of the first kind by sound containments of model sets: its nodes are the mDAGs up to relabelling, its edges three kinds of relation, and every strongly connected component is a proven equivalence class (an upper bound on the true number of classes: two components may still be equivalent by an argument the rules do not capture). The three rules are:
 
 * **Structural dominance.** Adding an edge, adding a facet or enlarging a facet can only enlarge a model set, classical or quantum. These edges point from the stronger to the weaker structure, and they are the only edges that are *not* equivalences; a cycle through them is one.
-* **Face splitting.** A facet $C\cup D$ is split into the facets $C$ and $D$ when every $d\in D$ sees everything $C$ sees. For classical model sets the rule is proven in three strengths (Ansanelli, Wolfe and Spekkens, [arXiv:2502.07891](https://arxiv.org/abs/2502.07891), Propositions 5, 7 and 8; the first is Evans' rule). *Weak*: every node of $C$ and every visible parent of one is a parent of every $d\in D,$ and no node of $C$ lies in another facet. *Moderate*: a node of $C$ may lie in other facets, provided each of them contains $D;$ in one formula, $\mathrm{Pa}^+(C)\subseteq\mathrm{Pa}^+(d)$ for all $d\in D$ (parents, latent and visible, plus the nodes of $C$ themselves). *Strong*: the same for several parts $C_1,\dots,C_k$ with one $D,$ split at once. The classical metagraph uses the strong rule. **For quantum model sets the moderate and the strong rule are false.** Their classical proofs sample the new latent of $D$ from the posterior of the old one given everything $C$ sees, the values of the other latents of $C$ included, and a quantum source has no value to condition on. A counterexample on six nodes: with S→A, S→D, T→E, R→D, A→D, the structures Q{A,R,D}, Q{R,D,E} and Q{A,R}, Q{R,D,E} have the same classical model set and different quantum model sets (R swaps entanglement on to E and announces which Bell state resulted; A either tests CHSH against E or swaps on to D, whose output then equals that of E; without the share of D in the first facet the four outcomes of R cannot relay both). The quantum metagraph therefore uses only what is proven for quantum models ([`mDAG.quantum_splittable_families`](../mDAG_advanced.py#L784)): for one $D,$ a family of facets $C_i\cup D,$ each satisfying the condition above, such that no facet outside the family contains a node of any $C_i.$ The nodes of the $C_i$ then hold shares of the split facets only, so the source of $D$ can distribute, for every value of what the members of $D$ see of them (their outputs and their visible parents), the state those outcomes would have left on $D$'s shares, and each $d$ uses the entry indexed by what it sees, while the source of each $C_i$ distributes the reduced state of its shares; the joint statistics are unchanged. This rule contains the weak one and the strong splits whose parts overlap only among themselves. When $C_i$ or $D$ is a single node the facet disappears: a facet $`\{a,b\}`$ on an edge $a\to b$ is redundant when $a$ has no other facet and every visible parent of $a$ is a parent of $b.$ The statements, the proofs and the counterexample in full are in [the note on the observational classification](observational%20classification/observational_classification.pdf).
+* **Face splitting.** A facet $C\cup D$ is split into the facets $C$ and $D$ when every $d\in D$ sees everything $C$ sees. For classical model sets the rule is proven in three strengths (Ansanelli, Wolfe and Spekkens, [arXiv:2502.07891](https://arxiv.org/abs/2502.07891), Propositions 5, 7 and 8; the first is Evans' rule). *Weak*: every node of $C$ and every visible parent of one is a parent of every $d\in D,$ and no node of $C$ lies in another facet. *Moderate*: a node of $C$ may lie in other facets, provided each of them contains $D;$ in one formula, $\mathrm{Pa}^+(C)\subseteq\mathrm{Pa}^+(d)$ for all $d\in D$ (parents, latent and visible, plus the nodes of $C$ themselves). *Strong*: the same for several parts $C_1,\dots,C_k$ with one $D,$ split at once. The classical metagraph uses the strong rule. **For quantum model sets the moderate and the strong rule are false.** Their classical proofs sample the new latent of $D$ from the posterior of the old one given everything $C$ sees, the values of the other latents of $C$ included, and a quantum source has no value to condition on. A counterexample on six nodes: with S→A, S→D, T→E, R→D, A→D, the structures Q{A,R,D}, Q{R,D,E} and Q{A,R}, Q{R,D,E} have the same classical model set and different quantum model sets (R swaps entanglement on to E and announces which Bell state resulted; A either tests CHSH against E or swaps on to D, whose output then equals that of E; without the share of D in the first facet the four outcomes of R cannot relay both). The quantum metagraph therefore uses only what is proven for quantum models ([`mDAG.quantum_splittable_families`](../mDAG_advanced.py#L781)): for one $D,$ a family of facets $C_i\cup D,$ each satisfying the condition above, such that no facet outside the family contains a node of any $C_i.$ The nodes of the $C_i$ then hold shares of the split facets only, so the source of $D$ can distribute, for every value of what the members of $D$ see of them (their outputs and their visible parents), the state those outcomes would have left on $D$'s shares, and each $d$ uses the entry indexed by what it sees, while the source of each $C_i$ distributes the reduced state of its shares; the joint statistics are unchanged. This rule contains the weak one and the strong splits whose parts overlap only among themselves. When $C_i$ or $D$ is a single node the facet disappears: a facet $`\{a,b\}`$ on an edge $a\to b$ is redundant when $a$ has no other facet and every visible parent of $a$ is a parent of $b.$ The statements, the proofs and the counterexample in full are in [the note on the observational classification](observational%20classification/observational_classification.pdf).
 * **The HLP edge rule** (Henson, Lal and Pusey; Evans). An edge $a\to b$ between two members of a facet with $\mathrm{Pa}(a)\subseteq\mathrm{Pa}(b)$ may be added or dropped: classically $b$ sees everything $a$ is a function of, and the latent can carry $a$'s noise, so $b$ can compute $a.$ For quantum models the rule needs more, as the next paragraphs explain.
 
-**The edge rule for quantum models: the pre-measurement argument.** Quantumly the HLP edge rule holds when $b$ can obtain $a$'s value without the edge, which the **pre-measurement argument** gives in two forms ([`mDAG.quantum_hlp_origin_ok`](../mDAG_advanced.py#L599)):
+**The edge rule for quantum models: the pre-measurement argument.** Quantumly the HLP edge rule holds when $b$ can obtain $a$'s value without the edge, which the **pre-measurement argument** gives in two forms ([`mDAG.quantum_hlp_origin_ok`](../mDAG_advanced.py#L596)):
 
 1. **Rule A, shared settings.** The node $a$ belongs to exactly one facet, and every other member of that facet has every visible parent of $a$ as a direct parent. For each joint value of those parents, the source prepares a separate copy of its state and measures the share of $a$ with the corresponding setting. It records the outcome for both $a$ and $b$. All members see the actual settings and use the same copy, including its conditional state on the remaining shares. With no visible parents there is just one copy and $a$ is premeasurable.
 2. **Rule B, premeasurable bystanders.** Every member of every facet of $a$ other than $a$ and $b$ is premeasurable: each source pre-measures those members and tells $a$ and $b$ their outcomes, after which what is left of $a$'s quantum resources is shared with $b$ alone, and $b,$ which holds every input of $a$ (its visible parents, its facets and those outcomes), produces the pair's joint conditional from shared classical randomness and so computes $a$'s output itself. This form includes the facet $`\{a,b\}`$ with no other member whatever visible parents $a$ has (2→0, 2→1, 0→1; Q{0,1} is such a case).
@@ -223,34 +227,45 @@ The HLP edges generated under the classical and quantum rules are not nested set
 This subsection fixes four terms used from Section [1](#1-results-the-four-node-census) on: the census, the seeds, what "proven" means, and the names of the tricks.
 
 * **The census** (Sections [1](#1-results-the-four-node-census) and [9](#9-search-certificates-and-the-four-node-census-qc_gap_searchpy-special-applicationsproving_qc_gapspy)) is the set of **quantum observational equivalence classes** of four-node mDAGs with every latent facet quantum that are not provably algebraic (no member is classically equivalent to a latent-free DAG; [0.6](#06-quantum-observational-equivalence-and-the-two-metagraphs) defines both terms). These classes are the **inputs**. A class is proven as soon as any of its members is, since all members have the same quantum and the same classical model set.
-* **The seeds** ([`known_QC_gaps.py`](../known_QC_gaps.py)) are structures with an established QC gap: the instrumental, triangle and Evans variants with three visible nodes, and the Bell variants with four. A seed is understood as the quantum class of the all-quantum structure that [`QmDAG.lift`](../quantum_mDAG.py#L235) returns for it ([0.5](#05-when-a-classical-source-is-as-good-as-a-quantum-one)): the three instrumental variants are one class, the nine Bell variants two (with and without a link between the settings). The rule [`QmDAG.lift`](../quantum_mDAG.py#L235) does not apply to the triangle seed, which stays a degradation target. Every seed is known from the start, and the two Bell classes are inputs, proven by the **identity** piggyback. The table below the list collects the seeds.
+* **The seeds** ([`known_QC_gaps.py`](../known_QC_gaps.py)) are structures with an established QC gap: the instrumental, triangle and Evans variants with three visible nodes, and the Bell variants with four. For ordinary proofs a seed is understood as the quantum class of the all-quantum structure that [`QmDAG.lift`](../quantum_mDAG.py#L235) returns for it ([0.5](#05-when-a-classical-source-is-as-good-as-a-quantum-one)): the three instrumental variants are one class, the nine Bell variants two (with and without a link between the settings). The rule [`QmDAG.lift`](../quantum_mDAG.py#L235) does not apply to the triangle seed, which stays a degradation target. Every seed is known from the start, and the two Bell classes are inputs, proven by the **identity** piggyback. The cardinality stage additionally checks the exact labelled seed experiment as described below.
 * **Proven.** An input is **proven** when a chain of piggybacks leads from any of its members to a seed or to an input already proven; a proven class is a **known gap**. "Provable only through $T$" means that the input is no longer proven when every transition of trick $T$ is removed from the record and everything else is kept ([9.2](#92-reading-the-tables-and-why-the-seeds-matter)).
 * **The tricks** are the piggybacks as the search applies them. Their code names:
   * `identity`: the input is a seed class.
   * The **elementary reductions**, which lower the number of visible nodes: `PD` (point distribution, Section [2](#2-point-distribution-pd)), `naive_marginalization` and `teleportation_marginalization` (the two marginalizations, Section [3](#3-marginalization-naive-and-with-teleportation-naive_marginalization-teleportation_marginalization)), `conditioning` (postselection, Section [4](#4-postselection-conditioning)) and [`node_stitching`](../quantum_mDAG.py#L341) (node stitching, Section [5](#5-node-stitching-node_stitching)).
-  * The **lookups**: [`degradation`](../qc_gap_search.py#L82) ([0.4](#04-the-degradation-piggyback-quantum-source-to-classical-source)) and `upward` ([0.6](#06-quantum-observational-equivalence-and-the-two-metagraphs): a class is a gap when a class structurally below it inside the same classical class is).
-  * The single trick `Fritz` (Sections [6](#6-the-fritz-piggyback-fritz) and [7](#7-the-semigraphoid-closure-certificate-for-the-fritz-piggyback-semigraphoidpy-qmdag_semigraphoid_certificate)). It rests on one node, the **predictor**, perfectly predicting another, the **predicted node**. The predicted node is also called the **target**: the two names mean the same node. The transitions of this trick record the target mode ([`split`](../canonical_forms.py#L206) or `unsplit`), the predictor mode ([`split`](../canonical_forms.py#L206) or `unsplit`) and the certificate: `parent` for the parent predictor of [6.5](#65-the-parent-predictor-deletion-without-a-certificate) (no certificate needed), `dsep` for d-separation and `semigraphoid` for the semigraphoid closure (`entropic` when the LP of [Appendix B](#appendix-b-the-entropic-lp-as-an-alternative-certificate-engine-entropic_lppy-qmdag_entropic_certificate) is the engine). The search runs the Fritz trick in **stages** named after these parameters (Section [9](#9-search-certificates-and-the-four-node-census-qc_gap_searchpy-special-applicationsproving_qc_gapspy)).
+  * The **lookups**: [`degradation`](../qc_gap_search.py#L86) ([0.4](#04-the-degradation-piggyback-quantum-source-to-classical-source)) and `upward` ([0.6](#06-quantum-observational-equivalence-and-the-two-metagraphs): a class is a gap when a class structurally below it inside the same classical class is).
+  * The ordinary Fritz trick `Fritz` (Sections [6](#6-the-fritz-piggyback-fritz) and [7](#7-the-semigraphoid-closure-certificate-for-the-fritz-piggyback-semigraphoidpy-qmdag_semigraphoid_certificate)). It rests on one node, the **predictor**, perfectly predicting another, the **predicted node**. The predicted node is also called the **target**: the two names mean the same node. The transitions of this trick record the target mode ([`split`](../canonical_forms.py#L206) or `unsplit`), the predictor mode ([`split`](../canonical_forms.py#L206) or `unsplit`) and the certificate: `parent` for the parent predictor of [6.5](#65-the-parent-predictor-deletion-without-a-certificate) (no certificate needed), `dsep` for d-separation and `semigraphoid` for the semigraphoid closure (`entropic` when the LP of [Appendix B](#appendix-b-the-entropic-lp-as-an-alternative-certificate-engine-entropic_lppy-qmdag_entropic_certificate) is the engine). The search runs the Fritz trick in **stages** named after these parameters (Section [9](#9-search-certificates-and-the-four-node-census-qc_gap_searchpy-special-applicationsproving_qc_gapspy)).
+  * `cardinality_fritz` ([7.10](#710-cardinality-aware-fritz-prediction), [8.11](#811-searching-with-witness-cardinalities)) records a reduction to a named seed with a certified witness. The certificate uses a bound on the whole report of a parent of the predicted node.
 
 The seeds, as named in [`known_QC_gaps.py`](../known_QC_gaps.py). In the instrumental seeds node 0 is the instrument (the setting), 1 the treatment and 2 the outcome; in the Bell seeds 0 and 1 are the settings and 2 and 3 the outcomes.
 
 | seed class | named structures (edges; facets) | remarks |
 |---|---|---|
-| instrumental | [`QG_Instrumental_Edge`](../known_QC_gaps.py#L39): 0→1, 1→2; Q{1,2} | one quantum class of three structures ([1.1](#11-the-census-over-quantum-classes)): the rule [`QmDAG.lift`](../quantum_mDAG.py#L235) applies to the classical facet C{0,1}, which sits on the setting |
-| | [`QG_Instrumental_EdgeC`](../known_QC_gaps.py#L40): 0→1, 1→2; C{0,1}, Q{1,2} | |
-| | [`QG_Instrumental_C`](../known_QC_gaps.py#L41): 1→2; C{0,1}, Q{1,2} | |
-| triangle | [`QG_Triangle`](../known_QC_gaps.py#L42): no edges; C{0,2}, C{1,2}, Q{0,1} | the weakest form, standing for all three triangle colourings ([0.4](#04-the-degradation-piggyback-quantum-source-to-classical-source)); the rule does not apply (every node holds two facets), so this seed is a hybrid, strictly weaker than the all-quantum triangle, and is reached by the degradation lookup |
-| Evans | [`QG_Evans`](../known_QC_gaps.py#L43): 0→1, 0→2; Q{0,1}, Q{0,2} | all quantum |
-| Bell, no link between the settings | [`QG_Bell_C_C`](../known_QC_gaps.py#L78): no edges; C{0,2}, C{1,3}, Q{2,3} | one quantum class, an input, proven by `identity`; each setting reaches its outcome by an edge, by a classical facet or by both |
-| | [`QG_Bell_C_EdgeC`](../known_QC_gaps.py#L79): 1→3; C{0,2}, C{1,3}, Q{2,3} | |
-| | [`QG_Bell_C_Edge`](../known_QC_gaps.py#L80): 1→3; C{0,2}, Q{2,3} | |
-| | [`QG_Bell_EdgeC_EdgeC`](../known_QC_gaps.py#L81): 0→2, 1→3; C{0,2}, C{1,3}, Q{2,3} | |
-| | [`QG_Bell_EdgeC_Edge`](../known_QC_gaps.py#L82): 0→2, 1→3; C{0,2}, Q{2,3} | |
-| | [`QG_Bell_Edge_Edge`](../known_QC_gaps.py#L83): 0→2, 1→3; Q{2,3} | |
-| Bell, settings linked (correlated settings) | [`QG_Bell_Edge_Edge_SettingsEdge`](../known_QC_gaps.py#L84): 0→1, 0→2, 1→3; Q{2,3} | one quantum class, an input, proven by `identity`; the settings are linked by an edge, by a classical facet or by both (the example of [1.0](#10-the-four-node-counts-and-why-results-are-counted-by-class) lists the all-quantum members) |
-| | [`QG_Bell_Edge_Edge_SettingsC`](../known_QC_gaps.py#L85): 0→2, 1→3; C{0,1}, Q{2,3} | |
-| | [`QG_Bell_Edge_Edge_SettingsEdgeC`](../known_QC_gaps.py#L86): 0→1, 0→2, 1→3; C{0,1}, Q{2,3} | |
+| instrumental | [`QG_Instrumental_Edge`](../known_QC_gaps.py#L40): 0→1, 1→2; Q{1,2} | one quantum class of three structures ([1.1](#11-the-census-over-quantum-classes)): the rule [`QmDAG.lift`](../quantum_mDAG.py#L235) applies to the classical facet C{0,1}, which sits on the setting |
+| | [`QG_Instrumental_EdgeC`](../known_QC_gaps.py#L41): 0→1, 1→2; C{0,1}, Q{1,2} | |
+| | [`QG_Instrumental_C`](../known_QC_gaps.py#L42): 1→2; C{0,1}, Q{1,2} | |
+| triangle | [`QG_Triangle`](../known_QC_gaps.py#L43): no edges; C{0,2}, C{1,2}, Q{0,1} | the weakest form, standing for all three triangle colourings ([0.4](#04-the-degradation-piggyback-quantum-source-to-classical-source)); the rule does not apply (every node holds two facets), so this seed is a hybrid, strictly weaker than the all-quantum triangle, and is reached by the degradation lookup |
+| Evans | [`QG_Evans`](../known_QC_gaps.py#L44): 0→1, 0→2; Q{0,1}, Q{0,2} | all quantum |
+| Bell, no link between the settings | [`QG_Bell_C_C`](../known_QC_gaps.py#L79): no edges; C{0,2}, C{1,3}, Q{2,3} | one quantum class, an input, proven by `identity`; each setting reaches its outcome by an edge, by a classical facet or by both |
+| | [`QG_Bell_C_EdgeC`](../known_QC_gaps.py#L80): 1→3; C{0,2}, C{1,3}, Q{2,3} | |
+| | [`QG_Bell_C_Edge`](../known_QC_gaps.py#L81): 1→3; C{0,2}, Q{2,3} | |
+| | [`QG_Bell_EdgeC_EdgeC`](../known_QC_gaps.py#L82): 0→2, 1→3; C{0,2}, C{1,3}, Q{2,3} | |
+| | [`QG_Bell_EdgeC_Edge`](../known_QC_gaps.py#L83): 0→2, 1→3; C{0,2}, Q{2,3} | |
+| | [`QG_Bell_Edge_Edge`](../known_QC_gaps.py#L84): 0→2, 1→3; Q{2,3} | |
+| Bell, settings linked (correlated settings) | [`QG_Bell_Edge_Edge_SettingsEdge`](../known_QC_gaps.py#L85): 0→1, 0→2, 1→3; Q{2,3} | one quantum class, an input, proven by `identity`; the settings are linked by an edge, by a classical facet or by both (the example of [1.0](#10-the-four-node-counts-and-why-results-are-counted-by-class) lists the all-quantum members) |
+| | [`QG_Bell_Edge_Edge_SettingsC`](../known_QC_gaps.py#L86): 0→2, 1→3; C{0,1}, Q{2,3} | |
+| | [`QG_Bell_Edge_Edge_SettingsEdgeC`](../known_QC_gaps.py#L87): 0→1, 0→2, 1→3; C{0,1}, Q{2,3} | |
 
-**The order of the search.** After the historical cascade over all four-node input classes, the primary census explores deeper Fritz paths with a single growing step and at most six visible nodes. It screens provably gap-free branches, retains the earlier witnesses, and runs bounded forward and reverse queries on the result. The default certificates use d-separation and the semigraphoid closure, alongside the certificate-free parent rule. Section [9](#9-search-certificates-and-the-four-node-census-qc_gap_searchpy-special-applicationsproving_qc_gapspy).1 gives the search and timings.
+**Witness data.** [`known_QC_gaps.SEED_WITNESSES`](../known_QC_gaps.py#L132) supplies the additional hypotheses for the cardinality stage. Each [`SeedWitness`](../known_QC_gaps.py#L114) associates the roles in a particular experiment with the seed labels and the supported alphabet sizes. A graph in [`known_QC_gaps.SEEDS`](../known_QC_gaps.py#L109) with no such experiment remains an ordinary seed.
+
+| experiment | seed | roles in vertex order | support bounds | input at $O$ |
+|---|---|---|---|---|
+| [CHSH](https://arxiv.org/html/2512.04058v1#S3.T1) | [`QG_Bell_Edge_Edge`](../known_QC_gaps.py#L84) | $C,E,D,O$ | 2, 2, 2, 2 | free setting $E$ |
+| [Bonet](https://arxiv.org/pdf/1804.04119) | [`QG_Instrumental_Edge`](../known_QC_gaps.py#L40) | $C,D,O$ | 3, 2, 2 | treatment $D$ |
+| [Unrelated Confounders](https://arxiv.org/pdf/2404.12790) | [`QG_Evans`](../known_QC_gaps.py#L44) | $D,C,O$ | 2, 2, 2 | central report $D$ |
+
+The bound under test belongs to role $D$, which occupies a different vertex in each row. A relabelling must carry the roles and bounds together. The sizes in a row describe one witness. Taking componentwise minima across different witnesses need not give a realizable experiment.
+
+**The order of the search.** After the eleven-stage cascade over all four-node input classes, the primary census explores deeper Fritz paths with a single growing step and at most six visible nodes. It screens provably gap-free branches, retains the earlier witnesses, and runs bounded forward and reverse queries on the result. The default certificates use d-separation and the semigraphoid closure, alongside the certificate-free parent rule and the separate cardinality test. Section [9](#9-search-certificates-and-the-four-node-census-qc_gap_searchpy-special-applicationsproving_qc_gapspy).1 gives the search and counts.
 
 **Siblings.** Two nodes are **latent siblings** when they share a facet, **quantum siblings** when they share a quantum facet.
 
@@ -266,7 +281,7 @@ Every term below is defined where it is first used; this subsection collects the
 | **certificate** (three meanings) | Of a Fritz step: the test that justifies its deletion, recorded as `parent`, `dsep`, `semigraphoid` or `entropic` ([6.5](#65-the-parent-predictor-deletion-without-a-certificate), [6.6](#66-theorem-d-separation-certificate), Section [7](#7-the-semigraphoid-closure-certificate-for-the-fritz-piggyback-semigraphoidpy-qmdag_semigraphoid_certificate), [Appendix B](#appendix-b-the-entropic-lp-as-an-alternative-certificate-engine-entropic_lppy-qmdag_entropic_certificate)). Of a proven class: the printed chain of recorded steps from the class down to a seed ([9.1](#91-the-cascade-and-the-deeper-census)). Of one LP: the Farkas certificate, a dual vector that proves one implication ([B.1](#b1-entropy-vectors-as-the-proof-system-entropic_lppy)). |
 | **structure**, **class**, **input** | A *structure* is one QmDAG up to relabelling. A *class* is a set of structures proven to have the same quantum model set ([0.6](#06-quantum-observational-equivalence-and-the-two-metagraphs)). An *input* is a class that the census tries to prove ([0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks)); a step is applied to a member structure, and a gap of one member is a gap of the class. |
 | **piggyback**, **trick**, **reduction** | A *piggyback* is a map from $G$ to $G'$ with a proof that a gap of $G'$ implies a gap of $G$ ([0.2](#02-piggybacks)). A *trick* is a piggyback as the search applies it, under its code name ([0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks)). An *elementary reduction* is a trick that lowers the number of visible nodes: point distribution, the two marginalizations, postselection, node stitching ([0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks)). |
-| **stage**, **cascade**, **ladder**, **rung** | A *stage* is one pass of the search with one set of tricks; the historical cascade has ten, the elementary stage and nine Fritz stages ([9.1](#91-the-cascade-and-the-deeper-census)). The *cascade* is the nine Fritz stages in order of cost. The *ladder* is the list of ten cumulative counts of proven classes, computed from the recorded parameters, and a *rung* is one entry of it ([9.1](#91-the-cascade-and-the-deeper-census)). |
+| **stage**, **cascade**, **ladder**, **rung** | A *stage* is a single pass using a particular set of tricks. The *cascade* consists of the elementary stage, nine ordinary Fritz stages, then the cardinality stage. The *ladder* lists the eleven cumulative counts computed from the transition parameters. A *rung* is one entry ([9.1](#91-the-cascade-and-the-deeper-census)). |
 
 **Structures and classes.**
 
@@ -293,12 +308,12 @@ Every term below is defined where it is first used; this subsection collects the
 | census | the search over every four-node input class ([0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks), Section [9](#9-search-certificates-and-the-four-node-census-qc_gap_searchpy-special-applicationsproving_qc_gapspy)) |
 | seed | a class whose gap is established outside this note; known from the start ([0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks)) |
 | proven, known gap | a class from which a chain of piggybacks leads to a seed ([0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks)) |
-| open class | an input that the census does not prove ([10.1](#101-the-46-open-classes)) |
-| lookup | [`degradation`](../qc_gap_search.py#L82) and `upward`: transitions registered without expanding their ends ([0.4](#04-the-degradation-piggyback-quantum-source-to-classical-source), [0.6](#06-quantum-observational-equivalence-and-the-two-metagraphs), [9.1](#91-the-cascade-and-the-deeper-census)) |
+| open class | an input that the census does not prove ([10.1](#101-the-41-open-classes)) |
+| lookup | [`degradation`](../qc_gap_search.py#L86) and `upward`: transitions registered without expanding their ends ([0.4](#04-the-degradation-piggyback-quantum-source-to-classical-source), [0.6](#06-quantum-observational-equivalence-and-the-two-metagraphs), [9.1](#91-the-cascade-and-the-deeper-census)) |
 | `identity` | the trick that proves an input which is itself a seed class ([0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks)) |
 | explorer, transition | the object that applies the tricks and records every step; one recorded step ([9.6](#96-bookkeeping-the-explorer-the-cache-and-the-record)) |
 | "via", "only via" | provable with one elementary trick alone; lost when that trick alone is removed ([9.2](#92-reading-the-tables-and-why-the-seeds-matter)) |
-| depth one | the historical cascade tries Fritz on input members and follows its outputs with elementary reductions ([9.1](#91-the-cascade-and-the-deeper-census)) |
+| depth one | the cascade tries Fritz on input members and follows its outputs with elementary reductions ([9.1](#91-the-cascade-and-the-deeper-census)) |
 | root of the search | a structure that a stage is applied to ([8.7](#87-two-kinds-of-stage-d-separation-breadth-first-then-the-semigraphoid-closure-with-early-exit)) |
 | early exit | a closure stage stops working on a class at the first step that reaches a known gap ([8.7](#87-two-kinds-of-stage-d-separation-breadth-first-then-the-semigraphoid-closure-with-early-exit)) |
 | database | every class or structure the search met that reaches a seed, hybrids included ([9.5](#95-the-known-gap-database-the-search-establishes)) |
@@ -307,7 +322,7 @@ Every term below is defined where it is first used; this subsection collects the
 
 | term | meaning |
 |---|---|
-| the quantum direction | a quantum model of $G$ produces every quantum distribution of $G',$ with the observable properties the step relies on ([0.2](#02-piggybacks)) |
+| the quantum direction | a quantum model of $G$ realizes a witness of $G'$ in the required form, with the observable properties the step relies on ([0.2](#02-piggybacks)) |
 | the classical direction | if a distribution with those properties were classical in $G,$ the corresponding one would be classical in $G'$ ([0.2](#02-piggybacks)) |
 | constructed distribution | a distribution that the quantum direction produces ([0.2](#02-piggybacks)) |
 | (F1), (F2) | edge monotonicity; observable d-separation holds in classical and quantum models alike ([0.3](#03-two-general-facts)) |
@@ -322,8 +337,8 @@ Every term below is defined where it is first used; this subsection collects the
 | $\mathrm{common}(s)$ or $K;$ $\mathrm{others}(s)$ or $D$ | the parents of $s$ that the predictors see, which $s$ keeps; the rest, which is deleted (Section [6](#6-the-fritz-piggyback-fritz), [8.2](#82-what-a-predictor-sees-and-the-deletion-it-dictates-qmdagfritz_deletion)) |
 | channel | a facet shared by a predictor and the target, or an edge from a predictor to the target ([6.1](#61-the-mechanism)) |
 | parent predictor, sibling predictor | a predictor that is a visible parent of the target; one that only shares a facet with it ([6.5](#65-the-parent-predictor-deletion-without-a-certificate), [8.1](#81-the-pool-and-its-order-qmdagfritz_pool-qmdagfritz_targets)) |
-| perfect prediction | the target is a function of the predictors' outputs; the only hypothesis a step uses ([6.1](#61-the-mechanism), [6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node)) |
-| perfect correlation | a part of the predictors' output equals the target; what the quantum direction arranges ([6.1](#61-the-mechanism)) |
+| perfect prediction | the predicted value is a function of the predictor's complete output ([6.1](#61-the-mechanism), [6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node)) |
+| support bound | a limit on the number of distinct values a report takes with positive probability in a specified witness ([7.10](#710-cardinality-aware-fritz-prediction)) |
 | candidate $G_1$ | the structure with the target restricted to what it keeps, the predictors still present ([6.1](#61-the-mechanism)); a *candidate step* is one pair of predictor and target with its deletion ([8.2](#82-what-a-predictor-sees-and-the-deletion-it-dictates-qmdagfritz_deletion)) |
 | output $G'$ | the candidate with the predictors removed ([6.1](#61-the-mechanism)) |
 | childless, childful | said of a predictor without, with visible children ([6.1](#61-the-mechanism)) |
@@ -343,7 +358,7 @@ The results come first; everything after this section explains them. Where to fi
 * how the Fritz search chooses its targets and predictors, and why the search order decides which certificate an input gets: Section [8](#8-the-fritz-search-procedure-qmdagfritz_steps-qc_gap_searchfritz_tricks);
 * the search infrastructure and the reading of the tables: Section [9](#9-search-certificates-and-the-four-node-census-qc_gap_searchpy-special-applicationsproving_qc_gapspy).
 
-All counts are over quantum equivalence classes and are pinned by [`tests/test_baseline_slow.py`](../tests/test_baseline_slow.py) and [`tests/test_metagraph.py`](../tests/test_metagraph.py).
+Counts are over quantum equivalence classes unless a different unit is named. The regression checks include [`tests/test_baseline_slow.py`](../tests/test_baseline_slow.py) and [`tests/test_metagraph.py`](../tests/test_metagraph.py).
 
 ### 1.0 The four-node counts, and why results are counted by class
 
@@ -374,7 +389,7 @@ The five are one classical class by face splitting and the HLP rule, and one qua
 
 ### 1.1 The census over quantum classes
 
-The inputs are the 426 quantum equivalence classes of [1.0](#10-the-four-node-counts-and-why-results-are-counted-by-class) (996 structures up to relabelling, in 376 classical classes). Every seed is known from the start: the three-node seed classes (instrumental, 3 structures; Evans; the triangle through its hybrid seed) and the two Bell classes, which are inputs. The primary census first builds the historical ten-stage record and then searches it more deeply with a single growth allowance. The stage and engine breakdowns below describe the historical part ([9.1](#91-the-cascade-and-the-deeper-census)); [`tests/test_baseline_slow.py`](../tests/test_baseline_slow.py) pins every number below and [`Special Applications/census_breakdowns.py`](../Special%20Applications/census_breakdowns.py) prints one certificate per row of the tables.
+The inputs are the 426 quantum equivalence classes of [1.0](#10-the-four-node-counts-and-why-results-are-counted-by-class) (996 structures up to relabelling, in 376 classical classes). Every seed is known from the start: the three-node seed classes (instrumental, 3 structures; Evans; the triangle through its hybrid seed) and the two Bell classes, which are inputs. The primary census first builds the eleven-stage record and then searches it more deeply with a single growth allowance. The stage and engine breakdowns below describe the first ten stages and the final cardinality stage ([9.1](#91-the-cascade-and-the-deeper-census)); [`tests/test_baseline_slow.py`](../tests/test_baseline_slow.py) checks the stage counts and [`Special Applications/census_breakdowns.py`](../Special%20Applications/census_breakdowns.py) prints one certificate per row of the tables.
 
 **The elementary stage.** The elementary reductions act on every member of every input class, closed over everything reachable, with `identity` and the two lookups, degradation and upward ([9.1](#91-the-cascade-and-the-deeper-census)). "Via" is the number of input classes provable using only that trick (lookups included), closed under implication among the inputs; "only via" is the number no longer provable when that trick alone is removed from the recorded transitions, everything else kept.
 
@@ -389,13 +404,13 @@ The inputs are the 426 quantum equivalence classes of [1.0](#10-the-four-node-co
 | marginalization, either kind (both removed at once) | 181 | 11 |
 | all elementary piggybacks | 374 | |
 
-A fresh search can find routes absent from the recorded transitions. At the six-node cap with one growth step, disabling value fixing from the outset leaves 269 classes proven, and disabling postselection leaves 369. Even with both standalone marginalization rules disabled, the fresh search proves all 380 classes. A Fritz move may still marginalize its predictor internally. The [illustrated manuscript](piggyback%20rules/piggyback_rules.pdf) uses these fresh searches to select examples. The [example-selection checker](piggyback%20rules/check_selection.py) reproduces the comparisons.
+A fresh search can find routes absent from the recorded transitions. At the six-node cap with one growth step, disabling value fixing from the outset leaves 274 classes proven, and disabling postselection leaves 374. Even with both standalone marginalization rules disabled, the fresh search proves all 385 classes. A Fritz move may still marginalize its predictor internally. The [illustrated manuscript](piggyback%20rules/piggyback_rules.pdf) uses these fresh searches to select examples. The [example-selection checker](piggyback%20rules/check_selection.py) reproduces the comparisons.
 
-Of the 426 input classes, 374 are proven by the elementary stage and 52 are left for the Fritz stages. Stitching with lookups proves 12 classes, five more than the search restricted to childless outcomes. Removing stitching from the full search loses no input proofs ([9.4](#94-why-node-stitching-and-naive-marginalization-show-few-exclusive-proofs)). Filtering the historical ten-stage record removes no input proofs when only naive marginalization is excluded. The two marginalizations coincide wherever the removed node has no quantum facet. Excluding marginalization with teleportation loses the recorded proofs for 9 classes. Excluding both loses the recorded proofs for 11.
+Of the 426 input classes, 374 are proven by the elementary stage and 52 are left for the Fritz stages. Stitching with lookups proves 12 classes, five more than the search restricted to childless outcomes. Removing stitching from the full search loses no input proofs ([9.4](#94-why-node-stitching-and-naive-marginalization-show-few-exclusive-proofs)). Filtering the depth-one record removes no input proofs when only naive marginalization is excluded. The two marginalizations coincide wherever the removed node has no quantum facet. Excluding marginalization with teleportation loses the recorded proofs for 9 classes. Excluding both loses the recorded proofs for 11.
 
-The "only via" column above is measured on the historical ten-stage record, including its Fritz stages. The deeper bounded record gives 14 for postselection, 5 for teleportation marginalization and 7 for either marginalization. The other entries agree. The historical count includes Fritz proofs that need a subsequent elementary trick. Among the six historical Fritz certificates, one contributes to the 15 classes for postselection, four to the 9 for teleportation marginalization and four to the 11 for marginalization of either kind ([8.9](#89-the-six-classes-that-need-a-fritz-step)). Within the elementary stage alone these three counts are 14, 5 and 7, and point distribution keeps its 169.
+The "only via" column above is measured on the depth-one record, including its Fritz stages. The deeper bounded record gives 14 for postselection, 5 for teleportation marginalization and 7 for either marginalization. The other entries agree. The depth-one count includes Fritz proofs that need a subsequent elementary trick. Among the six ordinary Fritz certificates, one contributes to the 15 classes for postselection, four to the 9 for teleportation marginalization and four to the 11 for marginalization of either kind ([8.9](#89-six-classes-proven-by-the-ordinary-fritz-stages)). Within the elementary stage alone these three counts are 14, 5 and 7, and point distribution keeps its 169.
 
-**The four Fritz piggybacks** are then applied to the 52 classes that are left, cheapest first: the parent predictor ([6.5](#65-the-parent-predictor-deletion-without-a-certificate)), the d-separation certificate ([6.6](#66-theorem-d-separation-certificate)), the semigraphoid closure (Section [7](#7-the-semigraphoid-closure-certificate-for-the-fritz-piggyback-semigraphoidpy-qmdag_semigraphoid_certificate)) and, as the alternative engine of the same hypotheses, the entropic LP ([Appendix B](#appendix-b-the-entropic-lp-as-an-alternative-certificate-engine-entropic_lppy-qmdag_entropic_certificate)). Six classes are proven, 46 remain. The first table says what each piggyback proved after the cheaper ones had failed, and through which of the splittings of [6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node).
+**The four ordinary Fritz arguments** are then applied to the 52 classes that are left, cheapest first: the parent predictor ([6.5](#65-the-parent-predictor-deletion-without-a-certificate)), the d-separation certificate ([6.6](#66-theorem-d-separation-certificate)), the semigraphoid closure (Section [7](#7-the-semigraphoid-closure-certificate-for-the-fritz-piggyback-semigraphoidpy-qmdag_semigraphoid_certificate)) and, as an alternative certificate for the same deletion, the entropic LP ([Appendix B](#appendix-b-the-entropic-lp-as-an-alternative-certificate-engine-entropic_lppy-qmdag_entropic_certificate)). Six classes are proven before the cardinality stage. Of the remaining 46, the cardinality argument proves five, leaving 41 open. The first table says what each piggyback proved after the cheaper ones had failed, and through which of the splittings of [6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node).
 
 | Fritz piggyback | new proofs (classes) | no splitting | split target only | split predictor only | target and predictor split |
 |---|---|---|---|---|---|
@@ -404,7 +419,7 @@ The "only via" column above is measured on the historical ten-stage record, incl
 | semigraphoid closure (Section [7](#7-the-semigraphoid-closure-certificate-for-the-fritz-piggyback-semigraphoidpy-qmdag_semigraphoid_certificate)) | 1 | 0 | 0 | 1 | 0 |
 | entropic LP ([Appendix B](#appendix-b-the-entropic-lp-as-an-alternative-certificate-engine-entropic_lppy-qmdag_entropic_certificate)) | 0 beyond the closure: it certifies the same steps | | | | |
 
-The second table names the six classes explicitly, one row per class with every member structure written out, and the version of the Fritz piggyback that witnesses each (the stage of [9.1](#91-the-cascade-and-the-deeper-census) that proved it; every stage not listed proved nothing). Three are witnessed by the **parent predictor** (the free piggyback of [6.5](#65-the-parent-predictor-deletion-without-a-certificate): the predictor is a visible parent of the predicted node, no certificate), two by the **d-separation certificate** ([6.6](#66-theorem-d-separation-certificate)) and one by the **semigraphoid closure** (Section [7](#7-the-semigraphoid-closure-certificate-for-the-fritz-piggyback-semigraphoidpy-qmdag_semigraphoid_certificate)). In every row the predictor is node 0.
+The second table names the six classes proven by ordinary Fritz prediction, one row per class with every member structure written out, and the version of the Fritz piggyback that witnesses each (the first successful stage of [9.1](#91-the-cascade-and-the-deeper-census)). Three are witnessed by the **parent predictor** (the free piggyback of [6.5](#65-the-parent-predictor-deletion-without-a-certificate): the predictor is a visible parent of the predicted node, no certificate), two by the **d-separation certificate** ([6.6](#66-theorem-d-separation-certificate)) and one by the **semigraphoid closure** (Section [7](#7-the-semigraphoid-closure-certificate-for-the-fritz-piggyback-semigraphoidpy-qmdag_semigraphoid_certificate)). In every row the predictor is node 0.
 
 | class (every member; edges, quantum facets) | Fritz version | predicted node, predictor; splitting | stage | seed class reached |
 |---|---|---|---|---|
@@ -415,19 +430,31 @@ The second table names the six classes explicitly, one row per class with every 
 | 1→2→3; Q{0,1}, Q{0,2}, Q{1,3} ([6.10](#610-example-a-split-predictor-and-a-split-target-worked-out-in-full); 1 structure) | d-separation certificate | 1 ← 0 (latent siblings through Q{0,1}); split target, split predictor (0 is childless, so untouched) | 6 | instrumental |
 | 1→2, 1→3, 2→3; Q{0,2}, Q{0,3} (KPC, [7.5](#75-worked-example-the-kpc-structure)) and its quantum-equivalent relatives 1→3, 2→3; Q{0,2}, Q{0,3}, Q{1,2}; 1→2, 1→3, 2→3; Q{0,2}, Q{0,3}, Q{1,2}; 1→2, 2→3; Q{0,2}, Q{0,3}, Q{1,3}; 1→2, 1→3, 2→3; Q{0,2}, Q{0,3}, Q{1,3} (5 structures) | semigraphoid closure | 3 ← 0 (latent siblings through Q{0,3}); unsplit target, split predictor (0 childless, untouched) | 8 | Bell (no settings link) |
 
-[8.9](#89-the-six-classes-that-need-a-fritz-step) gives each step in full (predictor, target, deletion, follow-up); the cumulative counts after each of the ten stages, with their times, are in [9.1](#91-the-cascade-and-the-deeper-census). The five structures of the last row are one quantum class: they differ by a facet or an edge on a premeasurable node, so one closure certificate serves all of them.
+[8.9](#89-six-classes-proven-by-the-ordinary-fritz-stages) gives each step in full (predictor, target, deletion, follow-up); the cumulative counts after each of the eleven stages are in [9.1](#91-the-cascade-and-the-deeper-census). The five structures of the last row are one quantum class: they differ by a facet or an edge on a premeasurable node, so one closure certificate serves all of them.
 
-**In terms of structures.** The 380 proven classes contain 935 of the 996 structures; the 46 open classes contain 61 structures and lie in 46 distinct classical classes, none of which contains a proven class. Of the 46 open classes, 44 consist of a single structure; the largest open class has 12 (no edges but 2→3; Q{0,2}, Q{0,3}, Q{1,2,3}, with the facet Q{1,2,3} redundant for several of its members). Section [10](#10-open-questions) lists all 46, and [open_classes.md](open_classes.md) works out how they relate: four of them would follow from a gap in the largest one, no other open class from any other.
+**The parent piggyback** was applied to the members of the 52 classes left by the elementary stage with both target modes and both predictor modes: 805 candidate steps, every one justified for free, three classes proven: 0→1→2→3; Q{0,1}, Q{0,2}, Q{1,3}, the same with the edge 0→2 added, and 0→2, 1→2, 2→3; Q{0,1}, Q{0,2}, Q{1,3} (the family of [6.9](#69-example-a-split-target-with-a-childful-unsplit-predictor)). In all three the predictor 0 is a parent of the predicted node (1, 1 and 2 respectively) that also shares a quantum facet with it: the copy of the predicted node keeps the edge from the predictor only, and the teleportation marginalization that follows carries the predictor's quantum share to the node that survives into the seed. [8.9](#89-six-classes-proven-by-the-ordinary-fritz-stages) walks through each.
 
-**The parent piggyback** was applied to the members of the 52 classes left by the elementary stage with both target modes and both predictor modes: 805 candidate steps, every one justified for free, three classes proven: 0→1→2→3; Q{0,1}, Q{0,2}, Q{1,3}, the same with the edge 0→2 added, and 0→2, 1→2, 2→3; Q{0,1}, Q{0,2}, Q{1,3} (the family of [6.9](#69-example-a-split-target-with-a-childful-unsplit-predictor)). In all three the predictor 0 is a parent of the predicted node (1, 1 and 2 respectively) that also shares a quantum facet with it: the copy of the predicted node keeps the edge from the predictor only, and the teleportation marginalization that follows carries the predictor's quantum share to the node that survives into the seed. [8.9](#89-the-six-classes-that-need-a-fritz-step) walks through each.
-
-**The d-separation certificate** proves two classes: the tetrahedron with no splitting ([6.7](#67-example-the-tetrahedron-unsplit-target-and-unsplit-predictor)), and the class of [6.10](#610-example-a-split-predictor-and-a-split-target-worked-out-in-full), proven with a split target and a split predictor. Two such routes are recorded at that stage: the one in the table above, whose predictor is childless and so left untouched, and the one worked out in [6.10](#610-example-a-split-predictor-and-a-split-target-worked-out-in-full), whose predictor has a child and is split. That last class also has a closure route with an unsplit target ([7.8](#78-further-examples-from-the-census)); with the d-separation stages run first the census records the d-separation route. Joint steps ([8.5](#85-joint-steps-and-fritz-depth)), in which one predictor restricts several targets at once, are enumerated in all four d-separation stages and prove no four-node class that single targets do not.
+**The d-separation certificate** proves two classes: the tetrahedron with no splitting ([6.7](#67-example-the-tetrahedron-unsplit-target-and-unsplit-predictor)), and the class of [6.10](#610-example-a-split-predictor-and-a-split-target-worked-out-in-full), proven with a split target and a split predictor. Two such routes are recorded at that stage: the one in the table of ordinary Fritz proofs, whose predictor is childless and so left untouched, and the one worked out in [6.10](#610-example-a-split-predictor-and-a-split-target-worked-out-in-full), whose predictor has a child and is split. That last class also has a closure route with an unsplit target ([7.8](#78-further-examples-from-the-census)); with the d-separation stages run first the census records the d-separation route. Joint steps ([8.5](#85-joint-steps-and-fritz-depth)), in which one predictor restricts several targets at once, are enumerated in all four d-separation stages and prove no four-node class that single targets do not.
 
 **The semigraphoid closure** proves one more class, with a childless predictor split (hence untouched, [6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node)), an unsplit target and the `relabel` target set ([7.8](#78-further-examples-from-the-census)). With unsplit predictors the closure adds nothing beyond d-separation in four nodes, and with split targets nothing at all. It costs about a millisecond per candidate: the 696 candidates that d-separation rejects (37 certified, 659 not) take under a second in all.
 
 **The entropic LP** (`--engine lp`) proves the same class by the same step: on every candidate the closure and the LP agree ([7.9](#79-strength-agreement-with-the-lp-and-cost), [9.3](#93-certificates-beyond-d-separation-attempted)).
 
-**Two experiments**, both measured on this census (Section [8](#8-the-fritz-search-procedure-qmdagfritz_steps-qc_gap_searchfritz_tricks)).
+**Cardinality-aware Fritz prediction** ([7.10](#710-cardinality-aware-fritz-prediction)) proves five further classes, comprising 16 structures. Every member passes the direct test. The table gives one representative per class and one possible choice of roles. In each row $F$ predicts $E$, and the report of $D$ is binary. The first column uses the numbering of the [previous open list](https://github.com/eliewolfe/mDAG-analysis/blob/361c9f900542a40f33d78ec4175ab203c6059b5b/manuscript/open_classes.md). The new open list in [10.1](#101-the-41-open-classes) is renumbered.
+
+| former class | visible edges | quantum facets | $(C,D,E,F)$ | members |
+|---|---|---|---|---|
+| 1 | 2→3 | {0,2}, {0,3}, {1,2,3} | (1,2,3,0) | 12 |
+| 2 | 2→3 | {0,2}, {0,3}, {1,2}, {1,3}, {2,3} | (1,2,3,0) | 1 |
+| 3 | 1→2, 2→3 | {0,2}, {0,3}, {1,2}, {1,3} | (1,2,3,0) | 1 |
+| 6 | 1→3, 2→3 | {0,1}, {0,3}, {1,2}, {2,3} | (2,1,3,0) | 1 |
+| 7 | 1→2, 1→3, 2→3 | {0,2}, {0,3}, {1,2}, {1,3} | (1,2,3,0) | 1 |
+
+The CHSH and Instrumental witnesses each suffice independently for all five classes. Their contributions overlap completely. The Evans witness gives alternative proofs for previously resolved classes. No new graph was added to the seed list.
+
+**In terms of structures.** The 385 proven classes contain 951 of the 996 structures and lie in 335 of the 376 classical classes. The 41 open classes contain 45 structures and lie in 41 distinct classical classes, none containing a proven class. In the new numbering class 9 has five members. The other 40 classes have one each. Section [10](#10-open-questions) lists the representatives. The [open-class analysis](open_classes.md) finds no implication between distinct open inputs within the search budget.
+
+**Two experiments**, both measured at depth one (Section [8](#8-the-fritz-search-procedure-qmdagfritz_steps-qc_gap_searchfritz_tricks)).
 
 * *Descendants as predictors.* Admitting the descendants of the target to the certified pools (`--descendants`) nearly doubles the checks beyond d-separation, 1332 against 696, since every descendant candidate fails d-separation. It certifies six more candidate steps and proves nothing new ([8.10](#810-experiment-descendants-as-predictors) works them out).
 * *No early exit.* A closure stage stops working on a class at the first step that reaches a known gap ([8.7](#87-two-kinds-of-stage-d-separation-breadth-first-then-the-semigraphoid-closure-with-early-exit)). Switching that off (`--no-early-exit`) checks ten more candidates, 706 against 696, all of them in the one class that the closure proves; nine of the ten are certified, and the proven classes and the database of [9.5](#95-the-known-gap-database-the-search-establishes) are the same.
@@ -442,7 +469,7 @@ The second table names the six classes explicitly, one row per class with every 
 
 **The classical direction.** In a classical model of $G$ for a distribution with $v$ constant, substitute the constant into the kernels of $v$'s children; the result is a classical model of $G-v$ for the marginal. $\square$
 
-**Example.** Input (provable only through PD; 169 such classes, [1.1](#11-the-census-over-quantum-classes)): 0→2, 0→3; Q{0,1,2}, Q{0,1,3}, Q{2,3}. Fixing 0 to a point distribution deletes its two edges and removes it from the two triple facets, leaving Q{1,2}, Q{1,3}, Q{2,3}: the all-quantum triangle, which degrades to [`QG_Triangle`](../known_QC_gaps.py#L42). Most PD proofs look like this: a seed with one more node attached to it.
+**Example.** Input (provable only through PD; 169 such classes, [1.1](#11-the-census-over-quantum-classes)): 0→2, 0→3; Q{0,1,2}, Q{0,1,3}, Q{2,3}. Fixing 0 to a point distribution deletes its two edges and removes it from the two triple facets, leaving Q{1,2}, Q{1,3}, Q{2,3}: the all-quantum triangle, which degrades to [`QG_Triangle`](../known_QC_gaps.py#L43). Most PD proofs look like this: a seed with one more node attached to it.
 
 ---
 
@@ -468,9 +495,9 @@ The children then hold exactly the resources of $G'.$ $\square$
 
 **The classical direction.** Without teleportation $G'$ is the latent projection of $G$ over $v$ (Evans), and the marginal of a classical model of $G$ is a classical model of the projection: the kernel of $v$ is absorbed into its children, its latent parents are relayed to its children, and its private randomness becomes a common cause of its children. With teleportation $G'$ has more facets than the projection, and $\mathcal C$ only grows with facets. $\square$
 
-**Example.** Input (provable only through marginalization; one of the 7 such classes of the elementary stage, [1.1](#11-the-census-over-quantum-classes)): 0→1→2→3; Q{1,3}. Node 2 relays the outcome of 1 to 3 and has no latent of its own. Marginalizing it relays the edge, 0→1→3; Q{1,3}, which is [`QG_Instrumental_Edge`](../known_QC_gaps.py#L39). Nothing else works: PD on 2 leaves 3 without an input; postselecting on 2 is inadmissible because the grandparent 0 is not a parent of 2, and after PD on 0 it is still inadmissible by condition 2 of Section [4](#4-postselection-conditioning), since the facet Q{1,3} contains the parent 1 but not 2. Both marginalizations give the same output here, since 2 has no quantum facet.
+**Example.** Input (provable only through marginalization; one of the 7 such classes of the elementary stage, [1.1](#11-the-census-over-quantum-classes)): 0→1→2→3; Q{1,3}. Node 2 relays the outcome of 1 to 3 and has no latent of its own. Marginalizing it relays the edge, 0→1→3; Q{1,3}, which is [`QG_Instrumental_Edge`](../known_QC_gaps.py#L40). Nothing else works: PD on 2 leaves 3 without an input; postselecting on 2 is inadmissible because the grandparent 0 is not a parent of 2, and after PD on 0 it is still inadmissible by condition 2 of Section [4](#4-postselection-conditioning), since the facet Q{1,3} contains the parent 1 but not 2. Both marginalizations give the same output here, since 2 has no quantum facet.
 
-The same move, marginalizing a relay node that holds no facet, proves other inputs as well, for instance 0→1→2; Q{0,2}, Q{0,3}, where marginalizing 1 relays the setting 0 to 2 and gives 0→2; Q{0,2}, Q{0,3}, which degrades to [`QG_Instrumental_C`](../known_QC_gaps.py#L41).
+The same move, marginalizing a relay node that holds no facet, proves other inputs as well, for instance 0→1→2; Q{0,2}, Q{0,3}, where marginalizing 1 relays the setting 0 to 2 and gives 0→2; Q{0,2}, Q{0,3}, which degrades to [`QG_Instrumental_C`](../known_QC_gaps.py#L42).
 
 **Order dependence.** Teleportation is not symmetric, so marginalizing several nodes in different orders can give different structures; wherever the code removes several nodes it enumerates every order ([`QmDAG.fritz_realise`](../quantum_mDAG.py#L908), through [`QmDAG._marginalize_nodes`](../quantum_mDAG.py#L895)).
 
@@ -524,7 +551,7 @@ Define the new latent $\mu=(\Lambda_X,\Lambda_B,R),$ where $(\Lambda_X,\Lambda_B
 
 The result is a classical model of $G'$ for $P(\cdot\mid x_0).$ $\square$
 
-**Example.** Input (provable only through postselection; 15 such classes, [1.1](#11-the-census-over-quantum-classes)): 2→3; Q{0,2}, Q{0,3}, Q{1,2}. Node 0 has no parents, so both conditions hold vacuously. Postselecting on 0 removes it and adds a quantum facet over its quantum siblings 2 and 3 (the classical facet over the same pair is absorbed), giving 2→3; Q{1,2}, Q{2,3}, the all-quantum version of [`QG_Instrumental_C`](../known_QC_gaps.py#L41). Operationally the quantum construction is entanglement swapping: 0 performs a Bell measurement on its two shares and the postselected outcome leaves 2 and 3 entangled. Among the reductions only postselection and teleportation marginalization create a facet between nodes that did not share one, and teleportation needs a visible edge from 0 to a quantum sibling, which is absent here.
+**Example.** Input (provable only through postselection; 15 such classes, [1.1](#11-the-census-over-quantum-classes)): 2→3; Q{0,2}, Q{0,3}, Q{1,2}. Node 0 has no parents, so both conditions hold vacuously. Postselecting on 0 removes it and adds a quantum facet over its quantum siblings 2 and 3 (the classical facet over the same pair is absorbed), giving 2→3; Q{1,2}, Q{2,3}, the all-quantum version of [`QG_Instrumental_C`](../known_QC_gaps.py#L42). Operationally the quantum construction is entanglement swapping: 0 performs a Bell measurement on its two shares and the postselected outcome leaves 2 and 3 entangled. Among the reductions only postselection and teleportation marginalization create a facet between nodes that did not share one, and teleportation needs a visible edge from 0 to a quantum sibling, which is absent here.
 
 **Why condition 2 cannot be dropped.** Without it some parent $p\in B$ shares a latent with an outside node $o;$ the reweighted block of the classical direction then depends on an input that $o$ reads as well, and the argument breaks. So does its conclusion: take $X$ with parents $p_1,p_2,$ each $p_i$ sharing a classical facet $\lambda_i$ with an outside node $o_i,$ and the classical model $p_i=\lambda_i\oplus\varepsilon_i$ with biased noise, $o_i=\lambda_i,$ $X=[p_1=p_2].$ Postselecting on $X=1$ makes $o_1$ and $o_2$ dependent ($I(o_1{:}o_2)\approx0.046$ bits), while $G'$ d-separates them. The postselected distribution of a classical model of $G$ is then not a classical model of $G',$ which is exactly what the argument has to deliver ([`tests/test_conditioning.py`](../tests/test_conditioning.py)). Whether the implication "gap in $G'$ implies gap in $G$" itself can fail without condition 2 is not settled; only this proof of it fails.
 
@@ -546,17 +573,17 @@ where $P_x$ is the marginal of $x$ (uniform for every constructed distribution, 
 
 **The classical direction.** Let $M$ be a classical model of $G$ for a distribution with $x$ uniform; $x$ is independent of all latents of $M.$ Define a model of $G'$ in which every node keeps its kernel, except that the former children of $x$ receive $y$ in place of $x.$ Since $y\notin\mathrm{desc}(x),$ the value $Y(\lambda)$ does not depend on $x$ and the new model is acyclic; its distribution is $`\sum_\lambda p(\lambda)[y=Y(\lambda)]\,[\text{rest}=f(\lambda,x{:=}Y(\lambda))],`$ which is the diagonal $x=Y(\lambda)$ of $M$'s distribution divided by $P_x(y),$ that is $\pi(P).$ At a common child of $x$ and $y$, supply the single recorded value $y$ to both old input slots. Children originally connected only to $y$ still read $y$. $\square$
 
-**Example.** [`QG_Bell_Edge_Edge`](../known_QC_gaps.py#L83) is 0→2, 1→3; Q{2,3}. Stitching with $x=1$ (exogenous) and $y=2$ (childless, not a descendant of 1) removes 1 and makes 3 a child of 2: 0→2→3; Q{2,3}, which is [`QG_Instrumental_Edge`](../known_QC_gaps.py#L39). The postselection $x=y$ identifies Bob's setting with Alice's outcome. Read as a piggyback: a gap in the instrumental scenario implies a gap in the Bell scenario. Likewise 0→2, 1→3; Q{1,3}, Q{2,3} maps with $x=0,$ $y=3$ to 1→3→2; Q{1,3}, Q{2,3}, which degrades to [`QG_Instrumental_EdgeC`](../known_QC_gaps.py#L40), and [`QG_Bell_C_Edge`](../known_QC_gaps.py#L80) (0→2; C{1,3}, Q{2,3}) maps to [`QG_Instrumental_C`](../known_QC_gaps.py#L41).
+**Example.** [`QG_Bell_Edge_Edge`](../known_QC_gaps.py#L84) is 0→2, 1→3; Q{2,3}. Stitching with $x=1$ (exogenous) and $y=2$ (childless, not a descendant of 1) removes 1 and makes 3 a child of 2: 0→2→3; Q{2,3}, which is [`QG_Instrumental_Edge`](../known_QC_gaps.py#L40). The postselection $x=y$ identifies Bob's setting with Alice's outcome. Read as a piggyback: a gap in the instrumental scenario implies a gap in the Bell scenario. Likewise 0→2, 1→3; Q{1,3}, Q{2,3} maps with $x=0,$ $y=3$ to 1→3→2; Q{1,3}, Q{2,3}, which degrades to [`QG_Instrumental_EdgeC`](../known_QC_gaps.py#L41), and [`QG_Bell_C_Edge`](../known_QC_gaps.py#L81) (0→2; C{1,3}, Q{2,3}) maps to [`QG_Instrumental_C`](../known_QC_gaps.py#L42).
 
 **A census outcome with a child.** In class `4,2,0,3155`, the search applies stitching to the member with arrows $0\to3$, $1\to2$ and quantum sources on $\lbrace 1,2\rbrace$ and $\lbrace 1,3\rbrace$. The free setting is $x=0$ and the outcome is $y=1$, which already sends its value to 2. Redirect $0\to3$ to $1\to3$ and retain $1\to2$. The output is the Evans seed on the original labels $1,2,3$. To recover its witness, choose 0 uniformly from the alphabet of 1 and select records with equal values at 0 and 1. Laboratory 2 always reads 1, and laboratory 3 reads the same value on the selected records. This step was unavailable when the census required the outcome to be childless.
 
-**Naming.** The map *stitches* the free setting $x$ onto the outcome $y$ by postselecting $x=y$. Its reverse, *interruption*, restores a free setting and assigns visible children to the setting, the outcome, or both ([Appendix A.5](#a5-node-stitching-in-reverse-interruption)).
+**Naming.** The map *stitches* the free setting $x$ onto the outcome $y$ by postselecting $x=y$. Its reverse, *interruption*, restores a free setting and assigns visible children to the setting, the outcome, or both ([[Appendix A](#appendix-a-the-piggybacks-in-reverse).5](#a5-node-stitching-in-reverse-interruption)).
 
 ---
 
 ## 6. The Fritz piggyback (`Fritz`)
 
-The Fritz piggyback deletes arrows into a node. One node, the **predictor**, perfectly predicts another, the **predicted node** or **target**. The arrows into the target from parents the predictor cannot see are then idle in every classical model, and may be deleted.
+In a Fritz step the **predictor** determines the value of the **predicted node**. The quantum construction arranges perfect prediction. The classical proof must then justify restricting the parents of the predicted node, possibly by constructing a different classical explanation. Prediction alone does not justify every proposed deletion. The cardinality argument in [7.10](#710-cardinality-aware-fritz-prediction) illustrates why the distinction matters.
 
 The section is organised as follows.
 
@@ -580,19 +607,19 @@ the latter always containing the private noise of $s.$ Structures in examples ar
 
 ### 6.1 The mechanism
 
-The Fritz piggyback comes in four versions, which differ only in how the deletion is justified: the parent predictor of [6.5](#65-the-parent-predictor-deletion-without-a-certificate), the d-separation certificate of [6.6](#66-theorem-d-separation-certificate), the semigraphoid closure of Section [7](#7-the-semigraphoid-closure-certificate-for-the-fritz-piggyback-semigraphoidpy-qmdag_semigraphoid_certificate), and the entropic LP of [Appendix B](#appendix-b-the-entropic-lp-as-an-alternative-certificate-engine-entropic_lppy-qmdag_entropic_certificate). All are instances of one scheme:
+The ordinary Fritz piggyback has four versions, which differ only in how the deletion is justified: the parent predictor of [6.5](#65-the-parent-predictor-deletion-without-a-certificate), the d-separation certificate of [6.6](#66-theorem-d-separation-certificate), the semigraphoid closure of Section [7](#7-the-semigraphoid-closure-certificate-for-the-fritz-piggyback-semigraphoidpy-qmdag_semigraphoid_certificate), and the entropic LP of [Appendix B](#appendix-b-the-entropic-lp-as-an-alternative-certificate-engine-entropic_lppy-qmdag_entropic_certificate). All are instances of one scheme:
 
-> choose a set of edges of $G$ to delete, giving the candidate $G_1$ defined below, and justify the deletion by a **perfect correlation** that the quantum direction can arrange, between a subvariable of a predictor (a function of its output) and the predicted node, and that forces the deleted dependences to be idle in every classical model.
+> Choose the parents to remove from the predicted node. Arrange perfect prediction in the quantum construction. Prove that a classical explanation of the resulting distribution would yield a classical explanation on the restricted graph.
 
 **Predictor, target and channel.** Fix a predictor set $\mathbf X$ and a predicted node $s\notin\mathbf X$ with a **channel** from a predictor to $s$: a facet shared by $s$ and a predictor, or an edge $X\to s$ from a predictor that is a visible parent of $s.$ The two kinds of channel give two kinds of piggyback: a visible parent needs no certificate ([6.5](#65-the-parent-predictor-deletion-without-a-certificate)), a latent sibling (a predictor that shares a facet with $s,$ also called a sibling predictor) does ([6.6](#66-theorem-d-separation-certificate) and Section [7](#7-the-semigraphoid-closure-certificate-for-the-fritz-piggyback-semigraphoidpy-qmdag_semigraphoid_certificate)); the search treats them as separate pools ([8.1](#81-the-pool-and-its-order-qmdagfritz_pool-qmdagfritz_targets)).
 
-**How the quantum direction arranges the correlation.** In the quantum direction, $s$ is a deterministic function $f$ of $\mathrm{common}(s),$ with its private randomness drawn from a facet shared with a predictor (or computed by a predictor that is a parent of $s$ and sent down the edge), and each predictor outputs the part of $f(\mathrm{common}(s))$ computable from what it sees, so that $\mathbf X$ jointly carries a subvariable $X_S$ equal to $s$: the perfect correlation. This is why $s$ needs a channel from a predictor (noise absorption) and why only $\mathrm{common}(s)$ may be kept: the predictors must be able to compute $s.$
+**How the quantum direction arranges the prediction.** In the quantum direction, $s$ is a deterministic function $f$ of $\mathrm{common}(s),$ with its private randomness drawn from a facet shared with a predictor (or computed by a predictor that is a parent of $s$ and sent down the edge), and each predictor outputs the part of $f(\mathrm{common}(s))$ computable from what it sees, so that $\mathbf X$ jointly carries a subvariable $X_S$ equal to $s$. This is why $s$ needs a channel from a predictor (noise absorption) and why only $\mathrm{common}(s)$ may be kept: the predictors must be able to compute $s.$
 
-**Correlation and prediction.** The words *predictor* and *predicted*, which are the code's, name the roles; the relation itself is symmetric, following KPC: the quantum direction gives $\mathbf X$ a subvariable $X_S$ with $X_S=s,$ a **perfect correlation**, and nothing flows from $\mathbf X$ to $s,$ both being functions of shared inputs. The certificates consume only one direction of it, $H(s\mid\mathbf X)=0,$ which is called **perfect prediction** below; [6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node) (**Prediction, not perfect correlation**) says why a step assumes this and nothing stronger.
+**Direction of prediction.** The proof uses $H(s\mid\mathbf X)=0$. A function of the predictors may equal $s$ even though the predictors retain further information. Consequently the reverse condition $H(\mathbf X\mid s)=0$ need not hold. Section [6](#6-the-fritz-piggyback-fritz) below and [7.10](#710-cardinality-aware-fritz-prediction) use the same one-way condition.
 
 **The candidate.** The **candidate** $G_1$ restricts $s$ to the parents it keeps, $\mathrm{common}(s)$ for a sibling predictor and $\mathbf X$ itself for a parent predictor ([6.5](#65-the-parent-predictor-deletion-without-a-certificate)), and leaves everything else in place, predictors included: visible co-parents are kept; facets of $\mathrm{common}(s)$ are kept but become classical *for* $s$ (a quantum facet $F$ keeps its quantum part on $F\setminus\lbrace s\rbrace$ and a classical facet over $F$ is added, which is the state $\rho\otimes\sigma$ with $\sigma$ classical).
 
-**What has to be proven.** Apart from the added classical facet, $G_1\subseteq G,$ so by (F1) the quantum direction from $G_1$ to $G$ only has to construct the correlation, and the entire content is the classical direction: a classical model of $G$ in which the prediction holds, and in which the other observable properties of the constructed distribution hold, is also a classical model of $G_1.$ Throughout, "Markov($H$)" for a DAG $H$ means the local Markov property, each node independent of its non-descendants given its parents, which for a DAG is equivalent to the factorisation of the joint into one kernel per node.
+**What has to be proven.** Apart from the added classical facet, $G_1\subseteq G,$ so by (F1) the quantum direction from $G_1$ to $G$ only has to arrange the prediction, and the entire content is the classical direction: a classical model of $G$ in which the prediction holds, and in which the other observable properties of the constructed distribution hold, is also a classical model of $G_1.$ Throughout, "Markov($H$)" for a DAG $H$ means the local Markov property, each node independent of its non-descendants given its parents, which for a DAG is equivalent to the factorisation of the joint into one kernel per node.
 
 **Removing the predictor.** The **output** $G'$ of the piggyback is $G_1$ with the predictors removed: a predictor without children (*childless*) is deleted, a predictor with children (*childful*) is marginalized (Section [3](#3-marginalization-naive-and-with-teleportation-naive_marginalization-teleportation_marginalization)). When the predictors are *split* ([6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node)), their copies are removed instead. The removal is sound in both directions. *The quantum direction:* a distribution $P'\in\mathcal Q(G')$ is realised in $G_1,$ where a deleted predictor outputs a constant (Section [2](#2-point-distribution-pd)) and a marginalized one acts as in the quantum direction of Section [3](#3-marginalization-naive-and-with-teleportation-naive_marginalization-teleportation_marginalization) (it forwards its visible parents, broadcasts the classical strings and teleports its quantum shares to its children); this gives $P_1\in\mathcal Q(G_1)$ with $P'$ as its marginal over the predictors. *The classical direction:* marginalizing a node of a classical model gives, for the marginal, a classical model of the latent projection, which is $G'$ or, with teleportation, is contained in $G'$ (Section [3](#3-marginalization-naive-and-with-teleportation-naive_marginalization-teleportation_marginalization)), and a childless predictor is simply deleted; so a classical model of $G_1$ gives a classical model of $G'$ for the marginal over the predictors. [6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node), [6.5](#65-the-parent-predictor-deletion-without-a-certificate) and [6.6](#66-theorem-d-separation-certificate) refer to this paragraph.
 
@@ -600,7 +627,7 @@ The Fritz piggyback comes in four versions, which differ only in how the deletio
 
 The unit of the piggyback is a predictor set $\mathbf X$ together with a set $T$ of predicted nodes, its **targets**. Each target's deletion is read off the predictor: $s$ keeps $\mathrm{common}(s),$ what $\mathbf X$ sees, and loses $\mathrm{others}(s),$ everything $\mathbf X$ cannot see, all of it or nothing (Section [8](#8-the-fritz-search-procedure-qmdagfritz_steps-qc_gap_searchfritz_tricks) states the procedure). Deleting a single parent $p\to s$ while $s$ keeps another parent $q$ that $\mathbf X$ cannot see is not a candidate: the predictors cannot predict $s,$ and no other piggyback justifies the lone deletion.
 
-Example: 1→3, 2→3; Q{0,2}, Q{0,3}, Q{1,2}. Predictor 0 deletes 1→3 and 2→3 together and reaches C{0,3}, Q{0,2}, Q{1,2}, which degrades to [`QG_Bell_C_C`](../known_QC_gaps.py#L78) (a semigraphoid-closure step, example 2 of [7.8](#78-further-examples-from-the-census)). The Fritz restriction deletes the two invisible parents together. In the [earlier search with childless stitching outcomes](https://github.com/eliewolfe/mDAG-analysis/blob/6bc3361/manuscript/piggybacks.md), neither single-edge deletion was among the 760 structures reachable from this input. In that search more than half of the single-target Fritz steps deleting two or more non-noise parents had no reachable single-edge intermediate.
+Example: 1→3, 2→3; Q{0,2}, Q{0,3}, Q{1,2}. Predictor 0 deletes 1→3 and 2→3 together and reaches C{0,3}, Q{0,2}, Q{1,2}, which degrades to [`QG_Bell_C_C`](../known_QC_gaps.py#L79) (a semigraphoid-closure step, example 2 of [7.8](#78-further-examples-from-the-census)). The Fritz restriction deletes the two invisible parents together. In the [earlier search with childless stitching outcomes](https://github.com/eliewolfe/mDAG-analysis/blob/6bc3361/manuscript/piggybacks.md), neither single-edge deletion was among the 760 structures reachable from this input. In that search more than half of the single-target Fritz steps deleting two or more non-noise parents had no reachable single-edge intermediate.
 
 **Several targets at once.** One predictor may predict several nodes in the same step, each restricted to what the predictor sees of it; such a step is called a **joint step**. Theorem [6.6](#66-theorem-d-separation-certificate) is stated for a set $T,$ and its classical direction replaces the kernels one at a time. This is Fritz's original argument: in the triangle, node 2 predicts copies of 0 and of 1 together, and when 2 is then removed what is left is the Bell structure with classical settings ([6.3](#63-example-the-triangle-fritzs-original-argument)).
 
@@ -632,13 +659,13 @@ What is left is the Bell structure with classical settings: the copies are the s
 
 * `Fritz`, predictor 2, split targets 0′ and 1′, predictor 2 unsplit. 0′ keeps Q{0,0′,2}, classical for it (C{0,0′,2}); 1′ keeps C{1,1′,2}; the originals keep Q{0,1}; the childless 2 is deleted and its shares vanish.
 
-**Structure reached.** C{0,0′}, C{1,1′}, Q{0,1}, which is [`QG_Bell_C_C`](../known_QC_gaps.py#L78): 0′ and 1′ are the settings, each shared classically with its measurement, and the two measurements share the entangled pair.
+**Structure reached.** C{0,0′}, C{1,1′}, Q{0,1}, which is [`QG_Bell_C_C`](../known_QC_gaps.py#L79): 0′ and 1′ are the settings, each shared classically with its measurement, and the two measurements share the entangled pair.
 
 Both copies must be predicted in one step: with 2 removed after predicting 0′ alone, nothing is left to predict 1′ ([6.2](#62-the-unit-a-predictor-and-its-targets)).
 
 ### 6.4 Node splitting; split and unsplit predictors, split and unsplit targets (`QmDAG.split_node`)
 
-Node splitting is a piggyback of its own. This subsection states it, then describes the two roles in which it enters a Fritz step, the predictor mode and the target mode, and finally states the one hypothesis that every mode uses: prediction, not perfect correlation.
+Node splitting is a piggyback of its own. This subsection states it, then describes the two roles in which it enters a Fritz step, the predictor mode and the target mode, and finally states the prediction condition common to the modes.
 
 **Map.** Replace $s$ by two nodes $s,s'$ with the same parents and the same children, sharing a classical two-party facet $\lbrace s,s'\rbrace$ (their common private randomness; absorbed when $s$ already lies in a facet). $\pi$ merges $(s,s')$ into one node.
 
@@ -648,14 +675,14 @@ Node splitting is a piggyback of its own. This subsection states it, then descri
 
 Node splitting is never run on its own: the split structure has one more visible node and no new independences, so it is only a stepping stone. It enters the Fritz piggyback in two different roles, as a **predictor mode** and as a **target mode**, each either [`split`](../canonical_forms.py#L206) or `unsplit`, and the difference between the roles matters.
 
-**The predictor: unsplit or split.** In the quantum direction of a Fritz step, each predictor $x\in\mathbf X$ outputs, alongside its own value, the part of $f(\mathrm{common}(s))$ it can compute: the predictor's output is *fine-grained*, and the extra component is the subvariable $X_S$ perfectly correlated with $s.$ The classical direction first gives a classical model of the candidate $G_1$ ([6.1](#61-the-mechanism)), in which $x$ still has the fine-grained output, and the proof must get rid of the extra component. The two predictor modes are the two ways of doing so.
+**The predictor: unsplit or split.** In the quantum direction of a Fritz step, each predictor $x\in\mathbf X$ outputs, alongside its own value, the part of $f(\mathrm{common}(s))$ it can compute: the predictor's output is *fine-grained*, and the extra component is the prediction field $X_S$ equal to $s.$ The classical direction first gives a classical model of the candidate $G_1$ ([6.1](#61-the-mechanism)), in which $x$ still has the fine-grained output, and the proof must get rid of the extra component. The two predictor modes are the two ways of doing so.
 
 * **Unsplit predictor** (`predictor_mode='unsplit'`). $x$ itself is removed ([6.1](#61-the-mechanism), **Removing the predictor**); the component is integrated out with it and nothing more is needed.
-* **Split predictor** (`predictor_mode='split'`). $x$ is to stay in $G',$ so the component has to be coarse-grained away, and **coarse-graining the output of a node with children is unsound**: a classical model of $G_1$ for the fine-grained distribution may let the children of $x$ read the correlated subvariable $X_S$ through the visible edge, and no model for the coarsened distribution need exist. The sound way to keep a predictor is node splitting with a *full* copy: $x$ is split into $x$ and $x'$ with the same parents and the same children, $x'$ is the predictor, and $x'$ is removed as an unsplit predictor would be.
+* **Split predictor** (`predictor_mode='split'`). $x$ is to stay in $G',$ so the component has to be coarse-grained away, and **coarse-graining the output of a node with children is unsound**: a classical model of $G_1$ for the fine-grained distribution may let the children of $x$ read the prediction field $X_S$ through the visible edge, and no model for the coarsened distribution need exist. The sound way to keep a predictor is node splitting with a *full* copy: $x$ is split into $x$ and $x'$ with the same parents and the same children, $x'$ is the predictor, and $x'$ is removed as an unsplit predictor would be.
 
-For a childless $x$ the split mode coincides with keeping $x$ untouched (the childless copy is deleted). For a childful $x$ the copy is marginalized, which relays to $x$'s children everything the correlated subvariable could have told them. ([`QmDAG.fritz_steps`](../quantum_mDAG.py#L926) splits each childful predictor before justifying and realising the step.)
+For a childless $x$ the split mode coincides with keeping $x$ untouched (the childless copy is deleted). For a childful $x$ the copy is marginalized, which relays to $x$'s children everything the prediction field could have told them. ([`QmDAG.fritz_steps`](../quantum_mDAG.py#L926) splits each childful predictor before justifying and realising the step.)
 
-Example of the unsound shortcut: 0→1; Q{0,1}, Q{0,2}, Q{1,2} is saturated (latent-free equivalent, so it has no gap), yet "0 predicts 2, 0 kept untouched" would output 0→1; C{0,2}, Q{0,1}, which is [`QG_Instrumental_C`](../known_QC_gaps.py#L41): node 1 learns the instrument 2 from 0's fine-grained output, which is exactly what the Bonet inequality forbids the binary treatment to transmit. With the full copy marginalized, the step gives on the same example 0→1; C{0,1,2}, Q{0,1}, where the instrument also shares randomness with the outcome, no gap.
+Example of the unsound shortcut: 0→1; Q{0,1}, Q{0,2}, Q{1,2} is saturated (latent-free equivalent, so it has no gap), yet "0 predicts 2, 0 kept untouched" would output 0→1; C{0,2}, Q{0,1}, which is [`QG_Instrumental_C`](../known_QC_gaps.py#L42): node 1 learns the instrument 2 from 0's fine-grained output, which is exactly what the Bonet inequality forbids the binary treatment to transmit. With the full copy marginalized, the step gives on the same example 0→1; C{0,1,2}, Q{0,1}, where the instrument also shares randomness with the outcome, no gap.
 
 **The target: unsplit or split.**
 
@@ -666,11 +693,9 @@ The copy must keep the children of $s$: the classical direction turns a classica
 
 Both target modes and both predictor modes are available to both certificates. How the search records the modes, and at which stages it applies them, is described in Sections [8](#8-the-fritz-search-procedure-qmdagfritz_steps-qc_gap_searchfritz_tricks) and [9](#9-search-certificates-and-the-four-node-census-qc_gap_searchpy-special-applicationsproving_qc_gapspy).
 
-**Prediction, not perfect correlation.** In every mode, a Fritz step assumes one property of the distribution that the quantum direction constructs: the perfect prediction $H(s\mid\mathbf X)=0$ of [6.1](#61-the-mechanism). It does not assume that a predictor is perfectly correlated with the target, and it treats the copy of a split predictor as a predictor that keeps all of its parents, not as a twin of the target. This is stated here once, in four points; [6.1](#61-the-mechanism) and [6.10](#610-example-a-split-predictor-and-a-split-target-worked-out-in-full) refer to it.
+**One-way prediction.** In every mode, the predictors jointly determine $s$. The property $H(s\mid\mathbf X)=0$ means exactly that some function of the predictors equals $s$ almost surely.
 
-*Prediction and the correlation of [6.1](#61-the-mechanism).* The perfect correlation of [6.1](#61-the-mechanism) is between $s$ and a subvariable of the predictors. It and the perfect prediction are interconvertible (given $H(s\mid\mathbf X)=0,$ $X_S:=g(\mathbf X)$ is a subvariable of the predictors' fine-grained output equal to $s$), so nothing is lost by stating the hypothesis in the weaker form.
-
-*The unsplit predictor.* The unsplit predictor is *not* perfectly correlated with the target: its output is the pair (own value, prediction), of which only the second component equals $s,$ so $H(s\mid x)=0$ while $H(x\mid s)>0$ in general. The certificates use exactly this one direction.
+*The unsplit predictor.* A predictor $x$ may report both its own value and the prediction. Then $H(s\mid x)=0$ while $H(x\mid s)$ may be positive.
 
 *The copy of a split predictor.* The original $x$ keeps its output. Its predicting copy $x'$ appends the target value to the record it must relay to its children to reproduce the desired marginal. Thus $H(s\mid x')=0$. The relay can carry information beyond $s$, so $H(x'\mid s)$ can be positive.
 
@@ -733,13 +758,13 @@ The one census input that needs a `Fritz` step of the cheapest kind and nothing 
 
 * `Fritz`, predictor 0, unsplit target 1, predictor 0 unsplit. Node 1 keeps Q{0,1,2} and Q{0,1,3}, which become classical for it, and loses Q{1,2,3}; the childless 0 is deleted, so its shares vanish.
 
-**Structure reached.** C{1,2}, C{1,3}, Q{2,3}, which is [`QG_Triangle`](../known_QC_gaps.py#L42).
+**Structure reached.** C{1,2}, C{1,3}, Q{2,3}, which is [`QG_Triangle`](../known_QC_gaps.py#L43).
 
 ### 6.8 Example: deleting a visible edge, three routes
 
 Nothing in the mechanism distinguishes a visible parent of $s$ from a facet: $\mathrm{Pa}(s)$ contains both, and a parent the predictor cannot see is deleted either way.
 
-**Input.** 0→1, 0→3; Q{1,2}, Q{2,3} (a census input, though one that node stitching already proves: stitching the free setting 0 onto outcome 2 gives [`QG_Evans`](../known_QC_gaps.py#L43)).
+**Input.** 0→1, 0→3; Q{1,2}, Q{2,3} (a census input, though one that node stitching already proves: stitching the free setting 0 onto outcome 2 gives [`QG_Evans`](../known_QC_gaps.py#L44)).
 
 Three routes delete the edge 0→1. Routes 1 and 2 need a certificate and reach a seed; both are recorded by the search ([`tests/test_fritz.py`](../tests/test_fritz.py)). Route 3 is the parent piggyback of [6.5](#65-the-parent-predictor-deletion-without-a-certificate), which needs none, and it reaches a structure without a gap.
 
@@ -753,7 +778,7 @@ Three routes delete the edge 0→1. Routes 1 and 2 need a certificate and reach 
 
 * `Fritz`, predictor 2, unsplit target 1, predictor 2 split. Node 1 keeps Q{1,2}, classical for it, and loses 0→1; 2 is childless, so split means untouched.
 
-**Structure reached.** 0→3; C{1,2}, Q{2,3}, which is [`QG_Bell_C_Edge`](../known_QC_gaps.py#L80) (1 and 3 are the measurements, 2 and 0 their settings).
+**Structure reached.** 0→3; C{1,2}, Q{2,3}, which is [`QG_Bell_C_Edge`](../known_QC_gaps.py#L81) (1 and 3 are the measurements, 2 and 0 their settings).
 
 **Route 2: split target, unsplit predictor.**
 
@@ -765,7 +790,7 @@ Three routes delete the edge 0→1. Routes 1 and 2 need a certificate and reach 
 
 * `Fritz`, predictor 1, split target 2, predictor 1 unsplit. The copy 2′ is restricted as just described; the childless 1 is deleted. Here it is the *predictor*, not the target, that loses the edge: 1 is deleted and 0→1 with it.
 
-**Structure reached.** 0→3; C{2,2′}, Q{2,3}, which is again [`QG_Bell_C_Edge`](../known_QC_gaps.py#L80) with the roles of the parties exchanged.
+**Structure reached.** 0→3; C{2,2′}, Q{2,3}, which is again [`QG_Bell_C_Edge`](../known_QC_gaps.py#L81) with the roles of the parties exchanged.
 
 **Route 3: the parent piggyback of [6.5](#65-the-parent-predictor-deletion-without-a-certificate), split predictor.**
 
@@ -794,9 +819,9 @@ One of three census inputs that need a split-target `Fritz` step (four need a sp
 1. `Fritz`, predictor 0, split target 1, predictor 0 unsplit. The copy 1′ keeps Q{0,1} (classical for it, as C{0,1,1′}) and the child 2; the original 1 keeps Q{1,3} and 2. Then 0 is marginalized with teleportation: its share of Q{0,1} is teleported to 2 through Q{0,2}, giving Q{1,2}; its classical facet is relayed to 2: 1→2→3, 1′→2; Q{1,2}, Q{1,3}, C{1,1′,2}.
 2. Teleportation marginalization of 1: its share of Q{1,3} is teleported to 2 through Q{1,2}.
 
-**Structure reached.** 1′→2→3; Q{2,3}, C{1′,2}, which is [`QG_Instrumental_EdgeC`](../known_QC_gaps.py#L40) (instrument 1′, treatment 2, outcome 3).
+**Structure reached.** 1′→2→3; Q{2,3}, C{1′,2}, which is [`QG_Instrumental_EdgeC`](../known_QC_gaps.py#L41) (instrument 1′, treatment 2, outcome 3).
 
-**The other two inputs.** The other two inputs that need a split-target `Fritz` step are 0→1→2→3; Q{0,1}, Q{0,2}, Q{1,3} and 0→1, 0→2, 1→2, 2→3; Q{0,1}, Q{0,2}, Q{1,3}. In both, 0 is a visible parent of 1, so the step is the parent piggyback of [6.5](#65-the-parent-predictor-deletion-without-a-certificate): the copy 1′ keeps the edge from 0 only, losing Q{0,1} as well as Q{1,3}, and 0 is then marginalized with teleportation. The output is the same 1→2→3, 1′→2; Q{1,2}, Q{1,3}, C{1,1′,2} in all three cases, because the marginalization of 0 relays its facets to its children as the classical facet C{1,1′,2} whether or not 1′ kept Q{0,1} classically; the second step is the same teleportation marginalization of 1. In the input of this subsection 0 is a parent of 2, not of 1, and the parent stage proves it through the pair (0, 2) instead, by a longer route ([8.9](#89-the-six-classes-that-need-a-fritz-step)).
+**The other two inputs.** The other two inputs that need a split-target `Fritz` step are 0→1→2→3; Q{0,1}, Q{0,2}, Q{1,3} and 0→1, 0→2, 1→2, 2→3; Q{0,1}, Q{0,2}, Q{1,3}. In both, 0 is a visible parent of 1, so the step is the parent piggyback of [6.5](#65-the-parent-predictor-deletion-without-a-certificate): the copy 1′ keeps the edge from 0 only, losing Q{0,1} as well as Q{1,3}, and 0 is then marginalized with teleportation. The output is the same 1→2→3, 1′→2; Q{1,2}, Q{1,3}, C{1,1′,2} in all three cases, because the marginalization of 0 relays its facets to its children as the classical facet C{1,1′,2} whether or not 1′ kept Q{0,1} classically; the second step is the same teleportation marginalization of 1. In the input of this subsection 0 is a parent of 2, not of 1, and the parent stage proves it through the pair (0, 2) instead, by a longer route ([8.9](#89-six-classes-proven-by-the-ordinary-fritz-stages)).
 
 ### 6.10 Example: a split predictor and a split target, worked out in full
 
@@ -813,7 +838,7 @@ The one census input first proven with a split predictor by d-separation, with a
 1. **Node splitting of the predicted node** (the split-target preprocessing, a piggyback of its own, [6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node)): 3 becomes 3 and 3′, same parents, no children: 0→1→2; Q{0,2}, Q{0,3,3′}, Q{1,3,3′}.
 2. **One Fritz step**, predictor 0, target 3′ (the copy; no further split), predictor 0 split. The three operations below are bundled into this single step, and the structures after the first two are *not* QmDAGs in the sense of [0.1](#01-structures-and-model-sets): the one after the second operation carries the observational restriction that 0′ perfectly predicts 3′, $H(3'\mid 0')=0,$ so its model sets are not the unrestricted $\mathcal Q$ and $\mathcal C$ of its graph and no theorem of this note applies to it. Only the output of the third operation, with the predicting copy marginalized out, is a structure whose gap the piggyback asserts; pausing earlier would be unsound.
 
-   As [6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node) states (**Prediction, not perfect correlation**), the step assumes only this prediction, and 0′ is a predictor that keeps all of its parents, not a twin of 3′: it is not pulled out of Q{0,0′,2}, which 3′ does not share, and its removal in the third operation is an ordinary marginalization covered by Theorem [6.6](#66-theorem-d-separation-certificate) (Section [10](#10-open-questions) records what assuming the correlation as well might buy).
+   As [6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node) states (**One-way prediction**), the step assumes only this prediction, and 0′ is a predictor that keeps all of its parents, not a twin of 3′: it is not pulled out of Q{0,0′,2}, which 3′ does not share, and its removal in the third operation is an ordinary marginalization covered by Theorem [6.6](#66-theorem-d-separation-certificate) (Section [10](#10-open-questions) records why requiring the converse prediction would be unsound here).
 
    1. Split the predictor 0 into 0 and a full copy 0′ (same facets, same child 1): 0→1→2, 0′→1; Q{0,0′,2}, Q{0,0′,3,3′}, Q{1,3,3′}. The copy 0′ is the node that does the predicting; its output includes the value of 3′ and the data it relays to 1.
    2. Restrict 3′ to $\mathrm{common}(3')$: 3′ loses Q{1,3,3′}, which stays Q{1,3}, and keeps the facet shared with 0′, classical for it: 0→1→2, 0′→1; Q{0,0′,2}, Q{0,0′,3}, C{0,0′,3,3′}, Q{1,3}, with 0′ perfectly predicting 3′. The d-separation of [6.6](#66-theorem-d-separation-certificate) holds since 0′→1←Q{1,3} is blocked at 1.
@@ -821,9 +846,9 @@ The one census input first proven with a split predictor by d-separation, with a
 3. **Postselection** on 3 (no visible parents; every facet of 3 lies within its latent siblings 0, 1, 3′): 3 is removed, Q{0,3} and Q{1,3} swap entanglement onto 0 and 1: 0→1→2; Q{0,1}, Q{0,2}, C{0,1,3′}, C{0,1,2}.
 4. **Teleportation marginalization** of 0: its share of Q{0,2} is teleported to 1 through Q{0,1}, its classical facets lose 0.
 
-**Structure reached.** 1→2; Q{1,2}, C{1,3′}, which is [`QG_Instrumental_C`](../known_QC_gaps.py#L41).
+**Structure reached.** 1→2; Q{1,2}, C{1,3′}, which is [`QG_Instrumental_C`](../known_QC_gaps.py#L42).
 
-**Other routes for this input.** The census records this route at the fourth d-separation stage ([1.1](#11-the-census-over-quantum-classes)). At the same stage it records a second route, in which the predictor has no children: 3 predicts a copy of 0. That second route is the one its printed certificate shows, and the one in the table of [1.1](#11-the-census-over-quantum-classes). The input also has a closure route with an unsplit target: predictor 3 (childless, so split means untouched) predicts 1, which loses 0→1 and keeps Q{1,3} classically, giving 1→2; C{1,3}, Q{0,2}, Q{0,3}; marginalizing 1 (no quantum facet left, so plainly) gives C{2,3}, Q{0,2}, Q{0,3}, which degrades to [`QG_Triangle`](../known_QC_gaps.py#L42). The census does not record it, because every d-separation stage runs before every closure stage and the input is already proven.
+**Other routes for this input.** The census records this route at the fourth d-separation stage ([1.1](#11-the-census-over-quantum-classes)). At the same stage it records a second route, in which the predictor has no children: 3 predicts a copy of 0. That second route is the one its printed certificate shows, and the one in the table of [1.1](#11-the-census-over-quantum-classes). The input also has a closure route with an unsplit target: predictor 3 (childless, so split means untouched) predicts 1, which loses 0→1 and keeps Q{1,3} classically, giving 1→2; C{1,3}, Q{0,2}, Q{0,3}; marginalizing 1 (no quantum facet left, so plainly) gives C{2,3}, Q{0,2}, Q{0,3}, which degrades to [`QG_Triangle`](../known_QC_gaps.py#L43). The census does not record it, because every d-separation stage runs before every closure stage and the input is already proven.
 
 **The order of steps 3 and 4.** The order of steps 3 and 4 cannot be swapped. Before the postselection, 0 and 1 share no quantum facet, so marginalizing 0 first cannot teleport its share of Q{0,2}; that share is relayed to 1 as a classical common cause only, leaving 1→2; Q{1,3}, C{1,2}, C{1,3,3′}, and postselecting on 3 then swaps nothing, since 3 has a single quantum sibling left, and leaves 1→2; C{1,2}, C{1,3′}, a structure with no quantum facet and hence no gap. The entanglement between 0 and 1 that the teleportation needs exists only after the postselection has swapped it there. With 0 unsplit instead of split, 0's facets land on 1 classically from the start and the same quantum link is lost.
 
@@ -858,7 +883,7 @@ The stronger certificate is a *proof system for conditional independence*: given
 * The **semigraphoid closure** is the default and the subject of this section. It certifies the conclusion of KPC's Lemma 1. It reasons about conditional independence statements directly, with the four semigraphoid rules, and costs about a millisecond per candidate.
 * The **entropic LP** of [Appendix B](#appendix-b-the-entropic-lp-as-an-alternative-certificate-engine-entropic_lppy-qmdag_entropic_certificate) is the alternative. It reasons about entropy vectors with the Shannon inequalities; it is stronger in principle, needs a commercial solver and a tenth of a second per candidate, and on the four-node census proves exactly the same steps ([7.9](#79-strength-agreement-with-the-lp-and-cost)).
 
-The two have the same hypotheses and the same target sets (the statements to be derived, [7.4](#74-the-two-target-sets-as-containment-of-d-separation-models-qmdag_semigraphoid_certificate)); only the inference engine differs.
+The two tests ask for the same target independences ([7.4](#74-the-two-target-sets-as-containment-of-d-separation-models-qmdag_semigraphoid_certificate)). The LP uses the full prediction condition, while the closure uses its conditional independence consequence ([7.3](#73-the-hypotheses-and-how-perfect-prediction-enters-qmdag_semigraphoid_model-semigraphoidadd_functional_dependence)). Section [7](#7-the-semigraphoid-closure-certificate-for-the-fritz-piggyback-semigraphoidpy-qmdag_semigraphoid_certificate).10 gives a separate certificate for bounds on the number of possible reports. Neither test above infers those bounds from the graph.
 
 ### 7.2 Conditional independence as the proof system: semigraphoids and the exchange rule (`semigraphoid.py`)
 
@@ -899,7 +924,7 @@ the elementary form of contraction, weak union and decomposition at once (it is 
 
 **d-separation models.** For a DAG $H$ on the variables, the triplets $\langle A,B\mid C\rangle$ with $A\perp_d B\mid C$ form a semigraphoid, the **d-separation model** of $H,$ and it is the semigraphoid closure of the local Markov triplets $\langle v,\ \mathrm{nondesc}(v)\setminus\mathrm{pa}(v)\mid\mathrm{pa}(v)\rangle$ (Verma and Pearl; Geiger, Verma and Pearl): every d-separation follows from the Markov statements by the four rules, and nothing beyond the d-separations does, since classical models realise every non-d-separated dependence (F2).
 
-The engine computes d-separation models directly rather than by closure, with a bit-parallel Bayes-ball walk, one walk per source and conditioning set ([`semigraphoid.dsep_all`](../semigraphoid.py#L507)); the same enumerator serves the whole code, in the LP's hypotheses and in [`mDAG`](../mDAG_advanced.py#L64)'s own conditional-independence and e-separation enumerators. Both facts, closure of the Markov triplets equals the d-separation model and the walk agrees with networkx cell by cell, are tested on random DAGs.
+The engine computes d-separation models directly rather than by closure, with a bit-parallel Bayes-ball walk, one walk per source and conditioning set ([`semigraphoid.dsep_all`](../semigraphoid.py#L507)); the same enumerator serves the whole code, in the LP's hypotheses and in [`mDAG`](../mDAG_advanced.py#L61)'s own conditional-independence and e-separation enumerators. Both facts, closure of the Markov triplets equals the d-separation model and the walk agrees with networkx cell by cell, are tested on random DAGs.
 
 ### 7.3 The hypotheses, and how perfect prediction enters (`QmDAG._semigraphoid_model`, `semigraphoid.add_functional_dependence`)
 
@@ -946,7 +971,7 @@ So a target set is not a set of targets. Several predicted nodes restricted in o
 
 Each target set is one d-separation model, so it is also called a target model, for instance the `relabel` model. For `markov` the item above already says why containment justifies the deletion. For `relabel` that is the subject of [7.6](#76-why-relabel-is-justified), after the example of [7.5](#75-worked-example-the-kpc-structure).
 
-**Which one runs.** The census runs only `relabel`, the one that reaches beyond d-separation in practice ([1.1](#11-the-census-over-quantum-classes)). `markov` is an option that is off, since it never decided an input ([9.3](#93-certificates-beyond-d-separation-attempted)); [`default_stages(lp_markov_target=True)`](../qc_gap_search.py#L150) turns it on, and it is then tried only where `relabel` is inapplicable or fails.
+**Which one runs.** The census runs only `relabel`, the one that reaches beyond d-separation in practice ([1.1](#11-the-census-over-quantum-classes)). `markov` is an option that is off, since it never decided an input ([9.3](#93-certificates-beyond-d-separation-attempted)); [`default_stages(lp_markov_target=True)`](../qc_gap_search.py#L154) turns it on, and it is then tried only where `relabel` is inapplicable or fails.
 
 **Place in the search.** In the search ([9.1](#91-the-cascade-and-the-deeper-census)) the d-separation test of [6.6](#66-theorem-d-separation-certificate) is run first on every candidate and the closure only where it fails, so a transition's certificate, `dsep` or `semigraphoid`, says which justification the step needs (`entropic` when the LP of [Appendix B](#appendix-b-the-entropic-lp-as-an-alternative-certificate-engine-entropic_lppy-qmdag_entropic_certificate) is the engine, [B.2](#b2-the-hypotheses-and-the-target-sets-as-lp-rows-qmdag_entropic_certificate)). Every step beyond d-separation predicts a single node ([8.5](#85-joint-steps-and-fritz-depth)).
 
@@ -958,16 +983,16 @@ This is the six-node example of Khanna, Pusey and Colbeck announced in [7.1](#71
 
 **The code's labels.** Where a structure is written in the code's notation (visible edges, then facets, with Q for a quantum and C for a classical facet, Section [6](#6-the-fritz-piggyback-fritz)), the nodes are numbered $F=0,$ $C=1,$ $D=2,$ $E=3.$ In that notation $G$ is 1→2, 1→3, 2→3; Q{0,2}, Q{0,3}, where $B$ is Q{0,2} and $A$ is Q{0,3}. The digits are needed because the letter C is also the prefix of a classical facet in that notation: C{0,3} is a classical facet on the nodes $E$ and $F$ (its C is not the node $C$ of this example).
 
-**The step.** $F$ is the predictor and $E$ the predicted node. In the notation of Section [6](#6-the-fritz-piggyback-fritz), $E$ keeps $\mathrm{common}(E)=\lbrace A\rbrace,$ its parents that $F$ sees, and loses $\mathrm{others}(E)=\lbrace C,D,\text{noise}\rbrace.$ The d-separation test fails, since $F\leftarrow B\to D$ is open. The candidate $G_1$ has $E$ with parent $A$ only and d-separates $E$ from $\lbrace C,D\rbrace.$ With the hypothesis $E\perp CD$ the closure contains the `relabel` model ($A:=E$). KPC establish Lemma 1 by a probabilistic argument. Here the repository's semigraphoid closure certifies the same conclusion from perfect prediction by the full $F$. In the expanded construction, the setting field $F_S=E$ is the perfectly correlated copy of [6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node) that a split childless predictor $F$ implicitly deletes, so splitting $F$ is sound and leaves $F$ untouched.
+**The step.** $F$ is the predictor and $E$ the predicted node. In the notation of Section [6](#6-the-fritz-piggyback-fritz), $E$ keeps $\mathrm{common}(E)=\lbrace A\rbrace,$ its parents that $F$ sees, and loses $\mathrm{others}(E)=\lbrace C,D,\text{noise}\rbrace.$ The d-separation test fails, since $F\leftarrow B\to D$ is open. The candidate $G_1$ has $E$ with parent $A$ only and d-separates $E$ from $\lbrace C,D\rbrace.$ With the hypothesis $E\perp CD$ the closure contains the `relabel` model ($A:=E$). KPC establish Lemma 1 by a probabilistic argument. Here the repository's semigraphoid closure certifies the same conclusion from perfect prediction by the full $F$. In the expanded construction, the setting field $F_S=E$ is the prediction field of [6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node) that a split childless predictor $F$ implicitly deletes, so splitting $F$ is sound and leaves $F$ untouched.
 
-**Split or unsplit predictor.** With $F$ split the output is 1→2; Q{0,2}, C{0,3}, that is, the edge $C\to D$ with the facet $B$ still quantum and the facet $A$ now classical: the Bell variant [`QG_Bell_C_Edge`](../known_QC_gaps.py#L80), in one step ([`tests/test_fritz_entropic.py`](../tests/test_fritz_entropic.py)). With $F$ unsplit, $E$ is left with a private facet only and nothing is learnt: this is a case where split predictors are essential.
+**Split or unsplit predictor.** With $F$ split the output is 1→2; Q{0,2}, C{0,3}, that is, the edge $C\to D$ with the facet $B$ still quantum and the facet $A$ now classical: the Bell variant [`QG_Bell_C_Edge`](../known_QC_gaps.py#L81), in one step ([`tests/test_fritz_entropic.py`](../tests/test_fritz_entropic.py)). With $F$ unsplit, $E$ is left with a private facet only and nothing is learnt: this is a case where split predictors are essential.
 
 How this single step relates to the four-step derivation in Figure 4 of the KPC draft, and what each engine certifies of that derivation, is set out in [kpc_figure4_vs_code.md](kpc_figure4_vs_code.md).
 
 **The step worked out**, with $s=E$ and $X=F$:
 
 * Candidate $G_1$: $E$ keeps $A$ only (classical for it) and loses $C\to E,$ $D\to E$ and its noise: 1→2; Q{0,2}, C{0,3}, with $C$ and $D$ as before. Observable d-separations of $G_1$: $E\perp CD$ is the one that matters; example 3 of [7.8](#78-further-examples-from-the-census) lists all of them.
-* Closure: from Markov($G$), the sufficiency of $F$ for $E$ ($\langle E,\ ABCD\mid F\rangle$ and its components) and $E\perp CD,$ the `relabel` model, the d-separations of $G''$ with $E$ a root and a parent of $F,$ is contained in the closure. Output, $F$ untouched because it is split and childless: 1→2; Q{0,2}, C{0,3}, which is [`QG_Bell_C_Edge`](../known_QC_gaps.py#L80).
+* Closure: from Markov($G$), the sufficiency of $F$ for $E$ ($\langle E,\ ABCD\mid F\rangle$ and its components) and $E\perp CD,$ the `relabel` model, the d-separations of $G''$ with $E$ a root and a parent of $F,$ is contained in the closure. Output, $F$ untouched because it is split and childless: 1→2; Q{0,2}, C{0,3}, which is [`QG_Bell_C_Edge`](../known_QC_gaps.py#L81).
 
 ### 7.6 Why `relabel` is justified
 
@@ -1045,7 +1070,7 @@ The proof uses all the facts: every one holds for the constructed distribution, 
 
 1. **Input.** 1→2→3; Q{0,2}, Q{0,3}, Q{1,3}.
 
-   **Output.** 1→2; C{0,3}, Q{0,2}, which is a relabelling of the seed [`QG_Bell_C_Edge`](../known_QC_gaps.py#L80) (party 2 with setting 1, party 0 whose "setting" 3 is a classical copy correlated with it).
+   **Output.** 1→2; C{0,3}, Q{0,2}, which is a relabelling of the seed [`QG_Bell_C_Edge`](../known_QC_gaps.py#L81) (party 2 with setting 1, party 0 whose "setting" 3 is a classical copy correlated with it).
 
    **Facts.** $H(3\mid0)=0;$ $G$ itself has only $0\perp1;$ the candidate $G_1$ adds $3\perp1,$ $3\perp1\mid2,$ $3\perp1\mid0,$ $3\perp2,$ $3\perp2\mid1$ and $0\perp1\mid3,$ of which $3\perp2\mid1$ alone, with the prediction, implies the `relabel` target set; the prediction alone does not.
 
@@ -1053,7 +1078,7 @@ The proof uses all the facts: every one holds for the constructed distribution, 
 
 2. **Input.** 1→3, 2→3; Q{0,2}, Q{0,3}, Q{1,2}.
 
-   **Output.** C{0,3}, Q{0,2}, Q{1,2}, which degrades (Q{1,2} made classical) to the seed [`QG_Bell_C_C`](../known_QC_gaps.py#L78).
+   **Output.** C{0,3}, Q{0,2}, Q{1,2}, which degrades (Q{1,2} made classical) to the seed [`QG_Bell_C_C`](../known_QC_gaps.py#L79).
 
    **Facts.** $H(3\mid0)=0;$ $G$ has only $0\perp1;$ $G_1$ adds the same six independences as in example 1; $3\perp2\mid1$ is decisive.
 
@@ -1061,7 +1086,7 @@ The proof uses all the facts: every one holds for the constructed distribution, 
 
 3. **Input.** 1→2, 1→3, 2→3; Q{0,2}, Q{0,3}, the KPC structure of [7.5](#75-worked-example-the-kpc-structure).
 
-   **Output.** 1→2; C{0,3}, Q{0,2}, which is [`QG_Bell_C_Edge`](../known_QC_gaps.py#L80).
+   **Output.** 1→2; C{0,3}, Q{0,2}, which is [`QG_Bell_C_Edge`](../known_QC_gaps.py#L81).
 
    **Facts.** $H(3\mid0)=0;$ $G$ has only $0\perp1;$ $G_1$ adds the same six independences as in example 1; $3\perp2\mid1$ is decisive.
 
@@ -1069,7 +1094,7 @@ The proof uses all the facts: every one holds for the constructed distribution, 
 
 4. **Input.** 1→2, 1→3, 2→3; Q{0,2}, Q{0,3}, Q{1,2}.
 
-   **Output.** 1→2; C{0,3}, Q{0,2}, Q{1,2}, which degrades (Q{1,2} made classical) to a relabelling of the seed [`QG_Bell_C_EdgeC`](../known_QC_gaps.py#L79).
+   **Output.** 1→2; C{0,3}, Q{0,2}, Q{1,2}, which degrades (Q{1,2} made classical) to a relabelling of the seed [`QG_Bell_C_EdgeC`](../known_QC_gaps.py#L80).
 
    **Facts.** $H(3\mid0)=0;$ $G$ has only $0\perp1;$ $G_1$ adds the same six independences as in example 1; $3\perp2\mid1$ is decisive.
 
@@ -1077,7 +1102,7 @@ The proof uses all the facts: every one holds for the constructed distribution, 
 
 5. **Input.** 1→2, 1→3, 2→3; Q{0,2}, Q{0,3}, Q{1,3}.
 
-   **Output.** 1→2; C{0,3}, Q{0,2}, which is [`QG_Bell_C_Edge`](../known_QC_gaps.py#L80).
+   **Output.** 1→2; C{0,3}, Q{0,2}, which is [`QG_Bell_C_Edge`](../known_QC_gaps.py#L81).
 
    **Facts.** $H(3\mid0)=0;$ $G$ has only $0\perp1;$ $G_1$ adds the same six independences as in example 1; $3\perp2\mid1$ is decisive.
 
@@ -1085,7 +1110,7 @@ The proof uses all the facts: every one holds for the constructed distribution, 
 
 6. **Input.** 0→1→2; Q{0,2}, Q{0,3}, Q{1,3}. This is the split-predictor example of [6.10](#610-example-a-split-predictor-and-a-split-target-worked-out-in-full), whose d-separation proof needs a split target and a childful predictor; the closure proves it with the childless predictor 3 instead.
 
-   **Output.** 1→2; C{1,3}, Q{0,2}, Q{0,3}; marginalizing 1 (no quantum facet left on it) gives C{2,3}, Q{0,2}, Q{0,3}, which degrades to the seed [`QG_Triangle`](../known_QC_gaps.py#L42).
+   **Output.** 1→2; C{1,3}, Q{0,2}, Q{0,3}; marginalizing 1 (no quantum facet left on it) gives C{2,3}, Q{0,2}, Q{0,3}, which degrades to the seed [`QG_Triangle`](../known_QC_gaps.py#L43).
 
    **Facts.** $H(1\mid3)=0;$ $G$ has no observable independence at all; $G_1$ adds $1\perp0$ and $2\perp3\mid1,$ of which $1\perp0$ alone, with the prediction, implies the `relabel` target set; $2\perp3\mid1$ plays no role.
 
@@ -1118,17 +1143,102 @@ The LP derives all four conclusions. The closure derives none: the four hypothes
 
 This shows what a piggyback would have to look like for the LP to justify it and the closure to miss it: a deletion whose Markov statements follow from the hypotheses only through an identity with more than two terms on a side. It is a possibility in principle. No candidate step of the four-node census is of that kind, as the next paragraph records. ([`four_variable_example`](../Special%20Applications/kpc_figure4_checks.py#L176) in [`Special Applications/kpc_figure4_checks.py`](../Special%20Applications/kpc_figure4_checks.py) runs both engines on the example, and [`tests/test_kpc_figure4.py`](../tests/test_kpc_figure4.py) pins the outcome.)
 
-**In four nodes there is none.** Run with both engines on every candidate (`--engine both`, which records every disagreement in either direction, [`ENGINE_DISAGREEMENTS`](../quantum_mDAG.py#L64)), the 696 candidate steps that d-separation rejects give 37 `relabel` certificates from each engine, the same 37, and 659 failures from both ([1.1](#11-the-census-over-quantum-classes), [9.3](#93-certificates-beyond-d-separation-attempted); [`tests/test_baseline_slow.py`](../tests/test_baseline_slow.py) pins the agreement). So on the census the dropped half of the perfect prediction and the non-semigraphoid Shannon inferences never matter, and the closure is the engine of record; a five-node candidate where they do matter would be worth having (Section [10](#10-open-questions)).
+**Agreement at depth one.** Run with both engines on every candidate (`--engine both`, which records every disagreement in either direction, [`ENGINE_DISAGREEMENTS`](../quantum_mDAG.py#L64)), the 696 candidate steps that d-separation rejects give 37 `relabel` certificates from each engine, the same 37, and 659 failures from both ([1.1](#11-the-census-over-quantum-classes), [9.3](#93-certificates-beyond-d-separation-attempted); [`tests/test_baseline_slow.py`](../tests/test_baseline_slow.py) pins the agreement). So on the census the dropped half of the perfect prediction and the non-semigraphoid Shannon inferences never matter, and the closure is the engine of record; a five-node candidate where they do matter would be worth having (Section [10](#10-open-questions)).
 
-**Cost.** The census's 696 closures and the d-separation models they need take under a second in all, against about a minute and a half of LP solves for the same candidates with the LP as the engine, so the closure stages cost no more than the surgery and bookkeeping of the search ([9.1](#91-the-cascade-and-the-deeper-census)). The order of the search is unchanged by the engine: one check per (predictor, target) pair whatever the loop order, and the per-structure model is cached, so the closure stages stay predictor-first ([8.7](#87-two-kinds-of-stage-d-separation-breadth-first-then-the-semigraphoid-closure-with-early-exit)). The closure certifies by containment and keeps no derivation; a trace of the rule instances that set each target cell, the analogue of the LP's Farkas certificate ([B.1](#b1-entropy-vectors-as-the-proof-system-entropic_lppy)), is a possible addition (Section [10](#10-open-questions)).
+**Cost.** The 696 depth-one closures and the d-separation models they need take under a second in all, against about a minute and a half of LP solves for the same candidates with the LP as the engine, so the closure stages cost no more than the surgery and bookkeeping of the search ([9.1](#91-the-cascade-and-the-deeper-census)). The order of the search is unchanged by the engine: one check per (predictor, target) pair whatever the loop order, and the per-structure model is cached, so the closure stages stay predictor-first ([8.7](#87-two-kinds-of-stage-d-separation-breadth-first-then-the-semigraphoid-closure-with-early-exit)). The closure certifies by containment and keeps no derivation; a trace of the rule instances that set each target cell, the analogue of the LP's Farkas certificate ([B.1](#b1-entropy-vectors-as-the-proof-system-entropic_lppy)), is a possible addition (Section [10](#10-open-questions)).
+
+### 7.10 Cardinality-aware Fritz prediction
+
+Which extra constraints follow from knowing the **number of possible reports of a parent of the predicted node**? In the Bell example, a classical explanation must let the parent transmit a prediction whenever the other parents cannot supply the answer. If two different answers require two distinct messages, a binary sender has no further choice once the answer and the side information are fixed. See the [illustrated proof](cardinality-aware-fritz/cardinality-aware-fritz.pdf) for diagrams, a three-report counterexample and the step that restores the input for Instrumental and Evans.
+
+**General criterion.** Start with a known quantum witness on a familiar graph. Specify how to implement the witness on the target, including any extra prediction fields, and how to recover the witness from the visible data. A sufficient certificate is the following implication.
+
+> For every classical target model obeying the verified cardinality bounds, perfect prediction and the observable constraints of the construction, the recovered data admit a classical model on the familiar graph.
+
+A classical explanation of the constructed experiment would therefore contradict the choice of witness. The implication can be tested against any seed. Each bound must belong to the same witness as the other assumptions. If a later step enlarges a report, the bound for the original report need no longer apply. In particular, a binary component of a longer message does not limit what a child can read.
+
+**Bell–CHSH.** Consider the target `2→3; C{1,2,3}, C{0,3}, Q{0,2}`. The first row of the cardinality table in [1.1](#11-the-census-over-quantum-classes) gives the all-quantum version. Degrading the two setting sources to classical ones leaves exactly the resources needed for CHSH. Write $(F,C,D,E)=(0,1,2,3)$ for the vertex roles. The predicted node is $E$. Its parents include the report $D$, the two classical sources and private randomness. The predictor is $F$. In the CHSH construction $F$ reports a pair $(S,O)$, recording the prediction $S=E$ alongside the measurement outcome $O$. The only prediction assumption is $H(E\mid F)=0$. The equality of the first field with $E$ realizes the prediction. The argument never needs $E$ to determine the full report at $F$.
+
+The source on $C,D,E$ supplies a fair setting bit to $C$ and $D$. The source on $E,F$ supplies the other, independent fair bit to $E$ and $F$. The laboratories $D,F$ measure their halves of an entangled pair with the usual CHSH measurements. The setting laboratory $E$ ignores $D$ and the source on $C,D,E$. The resulting data satisfy $E\perp(C,D)$ by independence of settings and no signalling. Reading $O$ from $F$ recovers a CHSH value of $2\sqrt 2$. A classical explanation is free to use *all* the parents of $E$, including $D$, so we must show why no such explanation can reproduce the observed violation.
+
+**What a binary parent forces.** Replace the sources by independent classical variables $L$ on $C,D,E$, $A$ on $E,F$ and $B$ on $D,F$. Include private random choices in the blocks that reach the corresponding laboratories, ignoring additional information elsewhere. For finite observations one may take finite sources, as justified below. Write lower-case letters for values and starred letters for response functions. The classical responses then take the form
+
+```math
+ C=c_\ast(L),\qquad D=d_\ast(B,L),\qquad E=e_\ast(A,D,L),\qquad F=f_\ast(A,B).
+```
+
+Perfect prediction makes $E$ a function of $F$, hence $E=s(A,B)$ for a function $s$. Independence gives a product support. Thus for *every* supported $a,b,\ell$,
+
+```math
+ e_\ast(a,d_\ast(b,\ell),\ell)=s(a,b).
+```
+
+* If $s(a,b)$ is constant in $b$ for every $a$, then $E$ depends only on $A$. Conditioning on the predicted node $E$ restricts only $A$. Conditioning also on $C$ restricts $L$ separately. The shared variable $B$ remains independent of both settings and supplies a Bell-local explanation.
+* Otherwise fix **one** $a_\ast$ such that $U=s(a_\ast,B)$ varies. The auxiliary variable $U$ is the answer required at the chosen value of $A$. Knowing $U$ need not reveal $B$. For example, if $B$ is a pair of bits, $U$ might be just the first bit. Fixing $a_\ast$ selects a row of a response table. Conditioning the observed data on $E$ would generally select a mixture of rows and values of $B$. The sender $D$ has no access to $A$ and must transmit a message that works also at $a_\ast$. At fixed $\ell$, two different answers require disjoint, nonempty sets of possible messages. A binary $D$ has only two symbols. Each set therefore contains exactly one symbol.
+
+In the second case decoding and the support bound imply three **entropic constraints**
+
+```math
+ H(U\mid D,L)=0,\qquad H(D\mid U,L)=0,\qquad I(D;B\mid U,L)=0.
+```
+
+The first equality follows from decoding. The second follows because the two required answers exhaust the message alphabet. No further information about $B$ can affect $D$ once $U,L$ are fixed. No assumption of a uniform bit or of one bit of Shannon entropy is needed.
+
+At $A=a_\ast$ and fixed $L$, the decoder is injective on the supported reports, so $H(D\mid E,L,A=a_\ast)=0$. Injectivity for **every** $a$ would be too strong. For example, let $B$ contain a fair bit $U$ and let $L$ contain a fair bit $T$ independent of $C$. Put $D=U\oplus T$ (addition modulo two). Let $A$ be another fair bit. When $A=1$ the prediction is $U$, decoded at $E$ from $D,T$. When $A=0$ the prediction is always zero. Even with $E\perp(C,D)$, the receiver can ignore $D$ on half of the trials. The information bottleneck concerns what the sender must be able to communicate, even on a trial when the receiver does not use the information.
+
+**A short contradiction for CHSH.** Label the two possible answers $U$ by bits. At a given $\ell$, the response either keeps or flips the bit. Let $\delta(\ell)$ be the report sent for answer zero. Then $D=U\oplus\delta(L)$. Since $(C,\delta(L))$ depends only on $L$ while $(U,E,O)$ depends only on $(A,B)$, the correlator factors as
+
+```math
+ R_{ce}=\mathbb E[(-1)^{D+O}\mid C=c,E=e]
+   =\mathbb E[(-1)^{\delta(L)}\mid C=c]\,
+     \mathbb E[(-1)^{U+O}\mid E=e].
+```
+
+The two rows are proportional to a single vector, so the matrix has rank at most one. The CHSH witness has rows $(1,1)/\sqrt2$ and $(1,-1)/\sqrt2$, so the second case is impossible as well. Matt Pusey's dot agent suggested the binary decoding argument for this extension of the KPC example.
+
+**The general binary certificate.** The same information bottleneck can justify a Fritz step without any particular Bell inequality. Let $Y=(C,D)$ collect the remaining visible records, allowing both $C$ and $D$ to be tuples. The records $C$ may depend on $D$. Assume that the independent blocks above give $C=c_\ast(D,L)$ and the same forms for $D,E,F$. Assume perfect prediction, $E\perp Y$ and at most two supported values of the entire message $D$. Then one can generate $E$ independently of $B,L$, keep the mechanisms producing $Y$, and generate $F$ from $E,B$ alone. In symbols, some conditional distribution $w$ satisfies
+
+```math
+ P(y,e,f)=P(e)\sum_b P(b)P(y\mid b)w(f\mid e,b).
+```
+
+*Proof.* In the first case $E$ depends only on $A$. Conditioning on $E$ and $B$ leaves $L$ independent of $A$, so use $w(f\mid e,b)=P(f\mid e,b)$. In the second, $Y$ is a function of $U,L$. The report $F$ depends on $A,B$ alone, so $I(Y;F\mid U)=0$. Since $F$ predicts $E$, also $Y\perp(E,F)\mid U$. For binary $U$ the observed independence $I(Y;E)=0$ now gives the following disjunction.
+
+```math
+ I(U;E)=0\quad\text{or}\quad I(U;Y)=0.
+```
+
+To see why, write $P_i(y)=P(y\mid U=i)$. Conditioning on the predicted node gives
+
+```math
+ P(y\mid e)=P_0(y)+P(U=1\mid e)\,[P_1(y)-P_0(y)].
+```
+
+If $P_0,P_1$ differ at any $y$, the observed mixture fixes the weight $P(U=1\mid e)$ uniquely. Since $P(y\mid e)=P(y)$, the weight is the same for every supported $e$. Thus $U\perp E$. Use $w(f\mid e,b)=P(f\mid e,U=s(a_\ast,b))$, with the same bit labelling as above. If the two laws coincide, then $Y\perp(E,F)$ and $w(f\mid e,b)=P(f\mid e)$ suffices. In both cases summing over $B$ gives the displayed distribution. $\square$
+
+**Using the certificate.** The classical reconstruction suffices whenever the familiar graph permits the resulting joint model of $B,Y$ and allows the last laboratory to use $B$ and the specified input. For Bell, $C=c_\ast(L)$, so $B\perp C$ and $P(d\mid c,b)$ is a legal response. Keep the setting $E$ and discard the prediction field at the childless $F$. For Instrumental and Evans the seed laboratory $O$ reads $D$. Temporarily supply a uniform independent $E$ instead. Stitch $E=D$ as in Section [5](#5-node-stitching-node_stitching) *after* reconstructing the independent setting. The last laboratory samples $F$ from $w(f\mid d,b)$ and reports only $O$. For Instrumental the instrument $C$ can have three values. For Evans the other endpoint uses $C=c_\ast(D,L)$ and the two sources $L,B$ remain independent. More generally, suppose a terminal laboratory normally receives an input $h(Y)$ with $n$ possible values. If a uniform independent $E$ can replace the input in the quantum construction, then selecting $E=h(Y)$ restores the original experiment. In particular,
+
+```math
+ P_{\rm familiar}(y,o)=n\,P_{\rm target}(Y=y,E=h(y),O=o).
+```
+
+The selection is valid classically once the reconstruction provides an independent $E$ and the familiar graph permits the recovered responses.
+
+**Limit of the certificate.** With three messages, the two answers at $a_\ast$ may occupy sets of sizes one and two. A choice within the second set can depend on additional information about $B$. The [three-symbol counterexample](cardinality-aware-fritz/cardinality-aware-fritz.pdf) exhibits a nonlocal Bell witness whose extension has a classical target model. The graph still admits the original binary witness. A support bound matters when transferring a particular witness. The extra deterministic relation above is a consequence of counting possible messages, beyond the prediction identity used by the Shannon LP.
+
+**Beyond two messages.** At a fixed $\ell$ the sender must distinguish any two values of $B$ requiring different answers on even one row. Collect all answers in a vector $V=(s(a,B))_{a}$. Distinct vectors must use disjoint sets of messages. If the number of vectors equals the number of available messages, $H(D\mid V,L)=0$. The remaining question is whether conditioning on $E$ changes the proportions of the different vectors. For $Y=(C,D)$, pool vectors with the same distribution $P(Y\mid V=v)$ into a group $W$. If the distinct distributions are affinely independent, each mixture has unique weights. Then $E\perp Y$ implies $E\perp W$. Since $Y\perp(E,F)\mid V$ and the law of $Y$ is the same within each group, $Y\perp(E,F)\mid W$. One can draw $E$ independently, compute $W$ from $B$, and draw $F$ from $P(F\mid E,W)$. For two messages, the distinct distributions are automatically affinely independent. For larger alphabets, both exhaustion of the alphabet and uniqueness of the weights require justification for **every** candidate classical model. The code does not assume either condition beyond the binary case.
+
+**A finite test in principle.** Suppose at most $N$ joint records are possible on a graph. First make each response deterministic by adding independent private randomness. Hold all but one source law fixed. The observed probability vector is an average of probability vectors obtained by fixing the remaining source. A finite-dimensional average lies in the convex hull of the range. By Carathéodory's theorem at most $N$ points suffice, since the simplex has dimension $N-1$. Replace the source by an independent draw among those values. Repeat for each source. In particular the product-support argument above can always use finite classical sources.
+
+For fixed visible alphabets the general criterion can therefore enumerate finite response tables on both graphs. The probabilities are polynomials in the independent source weights. For polynomial constraints and a rational recovery operation with positive denominators, all with algebraic coefficients, real quantifier elimination can check whether *every* allowed classical target model admits *some* classical model of the recovered data. The quantum construction still requires a separate proof. The census uses the explicit binary certificate, avoiding enumeration of response tables.
 
 ---
 
 ## 8. The Fritz search procedure (`QmDAG.fritz_steps`, `qc_gap_search.fritz_tricks`)
 
-This section is self-contained. Throughout, $\mathbf X$ is the predictor set (a single node $X$ in the census), $s$ a predicted node, called a **target** in the code, and parents are parents in the effective DAG: the visible parents of a node, the facets containing it, and its private noise. The procedure is written in a few short methods of [`QmDAG`](../quantum_mDAG.py#L101) that are read top to bottom ([`fritz_pool`](../quantum_mDAG.py#L745), [`fritz_targets`](../quantum_mDAG.py#L848), [`fritz_deletion`](../quantum_mDAG.py#L775), [`fritz_certificate`](../quantum_mDAG.py#L802), [`fritz_realise`](../quantum_mDAG.py#L908), [`fritz_steps`](../quantum_mDAG.py#L926)), so that any Fritz step in a certificate can be re-derived without leaving the class.
+The ordinary Fritz procedure occupies [8.1](#81-the-pool-and-its-order-qmdagfritz_pool-qmdagfritz_targets) through [8.10](#810-experiment-descendants-as-predictors). The cardinality test in [8.11](#811-searching-with-witness-cardinalities) uses the independent-setting result of [7.10](#710-cardinality-aware-fritz-prediction). Throughout, $\mathbf X$ is the predictor set (a single node $X$ in the census), $s$ a predicted node, called a **target** in the code, and parents are parents in the effective DAG: the visible parents of a node, the facets containing it, and its private noise. The procedure is written in a few short methods of [`QmDAG`](../quantum_mDAG.py#L101) that are read top to bottom ([`fritz_pool`](../quantum_mDAG.py#L745), [`fritz_targets`](../quantum_mDAG.py#L848), [`fritz_deletion`](../quantum_mDAG.py#L775), [`fritz_certificate`](../quantum_mDAG.py#L802), [`fritz_realise`](../quantum_mDAG.py#L908), [`fritz_steps`](../quantum_mDAG.py#L926)), so that any ordinary Fritz step in a certificate can be re-derived without leaving the class.
 
-**The unit of the search** is a predictor set $\mathbf X$ together with the targets it predicts ([6.2](#62-the-unit-a-predictor-and-its-targets) gives the definition). The search does not choose edges: it picks a predictor set, runs through its candidate targets in a fixed order, and at each target *reads off* the predictor which parents to delete, so that the only question left is whether that deletion is justified. Nothing is enumerated over subsets of parents: for one $(\mathbf X, s)$ there is exactly one candidate deletion, and if it is not justified the search moves to the next target, not to a smaller deletion.
+**The unit of the ordinary Fritz search** is a predictor set $\mathbf X$ together with the targets it predicts ([6.2](#62-the-unit-a-predictor-and-its-targets) gives the definition). The search does not choose edges: it picks a predictor set, runs through its candidate targets in a fixed order, and at each target *reads off* the predictor which parents to delete, so that the only question left is whether that deletion is justified. Nothing is enumerated over subsets of parents: for one $(\mathbf X, s)$ there is exactly one candidate deletion, and if it is not justified the search moves to the next target, not to a smaller deletion.
 
 The subsections follow the procedure as it runs:
 
@@ -1141,7 +1251,7 @@ The subsections follow the procedure as it runs:
 7. [8.7](#87-two-kinds-of-stage-d-separation-breadth-first-then-the-semigraphoid-closure-with-early-exit): the two kinds of stage in which the search runs the procedure.
 8. [8.8](#88-what-the-procedure-decides-and-what-it-does-not): which of these choices decide the certificate an input gets, and what none of them changes.
 
-Two subsections stand beside the procedure: [8.9](#89-the-six-classes-that-need-a-fritz-step) works through the six classes of the census whose proof needs a Fritz step, and [8.10](#810-experiment-descendants-as-predictors) reports an experiment that admits descendants of the target as predictors.
+Two subsections stand beside the procedure: [8.9](#89-six-classes-proven-by-the-ordinary-fritz-stages) works through the six classes of the census that the ordinary Fritz stages settle, and [8.10](#810-experiment-descendants-as-predictors) reports an experiment that admits descendants of the target as predictors.
 
 ### 8.1 The pool and its order (`QmDAG.fritz_pool`, `QmDAG.fritz_targets`)
 
@@ -1207,8 +1317,8 @@ The point that is easy to misread: a failed d-separation test does **not** mean 
 
 The three examples of [8.2](#82-what-a-predictor-sees-and-the-deletion-it-dictates-qmdagfritz_deletion), continued:
 
-* **Tetrahedron**: is 0 separated from {Q{1,2,3}, noise of 1} given {Q{0,1,2}, Q{0,1,3}}? Every path from 0 to Q{1,2,3} passes through 2 or 3 as a collider (0 ← Q{0,2,3} → 2 ← Q{1,2,3}), and the noise of 1 reaches 0 only through 1, a collider on that path too. Yes: `dsep`. The output is [`QG_Triangle`](../known_QC_gaps.py#L42).
-* **KPC**: is 0 separated from {1, 2, noise of 3} given Q{0,3}? No: 0 ← Q{0,2} → 2 is open. d-separation cannot justify deleting 1→3 and 2→3. The closure, given the sufficiency of 0 for 3 (the form $H(3\mid 0)=0$ takes in it, [7.3](#73-the-hypotheses-and-how-perfect-prediction-enters-qmdag_semigraphoid_model-semigraphoidadd_functional_dependence)), the Markov conditions of $G$ and the observable independences of the candidate (3 ⊥ {1,2}), contains the `relabel` target model ([7.6](#76-why-relabel-is-justified)), and the LP agrees. The deletion is the same {1→3, 2→3}; only the argument changed. The output with 0 kept is [`QG_Bell_C_Edge`](../known_QC_gaps.py#L80).
+* **Tetrahedron**: is 0 separated from {Q{1,2,3}, noise of 1} given {Q{0,1,2}, Q{0,1,3}}? Every path from 0 to Q{1,2,3} passes through 2 or 3 as a collider (0 ← Q{0,2,3} → 2 ← Q{1,2,3}), and the noise of 1 reaches 0 only through 1, a collider on that path too. Yes: `dsep`. The output is [`QG_Triangle`](../known_QC_gaps.py#L43).
+* **KPC**: is 0 separated from {1, 2, noise of 3} given Q{0,3}? No: 0 ← Q{0,2} → 2 is open. d-separation cannot justify deleting 1→3 and 2→3. The closure, given the sufficiency of 0 for 3 (the form $H(3\mid 0)=0$ takes in it, [7.3](#73-the-hypotheses-and-how-perfect-prediction-enters-qmdag_semigraphoid_model-semigraphoidadd_functional_dependence)), the Markov conditions of $G$ and the observable independences of the candidate (3 ⊥ {1,2}), contains the `relabel` target model ([7.6](#76-why-relabel-is-justified)), and the LP agrees. The deletion is the same {1→3, 2→3}; only the argument changed. The output with 0 kept is [`QG_Bell_C_Edge`](../known_QC_gaps.py#L81).
 * **The failing pair**: is 3 separated from {Q{1,2}, noise of 2} given Q{2,3}? No: 3 ← 1 ← Q{1,2} is open, 3 reads 1 and 1 reads the facet. The closure fails as well (and so does the LP), and here the failure is a true negative: the model $L_{12}$ uniform, $1=L_{12},$ $2=L_{12},$ $3=1$ is a classical model of $G$ in which 3 predicts 2 perfectly, yet 2 depends on Q{1,2} and not on Q{2,3}, so it is not a model of the candidate, and no certificate can exist. The search moves on to the next predictor of 2.
 
 ### 8.4 Parent predictors: the free piggyback as its own stage
@@ -1239,7 +1349,7 @@ The third route of [6.8](#68-example-deleting-a-visible-edge-three-routes) shows
 
 **Only d-separation members are admitted**: the `relabel` certificate substitutes the target for one of its latents, and two such substitutions for two targets do not obviously compose into a model of the joint candidate (a joint closure over the joint candidate with the `markov` target set would; it is sound but not implemented, and when it was tried it decided no input, Section [10](#10-open-questions)).
 
-**Why joint steps remain available.** With the predictor *unsplit*, the joint step of the triangle ([6.3](#63-example-the-triangle-fritzs-original-argument)) has no sequential counterpart at all, since after one copy is predicted the predictor is gone; the sequential route needs two *split*-predictor steps and a point distribution. The historical cascade of [9.1](#91-the-cascade-and-the-deeper-census) applies the Fritz trick once per input ("depth one"), so without joint steps the search would miss the paradigmatic derivation of Bell from the triangle, and would in general miss every output that needs a predictor to serve two targets.
+**Why joint steps remain available.** With the predictor *unsplit*, the joint step of the triangle ([6.3](#63-example-the-triangle-fritzs-original-argument)) has no sequential counterpart at all, since after one copy is predicted the predictor is gone; the sequential route needs two *split*-predictor steps and a point distribution. The depth-one cascade of [9.1](#91-the-cascade-and-the-deeper-census) applies the Fritz trick once per input ("depth one"), so without joint steps the search would miss the paradigmatic derivation of Bell from the triangle, and would in general miss every output that needs a predictor to serve two targets.
 
 Unrestricted expansion can revisit large intermediates at substantial cost; the joint steps recover them for one extra surgery per subset of already-certified targets and no closure at all. In four nodes a predictor has at most three certified targets, so at most four joint subsets are added per predictor and modes.
 
@@ -1252,7 +1362,7 @@ Unrestricted expansion can revisit large intermediates at substantial cost; the 
 * with split targets each target is split first and the copies are the targets;
 * with split predictors each childful predictor (a predictor that has children) is split and the copy predicts.
 
-**What the modes cost.** Both target modes and both predictor modes are available to both certificates. Split predictors reach strictly more (the KPC construction of [7.5](#75-worked-example-the-kpc-structure) keeps its childless predictor), but an output with a split predictor has as many visible nodes as its source, so an exhaustive closure under split predictors is far larger than under unsplit ones; the historical cascade applies the split-predictor stages at depth one, once to each input the cheaper stages leave unproven (Section [9](#9-search-certificates-and-the-four-node-census-qc_gap_searchpy-special-applicationsproving_qc_gapspy)). The cascade of [1.1](#11-the-census-over-quantum-classes) separates the contributions of the predictor mode, the target mode and the certificate, and says where split predictors prove something unsplit predictors cannot.
+**What the modes cost.** Both target modes and both predictor modes are available to both certificates. Split predictors reach strictly more (the KPC construction of [7.5](#75-worked-example-the-kpc-structure) keeps its childless predictor), but an output with a split predictor has as many visible nodes as its source, so an exhaustive closure under split predictors is far larger than under unsplit ones; the depth-one cascade applies the split-predictor stages at depth one, once to each input the cheaper stages leave unproven (Section [9](#9-search-certificates-and-the-four-node-census-qc_gap_searchpy-special-applicationsproving_qc_gapspy)). The cascade of [1.1](#11-the-census-over-quantum-classes) separates the contributions of the predictor mode, the target mode and the certificate, and says where split predictors prove something unsplit predictors cannot.
 
 **The surgery** itself has no certificate logic. It has two parts:
 
@@ -1269,7 +1379,7 @@ Unrestricted expansion can revisit large intermediates at substantial cost; the 
 
 ### 8.7 Two kinds of stage: d-separation breadth-first, then the semigraphoid closure with early exit
 
-The historical cascade of [9.1](#91-the-cascade-and-the-deeper-census) runs the Fritz trick in the parent stage ([8.4](#84-parent-predictors-the-free-piggyback-as-its-own-stage)) and then in two groups of four stages, one stage per pair of modes in each group. A structure that a stage is applied to is a **root of the search**. The parent stage behaves like a d-separation stage: every root of the search is recorded in full.
+The depth-one cascade of [9.1](#91-the-cascade-and-the-deeper-census) runs the Fritz trick in the parent stage ([8.4](#84-parent-predictors-the-free-piggyback-as-its-own-stage)) and then in two groups of four stages, one stage per pair of modes in each group. A structure that a stage is applied to is a **root of the search**. The parent stage behaves like a d-separation stage: every root of the search is recorded in full.
 
 **The d-separation stages.** [`fritz_steps`](../quantum_mDAG.py#L926) runs with the closure off (`use_lp=False`; the flag is named after the LP of [Appendix B](#appendix-b-the-entropic-lp-as-an-alternative-certificate-engine-entropic_lppy-qmdag_entropic_certificate), the alternative engine). For every predictor set it
 
@@ -1295,7 +1405,7 @@ Three choices of the procedure influence *which* certificate an input gets, and 
 
 * **Stage order** ([9.1](#91-the-cascade-and-the-deeper-census)): the parent stage first, every d-separation stage before every closure stage, and within each group unsplit targets before split targets, unsplit predictors before split ones; each stage is applied only to the inputs the earlier stages left unproven. An input proven at stage $k$ never sees stage $k+1,$ so a closure proof is never recorded for an input that any d-separation route settles. The split-predictor example of [6.10](#610-example-a-split-predictor-and-a-split-target-worked-out-in-full) is the case in point: it has a d-separation route (split target, split predictor) and a closure route (unsplit target, split predictor); the census records the former.
 * **Early exit** ([8.7](#87-two-kinds-of-stage-d-separation-breadth-first-then-the-semigraphoid-closure-with-early-exit)): within a closure stage, the first child structure whose elementary reduction reaches a known gap ends the input, so later alternatives of the same stage are not recorded; the d-separation stages record everything.
-* **Shortest chain, earliest stage** ([`build_report`](../qc_gap_search.py#L709)): among the recorded routes, the certificate is the shortest chain of transitions using the transitions of the earliest stage that has one, ending at a seed (a class whose gap is taken as known, [0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks)) or at an input already certified.
+* **Shortest chain, earliest stage** ([`build_report`](../qc_gap_search.py#L735)): among the recorded routes, the certificate is the shortest chain of transitions using the transitions of the earliest stage that has one, ending at a seed (a class whose gap is taken as known, [0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks)) or at an input already certified.
 
 **What is invariant under all three:**
 
@@ -1310,22 +1420,22 @@ The ladder is computed from the recorded transitions by the rung each one belong
 * the certificate text;
 * the proven-structure database of [9.5](#95-the-known-gap-database-the-search-establishes), since alternative routes visit other intermediates.
 
-The variants were measured against each other on the census, and the counts agree ([1.1](#11-the-census-over-quantum-classes)). The early exit in particular changes neither the proven classes nor the database: without it ten more candidates are checked, all in the one class that the closure proves, and the structures they produce are in the database already. The six classes that the census proves through a Fritz step are worked through in [8.9](#89-the-six-classes-that-need-a-fritz-step).
+The variants were measured against each other on the census, and the counts agree ([1.1](#11-the-census-over-quantum-classes)). The early exit in particular changes neither the proven classes nor the database: without it ten more candidates are checked, all in the one class that the closure proves, and the structures they produce are in the database already. The six classes that the ordinary Fritz stages add are worked through in [8.9](#89-six-classes-proven-by-the-ordinary-fritz-stages).
 
-### 8.9 The six classes that need a Fritz step
+### 8.9 Six classes proven by the ordinary Fritz stages
 
-Six classes of the census are proven through a Fritz step. Each proof is one Fritz step followed by at most two elementary steps, as recorded by the census (the member a step was applied to is the one written; a follow-up step is applied to the member of its class that the search met). The table gives the overview, the list below it gives each derivation in full, and a closing list reads the six against the procedure.
+The ordinary Fritz stages add six classes. The five further classes proven by cardinality appear in [1.1](#11-the-census-over-quantum-classes). Each of the six proofs is one ordinary Fritz step followed by at most two elementary steps, as recorded by the census (the member a step was applied to is the one written; a follow-up step is applied to the member of its class that the search met). The table gives the overview, the list below it gives each derivation in full, and a closing list reads the six against the procedure.
 
 **Notation.** Throughout, $s$ is the predicted node, $X$ the predictor, and a prime marks the copy made by node splitting ([6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node)). "Kept" is $K,$ the parents of $s$ (or of its copy) that $X$ sees; "deleted" is $D$ ([8.2](#82-what-a-predictor-sees-and-the-deletion-it-dictates-qmdagfritz_deletion)); a kept quantum facet becomes classical for $s$ and stays quantum for its other members.
 
 | no. | class (representative) | version of the piggyback | predicted node $s$ and predictor $X$ | stage | seed reached |
 |---|---|---|---|---|---|
-| 1 | 0→1→2→3; Q{0,1}, Q{0,2}, Q{1,3} | parent predictor | $s=1$ split into 1 and 1′; $X=0$ unsplit | parent stage | [`QG_Instrumental_EdgeC`](../known_QC_gaps.py#L40) |
-| 2 | 0→1, 0→2, 1→2, 2→3; Q{0,1}, Q{0,2}, Q{1,3} | parent predictor | $s=1$ split; $X=0$ unsplit | parent stage | [`QG_Instrumental_EdgeC`](../known_QC_gaps.py#L40) |
-| 3 | 0→2, 1→2, 2→3; Q{0,1}, Q{0,2}, Q{1,3} | parent predictor | $s=2$ split into 2 and 2′; $X=0$ split into 0 and 0′, the copy 0′ predicts | parent stage | [`QG_Instrumental_Edge`](../known_QC_gaps.py#L39) |
-| 4 | tetrahedron: no edges; Q{0,1,2}, Q{0,1,3}, Q{0,2,3}, Q{1,2,3} | d-separation | $s=1,$ $X=0,$ both unsplit | first d-separation stage | [`QG_Triangle`](../known_QC_gaps.py#L42) |
-| 5 | 1→2→3; Q{0,1}, Q{0,2}, Q{1,3} | d-separation | $s=1$ split into 1 and 1′; $X=0$ in split-predictor mode (childless, so left as it is) | fourth d-separation stage | [`QG_Instrumental_EdgeC`](../known_QC_gaps.py#L40) |
-| 6 | 1→2, 1→3, 2→3; Q{0,2}, Q{0,3} (KPC; the class has 5 members, [1.1](#11-the-census-over-quantum-classes)) | semigraphoid closure | $s=3,$ $X=0$ in split-predictor mode (childless, untouched) | second closure stage | [`QG_Bell_C_Edge`](../known_QC_gaps.py#L80) |
+| 1 | 0→1→2→3; Q{0,1}, Q{0,2}, Q{1,3} | parent predictor | $s=1$ split into 1 and 1′; $X=0$ unsplit | parent stage | [`QG_Instrumental_EdgeC`](../known_QC_gaps.py#L41) |
+| 2 | 0→1, 0→2, 1→2, 2→3; Q{0,1}, Q{0,2}, Q{1,3} | parent predictor | $s=1$ split; $X=0$ unsplit | parent stage | [`QG_Instrumental_EdgeC`](../known_QC_gaps.py#L41) |
+| 3 | 0→2, 1→2, 2→3; Q{0,1}, Q{0,2}, Q{1,3} | parent predictor | $s=2$ split into 2 and 2′; $X=0$ split into 0 and 0′, the copy 0′ predicts | parent stage | [`QG_Instrumental_Edge`](../known_QC_gaps.py#L40) |
+| 4 | tetrahedron: no edges; Q{0,1,2}, Q{0,1,3}, Q{0,2,3}, Q{1,2,3} | d-separation | $s=1,$ $X=0,$ both unsplit | first d-separation stage | [`QG_Triangle`](../known_QC_gaps.py#L43) |
+| 5 | 1→2→3; Q{0,1}, Q{0,2}, Q{1,3} | d-separation | $s=1$ split into 1 and 1′; $X=0$ in split-predictor mode (childless, so left as it is) | fourth d-separation stage | [`QG_Instrumental_EdgeC`](../known_QC_gaps.py#L41) |
+| 6 | 1→2, 1→3, 2→3; Q{0,2}, Q{0,3} (KPC; the class has 5 members, [1.1](#11-the-census-over-quantum-classes)) | semigraphoid closure | $s=3,$ $X=0$ in split-predictor mode (childless, untouched) | second closure stage | [`QG_Bell_C_Edge`](../known_QC_gaps.py#L81) |
 
 The derivations, class by class:
 
@@ -1333,32 +1443,32 @@ The derivations, class by class:
    * **Fritz step (parent predictor).** $s=1$ split into 1 and 1′, $X=0$ unsplit. 0 is a parent of 1′ (the copy has 1's parents), so 1′ keeps the edge 0→1′ alone; deleted: Q{0,1,1′} and Q{1,3,1′} for 1′ (the facets of 1 with the copy added), no certificate. Then 0, which has the children 1 and 1′, is marginalized with teleportation: it relays nothing visible (no parents), turns Q{0,1} and Q{0,2} into the classical facet C{1,2,1′} over its facet partners and its children, and teleports its share of Q{0,2} to 1 (its child in Q{0,1}), giving Q{1,2}.
    * **Output of the step.** 1→2→3, 1′→2; C{1,2,1′}, Q{1,2}, Q{1,3}.
    * **Follow-up.** Teleportation marginalization of 1: its parent 1′ is relayed to its child 2, its facets become C{1′,2} (from C{1,2,1′}) and C{2,3}, and its share of Q{1,3} is teleported to 2, giving Q{2,3}.
-   * **Seed.** 1′→2→3; C{1′,2}, Q{2,3}, which is [`QG_Instrumental_EdgeC`](../known_QC_gaps.py#L40) with setting 1′.
+   * **Seed.** 1′→2→3; C{1′,2}, Q{2,3}, which is [`QG_Instrumental_EdgeC`](../known_QC_gaps.py#L41) with setting 1′.
 2. **Class 2**, 0→1, 0→2, 1→2, 2→3; Q{0,1}, Q{0,2}, Q{1,3}.
    * **Fritz step (parent predictor).** The same step: $s=1$ split, $X=0$ unsplit, 1′ keeps 0→1′, deleted Q{0,1,1′} and Q{1,3,1′}; 0 (children 1, 2, 1′) marginalized with teleportation: its shares of Q{0,1} and Q{0,2} are both teleported to 1 and 2, giving Q{1,2}, and the classical relay is again C{1,2,1′}.
    * **Output of the step.** The same structure 1→2→3, 1′→2; C{1,2,1′}, Q{1,2}, Q{1,3}.
    * **Follow-up.** The same.
-   * **Seed.** [`QG_Instrumental_EdgeC`](../known_QC_gaps.py#L40).
+   * **Seed.** [`QG_Instrumental_EdgeC`](../known_QC_gaps.py#L41).
 3. **Class 3**, 0→2, 1→2, 2→3; Q{0,1}, Q{0,2}, Q{1,3}.
    * **Fritz step (parent predictor).** $s=2$ split into 2 and 2′; $X=0$ has the child 2, so in split-predictor mode it is split into 0 and 0′ and the copy 0′ predicts. 0′ is a parent of 2′, so 2′ keeps the edge 0′→2′ alone; deleted: 0→2′, 1→2′ and Q{0,2,0′,2′}, no certificate. Then 0′ (children 2 and 2′) is marginalized with teleportation: its share of Q{0,1,0′} is teleported to 2, giving Q{0,1,2}; the classical relay over its facet partners and children is C{0,1,2,2′}.
    * **Output of the step.** 0→2, 1→2, 2→3, 2′→3; C{0,1,2,2′}, Q{0,1,2}, Q{1,3}.
    * **Follow-up.** Point distribution on 2′ gives 0→2, 1→2, 2→3; Q{0,1,2}, Q{1,3} (C{0,1,2} is absorbed); this class also contains 0→1, 0→3, 1→2, 3→1; Q{1,3}, Q{2,3}, where the teleportation marginalization of 3 (parent 0 relayed to its child 1, its share of Q{2,3} teleported to 1) gives 0→1→2; Q{1,2}.
-   * **Seed.** [`QG_Instrumental_Edge`](../known_QC_gaps.py#L39).
+   * **Seed.** [`QG_Instrumental_Edge`](../known_QC_gaps.py#L40).
 4. **Class 4**, the tetrahedron: no edges; Q{0,1,2}, Q{0,1,3}, Q{0,2,3}, Q{1,2,3}.
    * **Fritz step (d-separation).** $s=1,$ $X=0,$ both unsplit. 0 sees its facets Q{0,1,2}, Q{0,1,3}, Q{0,2,3}; kept for 1: Q{0,1,2} and Q{0,1,3}, which become classical for 1; deleted: Q{1,2,3}. Certificate: 0 is d-separated from Q{1,2,3} given the kept facets ([6.7](#67-example-the-tetrahedron-unsplit-target-and-unsplit-predictor)). 0 is childless and is simply removed.
    * **Output of the step.** C{1,2}, C{1,3}, Q{2,3} on the nodes 1, 2, 3.
    * **Follow-up.** None.
-   * **Seed.** [`QG_Triangle`](../known_QC_gaps.py#L42).
+   * **Seed.** [`QG_Triangle`](../known_QC_gaps.py#L43).
 5. **Class 5**, 1→2→3; Q{0,1}, Q{0,2}, Q{1,3}.
    * **Fritz step (d-separation).** $s=1$ split into 1 and 1′, $X=0$ in split-predictor mode (childless, so left as it is). 0 sees Q{0,1,1′} and Q{0,2}; kept for 1′: Q{0,1,1′}, which becomes C{0,1,1′}; deleted: Q{1,3,1′}. Certificate: 0 is d-separated from Q{1,3,1′} given Q{0,1,1′} ([6.10](#610-example-a-split-predictor-and-a-split-target-worked-out-in-full)). Nothing is removed (five nodes).
    * **Output of the step.** 1→2→3, 1′→2; C{0,1,1′}, Q{0,1}, Q{0,2}, Q{1,3}.
    * **Follow-up.** Postselection on 0 (no parents; latent siblings 1, 1′, 2; quantum siblings 1, 2): C{1,2,1′} and Q{1,2} are added and 0 leaves, giving 1→2→3, 1′→2; C{1,2,1′}, Q{1,2}, Q{1,3}; then the teleportation marginalization of 1 as in class 1.
-   * **Seed.** 1′→2→3; C{1′,2}, Q{2,3} = [`QG_Instrumental_EdgeC`](../known_QC_gaps.py#L40).
+   * **Seed.** 1′→2→3; C{1′,2}, Q{2,3} = [`QG_Instrumental_EdgeC`](../known_QC_gaps.py#L41).
 6. **Class 6**, 1→2, 1→3, 2→3; Q{0,2}, Q{0,3} (KPC; the class has 5 members, [1.1](#11-the-census-over-quantum-classes)).
    * **Fritz step (semigraphoid closure).** $s=3,$ $X=0$ in split-predictor mode (childless, untouched). 0 sees Q{0,2} and Q{0,3}; kept for 3: Q{0,3}, which becomes C{0,3}; deleted: the visible edges 1→3 and 2→3, which 0 does not see. d-separation fails (0 and 2 are connected through their shared facet Q{0,2}, which is not conditioned on); the closure certifies the `relabel` target set ([7.5](#75-worked-example-the-kpc-structure)). Nothing is removed.
    * **Output of the step.** 1→2; C{0,3}, Q{0,2}.
    * **Follow-up.** None: this is a member of the Bell class (settings 1 and 3, outcomes 2 and 0).
-   * **Seed.** [`QG_Bell_C_Edge`](../known_QC_gaps.py#L80).
+   * **Seed.** [`QG_Bell_C_Edge`](../known_QC_gaps.py#L81).
 
 Reading the six classes against the procedure:
 
@@ -1373,7 +1483,7 @@ By default the search removes the descendants of a target from its pool of predi
 
 **Why a descendant may be admitted.** Descendants are nevertheless *sound* predictors when they have a channel: the quantum direction of [6.6](#66-theorem-d-separation-certificate) applies verbatim, and the classical direction of [7.7](#77-theorem-semigraphoid-closure-certificate) is a statement about every classical model satisfying the hypotheses, in which the noise plays no role.
 
-**What the census finds.** The census experiment with `--descendants` ([1.1](#11-the-census-over-quantum-classes)) finds six candidate steps that only a descendant certifies. They are on three structures, all members of one open class of five structures, and all have the same target and predictor:
+**What the census finds.** The census experiment with `--descendants` ([1.1](#11-the-census-over-quantum-classes)) finds six candidate steps that only a descendant certifies. They are on three structures, all members of the five-member open class 9, and all have the same target and predictor:
 
 | structure | target | predictor | deleted | output with the predictor kept |
 |---|---|---|---|---|
@@ -1393,68 +1503,82 @@ From these it derives the `relabel` targets, Markov($G_1$) with 1 in the role of
 
 **What the experiment adds, and what it costs.** These are six more certified implications, not new gaps: none of the three outputs is a known gap as far as the seeds know (none reaches a seed under the elementary tricks), so their class stays unproven, and the ladder is unchanged. The cost, with the LP as the engine, is real: every descendant candidate goes to the LP, 1280 solves against 688 (176 seconds against 107); with the closure it is a fraction of a second either way.
 
+### 8.11 Searching with witness cardinalities
+
+The census implements the binary certificate of [7.10](#710-cardinality-aware-fritz-prediction) in [`cardinality_fritz.py`](../cardinality_fritz.py). The search uses the three witness records in [0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks). A known gap on the same graph alone would supply no bound on $D$. Hence [`active_witnesses`](../cardinality_fritz.py#L39) checks the named seed and its vertex order, and [`cardinality_steps`](../cardinality_fritz.py#L87) checks the registered witness metadata and the bound on $D$. The published experiments supply the quantum violations.
+
+For each four-node structure reached by the test, the algorithm tries all 24 assignments of $(C,D,E,F)$. Each assignment has to pass two tests.
+
+1. **Can the target implement the experiment?** Require $D\to E$, a quantum source for $D,F$, a source for $E,F$ and no path from $D$ to $F$. For CHSH or Bonet require that $C$ is outside the descendants of $D$ and that $C$ can supply a setting to $D$ by a direct arrow or a shared source. For Evans require $D\to C$ and a quantum source for $D,C$. The experiment can ignore unused inputs. A shared quantum source can distribute a classical setting.
+2. **Can all classical influences be grouped as in the proof?** Temporarily remove the outgoing arrows of $D$ while tracing influence. For each independent root, including each private random choice, collect the visible descendants. The whole set must fit inside one of $\lbrace E,F\rbrace$, $\lbrace D,F\rbrace$ or $\lbrace C,D,E\rbrace$. Assign each root to one such group and call the resulting independent blocks $A,B,L$, respectively. Substituting the response functions along the remaining paths gives $D=d_\ast(B,L)$ and $F=f_\ast(A,B)$. Restoring the report of $D$ as an input gives $E=e_\ast(A,D,L)$ and $C=c_\ast(D,L)$, with $C=c_\ast(L)$ for CHSH and Bonet. All parents of the predicted node are accounted for, including those ignored in the quantum experiment.
+
+Every accepted assignment yields a `cardinality_fritz` transition to the specified seed, recording the witness and its recovery operation. The alternative placements and seed choices remain in the record even when a single proof suffices. The code currently checks these placements only. The implication in [7.10](#710-cardinality-aware-fritz-prediction) allows other placements or seed experiments once their quantum constructions and classical reconstructions have been justified.
+
 ---
 
 ## 9. Search, certificates and the four-node census (`qc_gap_search.py`, `Special Applications/proving_QC_Gaps.py`)
 
 This section describes the census as a computation: the search over every four-node input class ([0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks)) that produces the results of Section [1](#1-results-the-four-node-census). The results come first and the bookkeeping last:
 
-* [9.1](#91-the-cascade-and-the-deeper-census): the ten stages of the search, and how many classes each of them proves;
-* [9.2](#92-reading-the-tables-and-why-the-seeds-matter): how to read the tables of [1.1](#11-the-census-over-quantum-classes), why only the elementary tricks are assessed one at a time, and why the Bell classes are seeds;
+* [9.1](#91-the-cascade-and-the-deeper-census): the eleven stages of the search, and how many classes each of them proves;
+* [9.2](#92-reading-the-tables-and-why-the-seeds-matter): how to read the tables of [1.1](#11-the-census-over-quantum-classes), how the separate assessments work, and why the Bell classes are seeds;
 * [9.3](#93-certificates-beyond-d-separation-attempted): how many candidate Fritz steps the search tests, and how each is justified;
 * [9.4](#94-why-node-stitching-and-naive-marginalization-show-few-exclusive-proofs): why node stitching and naive marginalization show few exclusive proofs, with worked examples;
 * [9.5](#95-the-known-gap-database-the-search-establishes): the database of known gaps that the search establishes, structures with classical sources included;
 * [9.6](#96-bookkeeping-the-explorer-the-cache-and-the-record): the bookkeeping, that is, how the explorer identifies classes and records steps, what a run returns and what the cache stores;
 * [9.7](#97-reproducing-the-results): how to reproduce the results.
 
-The word "certificate" has two uses in this section. The certificate of a Fritz step is the test that justifies its deletion: d-separation ([6.6](#66-theorem-d-separation-certificate)) or the semigraphoid closure (Section [7](#7-the-semigraphoid-closure-certificate-for-the-fritz-piggyback-semigraphoidpy-qmdag_semigraphoid_certificate)), and no test at all for a parent predictor ([6.5](#65-the-parent-predictor-deletion-without-a-certificate)). The certificate of a proven class is its printed proof: the chain of recorded steps from the class down to a seed.
+The **certificate of a step** justifies a particular transformation. The ordinary Fritz stages use the parent argument, d-separation, semigraphoid closure or the entropic LP. The cardinality stage checks the placement of a named experiment ([8.11](#811-searching-with-witness-cardinalities)). The **certificate of a proven class** gives the chain of steps leading to a seed.
 
 ### 9.1 The cascade and the deeper census
 
 **The primary search.** The four-node inputs, seeds, class index, predictor pools and certificates also apply to the deeper search. First the census retains the depth-one proofs and their intermediates. It then expands surviving branches under elementary reductions and non-growing Fritz moves to a fixed point. One Fritz move on a path may grow, including a joint split that adds two visible nodes. The search checks its output and lookup targets for a seed immediately. To continue the path it must reduce the visible count, by an elementary move or a reducing Fritz move. A reduction never restores the allowance. The bounded search stores the underlying move once and tracks the allowance when traversing it. Section [1](#1-results-the-four-node-census).6 of [the open-class analysis](open_classes.md) gives the measured cap comparison.
+
+The bounded search also checks the cardinality rule on eligible four-node intermediates. The rule ends at a named experiment and uses no growth allowance.
 
 For one predictor and one target, removing the predictor gives a net change of −1 with an unsplit target and 0 with a split target. Keeping the predictor gives 0 and +1 respectively. A predictor with children is kept by splitting it and marginalizing its copy. The inexpensive parent rule, d-separation and semigraphoid certification all use this same accounting. The LP remains available as an alternative engine.
 
 **Screening.** A hybrid has the classical model of the mDAG obtained by forgetting source colours and removing dominated facets. If its classical equivalence class contains a latent-free DAG, the hybrid has no QC gap. The search records how the branch was reached and skips its expansion. It also screens a structure whose quantum sources can all be made classical by premeasurement. At six nodes it also recognizes saturated structures in which a complete visible DAG broadcasts to every member of a shared source (open-class analysis, 1.5). Through five nodes it reuses the classical membership sets across colourings. The five-node set contains 708,635 IDs ([Appendix C](#appendix-c-five-nodes-the-two-metagraphs-and-their-counts)). A warm run can load this set independently of the proof cache. Bounded certificates always run to named seeds.
 
 
-**Choice of default.** The cap-five census finished in 201 seconds from a cold start, including its five-node classical screen. The primary cap-six command finished in 281 seconds (4 minutes 41 seconds) with closure through five after the required reduction. Its peak resident memory was 3.13 GiB, compared with 2.82 GiB at cap five. Both figures include input metagraphs, screening, the historical proof record and bounded certificates. The hierarchy and the optional binary supports analysis run separately. Wall times are individual measurements on the benchmark host.
+**Choice of default.** Closing through five visible nodes after one growth to at most six gives the larger record. Both budgets resolve the same inputs. The larger record is useful when querying possible new targets.
 
 | Output cap | Largest size for non-growing closure after reduction | Extra search states expanded at 3 / 4 / 5 / 6 visibles | Input gaps | All proven keys |
 |---|---:|---|---:|---:|
-| 5 | 4 | 2 / 146 / 129 / 0 | 380 | 434 |
-| 6 | 5 | 2 / 148 / 233 / 54 | 380 | 477 |
+| 5 | 4 | 2 / 146 / 129 / 0 | 385 | 510 |
+| 6 | 5 | 2 / 148 / 233 / 54 | 385 | 570 |
 
-The states count the deeper stage after screening, once per structure key and remaining growth allowance. The historical pass has its own counts below. Cap six met the ten-minute criterion with closure through five, so this is the default configuration.
+The states count the deeper stage after screening, once per structure key and remaining growth allowance. The depth-one pass has its own counts below.
 
-The historical part of the run uses ten stages: the elementary stage, then nine Fritz stages of increasing cost. The explorer ([`ClosureExplorer`](../qc_gap_search.py#L227), [9.6](#96-bookkeeping-the-explorer-the-cache-and-the-record)) is the object that applies the tricks to the classes and records every step. Every seed class (a class whose gap is taken as known, [0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks)) is known from the start.
+The depth-one search uses eleven stages. An elementary stage precedes nine ordinary Fritz stages. The final stage tests cardinality-aware prediction. The explorer ([`ClosureExplorer`](../qc_gap_search.py#L235), [9.6](#96-bookkeeping-the-explorer-the-cache-and-the-record)) records transitions. All seed classes are known from the start.
 
-The table gives the counts: the number of classes proven after each stage, with what each stage added, how many classes it was applied to and its wall-clock time on one core (the historical stages together take about 17 seconds). The first row is the elementary stage. Each row below it adds one Fritz stage, named by its target mode and predictor mode (split or unsplit, [6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node)) and by its certificate. The stages themselves are described after the table.
+Each row gives the cumulative number of proven classes, the number added by the stage and the number tested. The split modes are defined in [6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node).
 
-| stage | proven (cumulative) | new | applied to | seconds |
-|---|---|---|---|---|
-| elementary reductions (with `identity` and the two lookups, degradation and upward) | 374 | 374 | 426 | 3 |
-| + `Fritz`, parent predictor | 377 | 3 | 52 | 8 |
-| + `Fritz`, unsplit target, unsplit predictor, d-separation | 378 | 1 | 49 | 0.5 |
-| + `Fritz`, unsplit target, split predictor, d-separation | 378 | 0 | 48 | 0.5 |
-| + `Fritz`, split target, unsplit predictor, d-separation | 378 | 0 | 48 | 0.6 |
-| + `Fritz`, split target, split predictor, d-separation | 379 | 1 | 48 | 1.1 |
-| + `Fritz`, unsplit target, unsplit predictor, semigraphoid closure | 379 | 0 | 47 | 0.6 |
-| + `Fritz`, unsplit target, split predictor, semigraphoid closure | 380 | 1 | 47 | 0.8 |
-| + `Fritz`, split target, unsplit predictor, semigraphoid closure | 380 | 0 | 46 | 0.8 |
-| + `Fritz`, split target, split predictor, semigraphoid closure | 380 | 0 | 46 | 1.1 |
-| remaining | | 46 | | |
+| stage | proven (cumulative) | new | applied to |
+|---|---|---|---|
+| elementary reductions (with `identity` and the two lookups, degradation and upward) | 374 | 374 | 426 |
+| + `Fritz`, parent predictor | 377 | 3 | 52 |
+| + `Fritz`, unsplit target, unsplit predictor, d-separation | 378 | 1 | 49 |
+| + `Fritz`, unsplit target, split predictor, d-separation | 378 | 0 | 48 |
+| + `Fritz`, split target, unsplit predictor, d-separation | 378 | 0 | 48 |
+| + `Fritz`, split target, split predictor, d-separation | 379 | 1 | 48 |
+| + `Fritz`, unsplit target, unsplit predictor, semigraphoid closure | 379 | 0 | 47 |
+| + `Fritz`, unsplit target, split predictor, semigraphoid closure | 380 | 1 | 47 |
+| + `Fritz`, split target, unsplit predictor, semigraphoid closure | 380 | 0 | 46 |
+| + `Fritz`, split target, split predictor, semigraphoid closure | 380 | 0 | 46 |
+| + `cardinality_fritz` | 385 | 5 | 46 |
+| remaining | | 41 | |
 
-**How the counts are obtained.** The explorer records the stage in which each transition (a recorded step) was found, so the cumulative count of classes proven after each stage is a graph query ([`GapReport.stage_counts`](../qc_gap_search.py#L514)). The **ladder** ([`ladder`](../qc_gap_search.py#L868)) computes the same ten counts from the recorded parameters (certificate, target mode, predictor mode) instead of the recorded stage, and the slow test checks that the two agree. A stage identified in this way by its parameters is a **rung** of the ladder.
+**How the counts are obtained.** The explorer records the stage in which each transition (a recorded step) was found, so the cumulative count of classes proven after each stage is a graph query ([`GapReport.stage_counts`](../qc_gap_search.py#L525)). The **ladder** ([`ladder`](../qc_gap_search.py#L901)) computes the same eleven counts from the recorded parameters (trick, certificate, target mode, predictor mode) instead of the recorded stage, and the slow test checks that the two agree. A stage identified in this way by its parameters is a **rung** of the ladder.
 
 **The elementary stage.** The elementary reductions act on every member of every input class, closed over everything reachable. Two more things belong to this stage:
 
 * `identity`: an input class that is itself a seed class is proven as it stands;
-* the two lookups, which register transitions without expanding their targets: every structure met has its degradations registered ([`degradation`](../qc_gap_search.py#L82), [0.4](#04-the-degradation-piggyback-quantum-source-to-classical-source)), and every input class has the classes structurally below it inside its classical class registered (`upward`, [0.6](#06-quantum-observational-equivalence-and-the-two-metagraphs)).
+* the two lookups, which register transitions without expanding their targets: every structure met has its degradations registered ([`degradation`](../qc_gap_search.py#L86), [0.4](#04-the-degradation-piggyback-quantum-source-to-classical-source)), and every input class has the classes structurally below it inside its classical class registered (`upward`, [0.6](#06-quantum-observational-equivalence-and-the-two-metagraphs)).
 
-Reachability is transitive within this stage, so the set of classes it proves does not depend on the order in which the tricks are applied, and [`_fixpoint`](../qc_gap_search.py#L611) iterates the implication closure among the inputs until nothing changes. What each elementary trick proves on its own is read off the same record ([9.2](#92-reading-the-tables-and-why-the-seeds-matter)).
+Reachability is transitive within this stage, so the set of classes it proves does not depend on the order in which the tricks are applied, and [`_fixpoint`](../qc_gap_search.py#L622) iterates the implication closure among the inputs until nothing changes. What each elementary trick proves on its own is read off the same record ([9.2](#92-reading-the-tables-and-why-the-seeds-matter)).
 
-**The Fritz stages.** The classes the elementary stage left unproven are attacked by a cascade of **nine Fritz stages of increasing cost** ([`default_stages`](../qc_gap_search.py#L150), [`CASCADE`](../qc_gap_search.py#L853)), each applied once to every member of each class the previous stages left unproven. The first is the parent piggyback ([6.5](#65-the-parent-predictor-deletion-without-a-certificate)), over the visible parents of each target, with both target modes and both predictor modes and no certificate. The next four certify by d-separation over the latent siblings, in the order
+**The ordinary Fritz stages.** The classes the elementary stage left unproven are attacked by a cascade of **nine Fritz stages of increasing cost** ([`default_stages`](../qc_gap_search.py#L154), [`CASCADE`](../qc_gap_search.py#L886)), each applied once to every member of each class the previous stages left unproven. The first is the parent piggyback ([6.5](#65-the-parent-predictor-deletion-without-a-certificate)), over the visible parents of each target, with both target modes and both predictor modes and no certificate. The next four certify by d-separation over the latent siblings, in the order
 
 1. unsplit targets, unsplit predictors;
 2. unsplit targets, split predictors (childless untouched, childful split and the copy marginalized, [6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node));
@@ -1463,26 +1587,36 @@ Reachability is transitive within this stage, so the set of classes it proves do
 
 and the last four repeat the same modes with the semigraphoid closure of Section [7](#7-the-semigraphoid-closure-certificate-for-the-fritz-piggyback-semigraphoidpy-qmdag_semigraphoid_certificate) (the LP of [Appendix B](#appendix-b-the-entropic-lp-as-an-alternative-certificate-engine-entropic_lppy-qmdag_entropic_certificate) with `--engine lp`; `lp_only`: the pairs d-separation certified are already recorded, only the pairs it rejected go to the engine).
 
-**Why this order.** The stages run from the cheapest to the most expensive:
+**The cardinality stage.** Applying [8.11](#811-searching-with-witness-cardinalities) to the 46 classes still open after the ordinary stages gives 34 transitions on 16 structures. The CHSH witness accounts for 17 role assignments and the Bonet witness accounts for the same 17. The 16 structures constitute five classes ([1.1](#11-the-census-over-quantum-classes)). Testing the three witnesses separately on *all* 996 input structures gives the following counts. The column of new classes is relative to the first ten stages.
+
+| witness | assignments | structures | classes | new classes |
+|---|---:|---:|---:|---:|
+| CHSH | 30 | 28 | 9 | 5 |
+| Bonet | 30 | 28 | 9 | 5 |
+| Evans | 10 | 10 | 10 | 0 |
+
+A transition records one witness for one assignment. Two witnesses for the same target may use different support bounds. The CHSH construction takes $C$ binary, for example, whereas the Bonet construction uses three values of $C$.
+
+**Why this order.** The final stage isolates the effect of adding the support bounds. The ordinary stages run in order of increasing cost.
 
 * The parent stage comes first because it has no certificate at all.
 * Every d-separation stage precedes every closure stage because the certificate beyond d-separation is, with the LP as the engine, the only expensive thing in the search.
 * Within each group, unsplit targets precede split targets because a split target adds a node and so works on a larger structure.
 * Unsplit predictors precede split ones because a split predictor leaves the node count unchanged and, when childful, adds a split and a marginalization.
 
-**Breadth-first, then early exit** ([8.7](#87-two-kinds-of-stage-d-separation-breadth-first-then-the-semigraphoid-closure-with-early-exit)). In the parent and the d-separation stages each input is recorded in full: the test is cheap, and recording every route keeps the record independent of the order in which predictors are tried. In the closure stages each input is handled lazily ([`ClosureExplorer.extend`](../qc_gap_search.py#L381) with `stop_when_known`): each emitted child is recorded and reduced with the elementary tricks at once, and the input stops as soon as a child or its reduction is a seed, a cached gap or an input proven in an earlier stage.
+**Breadth-first, then early exit** ([8.7](#87-two-kinds-of-stage-d-separation-breadth-first-then-the-semigraphoid-closure-with-early-exit)). In the parent and the d-separation stages each input is recorded in full: the test is cheap, and recording every route keeps the record independent of the order in which predictors are tried. In the closure stages each input is handled lazily ([`ClosureExplorer.extend`](../qc_gap_search.py#L392) with `stop_when_known`): each emitted child is recorded and reduced with the elementary tricks at once, and the input stops as soon as a child or its reduction is a seed, a cached gap or an input proven in an earlier stage.
 
 Every recorded transition is a sound step, so the partial record is sound. The cumulative counts and the ladder do not depend on where an input stops, since an unproven input records everything and a proven input is proven at the stage of the step that proved it either way. In the four-node census early exit saves ten of 706 checks, all in the one class that the closure proves ([1.1](#11-the-census-over-quantum-classes)), which is nothing measurable. Early exit is there for larger inputs with the LP as the engine, where a stage has more candidates per root (a structure the stage is applied to) than four-node structures offer.
 
-**Depth one in the historical comparison.** Each Fritz stage enumerates its eligible moves on every still-open input member. Its outputs receive elementary follow-up. The primary search subsequently revisits intermediates under the growth budget above. A Fritz output can have fewer, the same number, or more visible nodes than its input.
+**Depth one.** Each ordinary Fritz stage enumerates its eligible moves on every still-open input member. Its outputs receive elementary follow-up. The primary search subsequently revisits intermediates under the growth budget above. A Fritz output can have fewer, the same number, or more visible nodes than its input.
 
-**What the order decides.** The order decides cost (the closure runs only where the cheap stages failed) and which tricks a certificate prefers ([`build_report`](../qc_gap_search.py#L709) takes the shortest chain that uses only transitions recorded up to some stage, for the earliest stage at which such a chain exists). [`prove_gaps`](../qc_gap_search.py#L640) closes the proven set under implication from the seeds and attaches to every proven input a certificate, the shortest chain of transitions down to a named seed.
+**What the order decides.** The order decides cost (the closure runs only where the cheap stages failed) and which tricks a certificate prefers ([`build_report`](../qc_gap_search.py#L735) takes the shortest chain that uses only transitions recorded up to some stage, for the earliest stage at which such a chain exists). [`prove_gaps`](../qc_gap_search.py#L665) closes the proven set under implication from the seeds and attaches to every proven input a certificate, the shortest chain of transitions down to a named seed.
 
-**Any known gap, in any order.** A Fritz step is not aimed at the Bell scenario, nor at any structure. It outputs whatever the deletion leaves, and that output, with everything the elementary tricks reduce it to, is compared with every gap known: the five seed classes and every class proven so far. Of the six classes whose proof needs a Fritz step, one ends at the Bell class, four at the instrumental scenario and one at the triangle. Of the 374 proven without one, 186 end at the instrumental scenario, 100 at the Evans structure and 86 at the triangle, and two are the Bell classes themselves.
+**What the endpoint proves.** Ordinary Fritz prediction can lead to any known gap. The six additional proofs from the ordinary stages end at Bell once, Instrumental four times and the triangle once. Among the 374 elementary proofs, 186 end at Instrumental, 100 at Evans, 86 at the triangle and two are Bell inputs proven by identity. Each of the five new classes has two independent choices of seed experiment, CHSH and Bonet. The search displays one certificate per class. The displayed choice carries no claim of uniqueness.
 
-Nor does it matter in which order gaps become known, and nothing is restarted when a class is proven. Every transition is recorded whether or not its target is known at the time, and after each stage the proven set is recomputed as the set of inputs from which a seed can be reached in the whole recorded graph ([`_fixpoint`](../qc_gap_search.py#L611)). A class that is still open has had every one of its steps recorded in full. If one of its outputs lies in a class that is proven later, by a later stage or by hand, the chain is already in the record; this is how [open_classes.md](open_classes.md) reads off that classes 2, 3, 6 and 7 would follow from class 1 (numbered as in the list of open classes in Section [10](#10-open-questions)).
+After every stage, [`_fixpoint`](../qc_gap_search.py#L622) recomputes the inputs from which a seed is reachable. A previously recorded ordinary reduction can succeed as soon as its destination is proven. In contrast, a cardinality transition already identifies the witness that supplies the required bounds.
 
-Elementary tricks before a Fritz step are covered in the same way: an all-quantum four-node structure they reach is itself an input, with its own Fritz stages. As a check, rerunning the census from scratch with all 380 proven classes declared known from the start, or with the whole database of [9.5](#95-the-known-gap-database-the-search-establishes), leaves the same 46 classes open.
+The [open-class analysis](open_classes.md) tests implications for surviving inputs assuming a gap without any witness bounds. No remaining class implies another in the recorded search, even allowing composition.
 
 The primary search tries Fritz directly on hybrid intermediates. A path found by composing two completed implications also proves a gap, but may use two growing moves. The hierarchy records such consequences separately from implications with a single bounded witness.
 
@@ -1493,15 +1627,15 @@ The primary search tries Fritz directly on hybrid intermediates. A path found by
 * For each elementary trick, "via" counts the input classes provable with that one elementary trick alone (the two lookups, degradation and upward, always allowed) and "only via" the classes lost when that trick is removed and everything else kept.
 * For the Fritz stages, the counts are cumulative over the rungs of the ladder ([9.1](#91-the-cascade-and-the-deeper-census)).
 
-**Why only the elementary tricks are assessed alone.** Every elementary trick is cheap and the elementary stage is exhaustive, so it is the one stage where "what does this trick prove alone, and what is lost without it" is a meaningful and affordable question, and [1.1](#11-the-census-over-quantum-classes) reports exactly that, per elementary trick. The search never asks how many inputs an expensive piggyback proves *alone*: that would mean closing the search under that piggyback over everything reachable, which is exactly the cost the cascade avoids, and it would answer a question nobody needs answered. The expensive steps are assessed by the cumulative ladder of [1.1](#11-the-census-over-quantum-classes) alone: what each successive stage adds to everything cheaper.
+**Different comparisons.** The elementary stage is exhaustive. For each elementary rule the record therefore supports separate comparisons with and without the rule. The ordinary Fritz stages omit inputs already proven, so an assessment of a particular variant in isolation would require another search. The final cardinality test is cheap enough to run separately on all inputs, as reported in [9.1](#91-the-cascade-and-the-deeper-census).
 
-**What a rung does and does not say.** Since each stage of the cascade ran only on classes the earlier stages left unproven, a class counted at an early rung is proven by that cheaper combination of modes and certificate. This does not mean that the later, stronger combinations would fail on it: split predictors subsume unsplit ones and the closure subsumes d-separation ([6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node), [7.6](#76-why-relabel-is-justified)).
+**What a rung does and does not say.** Since each ordinary Fritz stage ran only on classes the earlier stages left unproven, a class counted at an early rung is proven by that cheaper combination of modes and certificate. This does not mean that the later, stronger combinations would fail on it: split predictors subsume unsplit ones and the closure subsumes d-separation ([6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node), [7.6](#76-why-relabel-is-justified)).
 
-**Why the Bell classes are seeds.** Every piggyback except Fritz reduces the number of visible nodes or leaves the structure's nodes alone (degradation, upward), so for a four-node class a four-node seed class can only be reached by a Fritz step, a degradation or the identity. The Bell classes have to be seeds, on the strength of the direct Bell argument: deleting a facet is never a piggyback, so the Bell scenario without a settings link is not reached from the three-node seeds, and the one with correlated settings is not reached from any other class. Making the seeds inputs costs nothing and makes the counting uniform: the census starts from 426 classes and the identity piggyback proves two of them.
+**Why Bell appears among the seeds.** Direct Bell inequalities establish gaps both for independent settings and for linked settings when the setting sources are independent of the outcome source. Both classes are inputs, so `identity` counts them once each. Only the independent-setting CHSH experiment supplies the specific Bell witness in [0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks).
 
 ### 9.3 Certificates beyond d-separation attempted
 
-The tallies in this subsection are for the historical nine Fritz stages.
+The table counts candidates in the nine ordinary Fritz stages at depth one. The cardinality stage is counted separately in [9.1](#91-the-cascade-and-the-deeper-census).
 
 The census counts every candidate step with a single target (a predictor set, a target and the deletion read off) over the nine Fritz stages, split structures included; the re-checks made for joint steps are not counted ([`ENTROPIC_STATS`](../quantum_mDAG.py#L69)). The two target sets named below, `relabel` and `markov`, are those of [7.4](#74-the-two-target-sets-as-containment-of-d-separation-models-qmdag_semigraphoid_certificate).
 
@@ -1514,37 +1648,41 @@ The census counts every candidate step with a single target (a predictor set, a 
 
 The last two rows are the same with the semigraphoid closure (Section [7](#7-the-semigraphoid-closure-certificate-for-the-fritz-piggyback-semigraphoidpy-qmdag_semigraphoid_certificate)) and with the LP of [Appendix B](#appendix-b-the-entropic-lp-as-an-alternative-certificate-engine-entropic_lppy-qmdag_entropic_certificate): run together (`--engine both`) the two disagree on no candidate, and no LP solve hits the time limit.
 
+The primary cap-six search, including the depth-one stages, makes 1,614 semigraphoid checks. Of these, 80 succeed by the `relabel` target set and 1,534 fail. The checks include intermediate structures. Running both engines on the same candidates required 1,382 LP solves. The engines agreed throughout and no solve timed out.
+
 The `markov` target set is off ([7.4](#74-the-two-target-sets-as-containment-of-d-separation-models-qmdag_semigraphoid_certificate)). Switched on in the present code, it certifies none of the 659 candidates that `relabel` leaves. An earlier version of the code also had joint steps certified beyond d-separation and extra deletions ([10.3](#103-variants-tried-settled-or-left-out)); in a run of that version with all three on, `markov` certified 91 candidates after `relabel` had failed, the joint steps 27 and the extra deletions hundreds, and none of these decided an input. Those two options no longer exist, so these three figures cannot be measured again.
 
 Among candidates that d-separation rejects, the closure succeeds for roughly one in nineteen. Success is far from universal, and a failure is not a proof that the implication is false ([7.6](#76-why-relabel-is-justified)); [8.3](#83-justifying-the-deletion-one-set-two-certificates-qmdagfritz_certificate) shows a failure that is a true negative. Almost none of these certified steps is decisive ([1.1](#11-the-census-over-quantum-classes)): their outputs are structures the cheaper tricks reach as well, or structures that are not gaps as far as the seeds know. Without the closure stages' early exit ten more candidates are checked, all in the one class that the closure proves, and nine of them are certified (706 checks, 46 certified).
 
 ### 9.4 Why node stitching and naive marginalization show few exclusive proofs
 
-The exclusive counts and examples in this subsection describe the historical record.
+The exclusive counts and examples in this subsection describe the depth-one record.
 
 **Node stitching.** Allowing outcomes with children raises the number of classes reachable using stitching and the lookups from seven to twelve. Four of the additional classes have a new stitching route to an Evans seed, and one has a new route to an instrumental seed. Section [5](#5-node-stitching-node_stitching) gives one of the Evans transitions. The depth-one record contains 278 stitching transitions, including 171 with an outcome that already has children. None of those 171 appears in the selected shortest proofs. All twelve classes also reach a seed through the other census rules, so the exclusive count is zero. An earlier search with only the three-node seeds and the childless-outcome rule used stitching as the sole route to three Bell variants.
 
 **The two marginalizations.** They coincide at a node without a quantum facet, so naive marginalization alone is never exclusive: wherever it applies, the teleportation version makes the same move. The 9 classes lost without teleportation marginalization are where the removed node holds a quantum share and relaying it to the node's children is what the proof needs. Postselection covers part of the same ground, since postselecting on a node $v$ without visible parents adds a quantum facet over all quantum siblings of $v$ (entanglement swapping), the same connection teleportation relays to the children of $v,$ only not restricted to children; what postselection cannot provide is the relayed visible input of $v,$ and where that input matters, or where postselection is blocked by a grandparent, teleportation marginalization is the route. An earlier census, which closed the unsplit-predictor Fritz trick over everything reachable, found alternative routes for all of these; the elementary stage alone does not.
 
-**Example** (only via teleportation marginalization). Input: 0→1→2; Q{0,1,3}, Q{0,2}. Node 0 is the setting of 1, holds a share of a tripartite state with 1 and 3, and a bipartite state with 2. Marginalizing 0 with teleportation relays its share of Q{0,1,3} and of Q{0,2} to its child 1: 1→2; Q{1,3}, Q{1,2}, whose degradation C{1,3}, Q{1,2} is [`QG_Instrumental_C`](../known_QC_gaps.py#L41). Naive marginalization of 0 relays only a classical common cause to 1 and 2 and leaves 1→2; C{1,2}, Q{1,3}, not a known gap; postselecting on 0 gives 1→2; Q{1,2,3}, PD on 0 gives 1→2; Q{1,3}, neither a known gap; node stitching needs an exogenous node, and 0 holds facets; and no reduction at 1, 2 or 3 reaches a seed either, since each either destroys the setting or isolates 3. A second example of the same shape, 0→1, 1→2, 1→3 with Q{0,1,2}, Q{0,3}, relays the shares of 0 to 1 and gives [`QG_Evans`](../known_QC_gaps.py#L43).
+**Example** (only via teleportation marginalization). Input: 0→1→2; Q{0,1,3}, Q{0,2}. Node 0 is the setting of 1, holds a share of a tripartite state with 1 and 3, and a bipartite state with 2. Marginalizing 0 with teleportation relays its share of Q{0,1,3} and of Q{0,2} to its child 1: 1→2; Q{1,3}, Q{1,2}, whose degradation C{1,3}, Q{1,2} is [`QG_Instrumental_C`](../known_QC_gaps.py#L42). Naive marginalization of 0 relays only a classical common cause to 1 and 2 and leaves 1→2; C{1,2}, Q{1,3}, not a known gap; postselecting on 0 gives 1→2; Q{1,2,3}, PD on 0 gives 1→2; Q{1,3}, neither a known gap; node stitching needs an exogenous node, and 0 holds facets; and no reduction at 1, 2 or 3 reaches a seed either, since each either destroys the setting or isolates 3. A second example of the same shape, 0→1, 1→2, 1→3 with Q{0,1,2}, Q{0,3}, relays the shares of 0 to 1 and gives [`QG_Evans`](../known_QC_gaps.py#L44).
 
-**Example** (only via marginalization, either kind). Input: 2→3; Q{0,1}, Q{0,3}, Q{1,2}. Node 2 holds one share, of Q{1,2}, and feeds 3. Marginalizing 2 relays that share to 3 as a classical facet: Q{0,1}, Q{0,3}, C{1,3}, which degrades (Q{0,3} made classical) to [`QG_Triangle`](../known_QC_gaps.py#L42). Teleportation has nothing to add here, because 3 shares no quantum facet with 2 and so there is no entangled pair to teleport through (Section [3](#3-marginalization-naive-and-with-teleportation-naive_marginalization-teleportation_marginalization)); both marginalizations give the same structure, and the input counts in the "either kind" row but in neither single row. PD on 2 or postselecting on 2 leaves Q{0,1}, Q{0,3} without the third side of the triangle.
+**Example** (only via marginalization, either kind). Input: 2→3; Q{0,1}, Q{0,3}, Q{1,2}. Node 2 holds one share, of Q{1,2}, and feeds 3. Marginalizing 2 relays that share to 3 as a classical facet: Q{0,1}, Q{0,3}, C{1,3}, which degrades (Q{0,3} made classical) to [`QG_Triangle`](../known_QC_gaps.py#L43). Teleportation has nothing to add here, because 3 shares no quantum facet with 2 and so there is no entangled pair to teleport through (Section [3](#3-marginalization-naive-and-with-teleportation-naive_marginalization-teleportation_marginalization)); both marginalizations give the same structure, and the input counts in the "either kind" row but in neither single row. PD on 2 or postselecting on 2 leaves Q{0,1}, Q{0,3} without the third side of the triangle.
 
 ### 9.5 The known-gap database the search establishes
 
-The depth-one record proves 401 keys including the seeds. The deeper cap-five record proves 434, adding nine four-node and 24 five-node keys. Cap six adds another two four-node, 16 five-node and 25 six-node keys, bringing the total to 477. All three runs prove the same 380 input classes. These counts include each class or unlabelled intermediate once. For any such key, `report.bounded.forward(key, set(report.seed_keys))` returns a witness to a named seed on the primary record.
+The depth-one record proves 429 keys including the seeds, with 5, 389 and 35 keys at three, four and five nodes respectively. The deeper cap-five record proves 510 keys (5, 415, 90). The cap-six record proves 570 keys (5, 417, 113, 35 at three through six nodes). All three runs prove the same 385 input classes. Each count includes a class or unlabelled intermediate once. On the primary record `report.bounded.forward(key, set(report.seed_keys))` returns a witness to a named seed for any proven key.
 
-Every class or structure the search touches, inputs, intermediates and the hybrid structures with classical facets that the Fritz steps create, is a proven QC gap as soon as it reaches a seed, and [`GapReport.proven_structure_ids`](../qc_gap_search.py#L564) returns that set of keys. This is the database to keep: the census inputs have every latent quantum, but a structure with some facets classical is a *weaker* structure, its gap is not implied by the gap of the all-quantum version (making a facet classical shrinks the quantum set and leaves the classical set), and it is a gap only if a chain of piggybacks from it reaches a seed. Fritz steps are indifferent to whether the shared facet is classical or quantum, so chains often transfer; postselection and teleportation are not, since they create quantum facets only among quantum siblings.
+The primary search records 78 cardinality transitions across inputs and intermediates. Six of the chosen input certificates use a cardinality transition. Only five input classes require the additional rule within the search budget. A sixth class already established at depth one also has a short proof using the rule.
 
-**The database is not the set of four-node structures the cheap tricks can prove.** The inputs are the all-quantum structures, so a hybrid structure enters the database only when some chain from an all-quantum input passes through it. The intermediate G(3) of the split-predictor example of [6.10](#610-example-a-split-predictor-and-a-split-target-worked-out-in-full), 0→1→2; Q{0,1}, Q{0,2}, C{0,1,3′}, C{0,1,2}, is proven by one teleportation marginalization to [`QG_Instrumental_C`](../known_QC_gaps.py#L41); it is in the database only because the chain the census records for that input passes through it. A hybrid structure that no recorded chain happens to visit is absent even when a single elementary step proves it.
+The database ([`GapReport.proven_structure_ids`](../qc_gap_search.py#L575)) includes intermediates with classical sources. Changing a quantum source to a classical source shrinks the quantum model while leaving the classical model unchanged. Consequently a hybrid may need a separate proof even when its all-quantum counterpart is proven. In [7.10](#710-cardinality-aware-fritz-prediction) the setting sources may be classical, but the outcome source shared by $D,F$ must permit the required entangled state.
 
-The size of the omission: recolouring each facet of each all-quantum input classical or quantum gives 8756 distinct four-node structures with at least one quantum facet, and the elementary closure over all of them from the seeds (18 seconds) proves 5082, of which 3829 are not in the census database of 401 keys. G(3) is not even among these recolourings: its quantum facets Q{0,1} and Q{0,2} lie strictly inside its classical facets, a shape that only arises when a facet loses a quantum member, so the hybrid input space is larger still. Hybrid structures as *inputs* are therefore a cheap and worthwhile extension of the census (Section [10](#10-open-questions)), and the right place to apply the elementary tricks exhaustively; with the degradation piggyback of [0.4](#04-the-degradation-piggyback-quantum-source-to-classical-source) as a trick, only the weakest colouring of each proven structure would need storing.
+**The database is not the set of four-node structures the cheap tricks can prove.** The inputs are the all-quantum structures, so a hybrid structure enters the database only when some chain from an all-quantum input passes through it. The intermediate G(3) of the split-predictor example of [6.10](#610-example-a-split-predictor-and-a-split-target-worked-out-in-full), 0→1→2; Q{0,1}, Q{0,2}, C{0,1,3′}, C{0,1,2}, is proven by one teleportation marginalization to [`QG_Instrumental_C`](../known_QC_gaps.py#L42); it is in the database only because the chain the census records for that input passes through it. A hybrid structure that no recorded chain happens to visit is absent even when a single elementary step proves it.
+
+The size of the omission: recolouring each facet of each all-quantum input classical or quantum gives 8756 distinct four-node structures with at least one quantum facet, and the elementary closure over all of them from the seeds (18 seconds) proves 5082, of which 3829 are not in the depth-one database of 429 keys. G(3) is not even among these recolourings: its quantum facets Q{0,1} and Q{0,2} lie strictly inside its classical facets, a shape that only arises when a facet loses a quantum member, so the hybrid input space is larger still. Hybrid structures as *inputs* are therefore a cheap and worthwhile extension of the census (Section [10](#10-open-questions)), and the right place to apply the elementary tricks exhaustively; with the degradation piggyback of [0.4](#04-the-degradation-piggyback-quantum-source-to-classical-source) as a trick, only the weakest colouring of each proven structure would need storing.
 
 ### 9.6 Bookkeeping: the explorer, the cache and the record
 
 This subsection is for readers who want to use the code or inspect a proof: how the explorer identifies classes and records steps, what a run returns (the record), and what is kept between runs (the cache).
 
-**The explorer.** [`ClosureExplorer`](../qc_gap_search.py#L227) expands every reachable **class**, exactly once under a set of tricks, and records each step as a [`Transition`](../qc_gap_search.py#L64). A class is expanded by applying every trick to every one of its members, since different members have different children, and it is proven as soon as any member reaches a known gap.
+**The explorer.** [`ClosureExplorer`](../qc_gap_search.py#L235) expands every reachable **class**, exactly once under a set of tricks, and records each step as a [`Transition`](../qc_gap_search.py#L68). A class is expanded by applying every trick to every one of its members, since different members have different children, and it is proven as soon as any member reaches a known gap.
 
 **Class keys.** Each class is identified by a key. The keys come from [`equivalence_classes.ClassIndex`](../equivalence_classes.py#L31) ([0.6](#06-quantum-observational-equivalence-and-the-two-metagraphs)):
 
@@ -1554,17 +1692,17 @@ This subsection is for readers who want to use the code or inspect a proof: how 
 
 Keying on unlabelled ids within a class is legitimate because every piggyback is label-equivariant.
 
-**The fields of a transition.** A recorded step is a [`Transition(trick, params, source, target, via, produced)`](../qc_gap_search.py#L64):
+**The fields of a transition.** A recorded step is a [`Transition(trick, params, source, target, via, produced)`](../qc_gap_search.py#L68):
 
 | field | what it holds |
 |---|---|
-| [`trick`](../qc_gap_search.py#L65) | the piggyback's name as in [`PIGGYBACK_VERSIONS`](../qc_gap_search.py#L32), or `upward`, [`degradation`](../qc_gap_search.py#L82) |
-| [`params`](../qc_gap_search.py#L66) | the step's parameters, stated in the labels of the structure the step was applied to |
-| [`source`](../qc_gap_search.py#L67), [`target`](../qc_gap_search.py#L68) | the class keys at both ends of the step |
-| [`via`](../qc_gap_search.py#L69) | the unlabelled id of the member of the class [`source`](../qc_gap_search.py#L67) that the step was applied to |
-| [`produced`](../qc_gap_search.py#L70) | the unlabelled id of the structure the step made, a member of the class [`target`](../qc_gap_search.py#L68) |
+| [`trick`](../qc_gap_search.py#L69) | the piggyback's name as in [`PIGGYBACK_VERSIONS`](../qc_gap_search.py#L35), or `upward`, [`degradation`](../qc_gap_search.py#L86) |
+| [`params`](../qc_gap_search.py#L70) | the step's parameters, stated in the labels of the structure the step was applied to |
+| [`source`](../qc_gap_search.py#L71), [`target`](../qc_gap_search.py#L72) | the class keys at both ends of the step |
+| [`via`](../qc_gap_search.py#L73) | the unlabelled id of the member of the class [`source`](../qc_gap_search.py#L71) that the step was applied to |
+| [`produced`](../qc_gap_search.py#L74) | the unlabelled id of the structure the step made, a member of the class [`target`](../qc_gap_search.py#L72) |
 
-The [`params`](../qc_gap_search.py#L66) read, trick by trick:
+The [`params`](../qc_gap_search.py#L70) read, trick by trick:
 
 * point distribution: `(('drop', v),)`;
 * both marginalizations: `(('marginalize', v),)`;
@@ -1572,13 +1710,14 @@ The [`params`](../qc_gap_search.py#L66) read, trick by trick:
 * node stitching: `((('outcome', y), ('source', x)),)`;
 * a degradation: `(('classical', (facet, ...)),)`;
 * the upward rule: `(('above', G), ('below', G'))`;
-* a Fritz step: `targets`, `target_mode`, `deleted` (the labels of the deleted set $D$ of [8.2](#82-what-a-predictor-sees-and-the-deletion-it-dictates-qmdagfritz_deletion): node indices, a prime for a copy, `Q{…}` or `C{…}` for a facet), `predictor`, `predictor_mode`, [`certificate`](../tests/test_fritz_entropic.py#L28) (`parent`, `dsep`, `semigraphoid` or `entropic`) and, when several predictors are marginalized, `order`.
+* an ordinary Fritz step: `targets`, `target_mode`, `deleted` (the labels of the deleted set $D$ of [8.2](#82-what-a-predictor-sees-and-the-deletion-it-dictates-qmdagfritz_deletion): node indices, a prime for a copy, `Q{…}` or `C{…}` for a facet), `predictor`, `predictor_mode`, [`certificate`](../qc_gap_search.py#L572) (`parent`, `dsep`, `semigraphoid` or `entropic`) and, when several predictors are marginalized, [`order`](../known_QC_gaps.py#L123).
+* `cardinality_fritz` records `roles` (the target vertices in $C,D,E,F$ order), [`seed`](../known_QC_gaps.py#L121), `witness`, [`order`](../known_QC_gaps.py#L123) and [`sizes`](../known_QC_gaps.py#L124) for the seed experiment, `target_sizes` in role order and `recovery` (keep $E$ or stitch $E=D$). The size of $F=(S,O)$ is bounded by the product of the sizes of $E$ and $O$.
 
 The order dependence of Section [3](#3-marginalization-naive-and-with-teleportation-naive_marginalization-teleportation_marginalization) is enumerated rather than fixed because different removal orders give different structures and none is canonical.
 
 **Indices, copies and what a certificate prints.** Every transformation returns a plainly indexed structure. A copy made by node splitting is the next free index, and the recorded parameters print it with a prime (0′ is the copy of 0). Certificates print the member a step was applied to above the step and, when the structure the last step produced is not the representative of the known gap's class, the representative beside it.
 
-**The record of a run.** [`run_search`](../Special%20Applications/proving_QC_Gaps.py#L83) returns a [`GapReport`](../qc_gap_search.py#L502) (and the cache). Its explorer holds everything the search did:
+**The record of a run.** [`run_search`](../Special%20Applications/proving_QC_Gaps.py#L83) returns a [`GapReport`](../qc_gap_search.py#L513) (and the cache). Its explorer holds everything the search did:
 
 * `report.explorer.edges[key]` is the list of transitions recorded from the class `key`;
 * `report.explorer.structures[uid]` is every labelled structure met, by its own unlabelled id;
@@ -1588,18 +1727,20 @@ The report itself holds the proofs:
 
 * `report.proven[key]` is the certificate chain of a proven class (empty for a seed class);
 * `report.seed_hit[key]` is the seed class the chain ends at;
-* `report.certificate(g)` renders the chain as the text printed in [8.9](#89-the-six-classes-that-need-a-fritz-step): each step with the structure it was applied to, then the known gap reached.
+* `report.certificate(g)` renders the chain as the text printed in [8.9](#89-six-classes-proven-by-the-ordinary-fritz-stages): each step with the structure it was applied to, then the known gap reached.
 
-**The cache** ([`gap_cache.py`](../gap_cache.py), [`cache/known_gaps.json`](../cache/known_gaps.json)). The cache stores the proof chain per input class as JSON. A bounded run regenerates its witnesses from named seeds and uses a separate versioned file for the five-node screening IDs. The following shortcut for cached proof goals applies to the historical cascade. Every proven input class is stored with:
+**The cache** ([`gap_cache.py`](../gap_cache.py), [`cache/known_gaps.json`](../cache/known_gaps.json)). The cache stores the proof chain per input class as JSON. A bounded run regenerates its witnesses from named seeds and uses a separate versioned file for the five-node screening IDs. The following shortcut for cached proof goals applies to the depth-one cascade. Every proven input class is stored with:
 
 * its key;
 * the structure of its representative and of its other members, as node, edge and facet lists;
-* the seed class its certificate ends at (`seed`);
+* the seed class its certificate ends at ([`seed`](../known_QC_gaps.py#L121));
 * the chain of transitions (`chain`), each with the six fields of the table above;
-* the rendered certificate ([`certificate`](../tests/test_fritz_entropic.py#L28));
-* the **version** of every piggyback the chain uses (`versions`; the versions are [`PIGGYBACK_VERSIONS`](../qc_gap_search.py#L32) in [`qc_gap_search.py`](../qc_gap_search.py)).
+* the rendered certificate ([`certificate`](../qc_gap_search.py#L572));
+* the **version** of every piggyback the chain uses (`versions`; the versions are [`PIGGYBACK_VERSIONS`](../qc_gap_search.py#L35) in [`qc_gap_search.py`](../qc_gap_search.py)).
 
 The file carries a format version that changes when the meaning of the keys does. A certificate that ends at a cached gap inherits that entry's versions, so dependence is transitive. When a piggyback is corrected its version is bumped, and loading the cache drops exactly the entries whose proof relied on it; everything else stays known, and the expensive stages run only on the classes that are neither cached nor proven by the elementary stage.
+
+Loading checks a cardinality step against the active named witness and its metadata. Disabling the stage excludes cached proofs that rely on the step, including proofs depending on an excluded entry.
 
 ### 9.7 Reproducing the results
 
@@ -1609,25 +1750,27 @@ Run the primary census from the repository root. The cap and closure threshold a
 python "Special Applications/proving_QC_Gaps.py" --no-cache
 python "Special Applications/proving_QC_Gaps.py" --no-cache --max-visible 5 --resume-at 4
 python "Special Applications/proving_QC_Gaps.py" --no-cache --depth-one
+python "Special Applications/proving_QC_Gaps.py" --no-cache --depth-one --no-cardinality
 ```
 
-The last command reproduces the historical breakdowns below. On the primary record, use the report's bounded reachability for hypotheses and its seed certificates for gap claims.
+The third command reproduces the eleven-stage breakdown. The last command omits the cardinality test and recovers the earlier 380 proven classes and 46 open classes. On the primary record use bounded reachability for hypotheses and seed certificates for gap claims.
 
 
-The historical ladder uses `--depth-one`. Its gap cache can supply previously established goals. The primary run rebuilds its proof paths from named seeds and can reuse the five-node screening table. To measure a cold process including screening and certificate construction, run `python "Special Applications/fritz_growth_experiment.py" --cold-cap 6 --resume-at 5`.
+The eleven-stage ladder uses `--depth-one`. Its gap cache can supply previously established goals. The primary run rebuilds its proof paths from named seeds and can reuse the five-node screening table. To measure a cold process including screening and certificate construction, run `python "Special Applications/fritz_growth_experiment.py" --cold-cap 6 --resume-at 5`.
 
 The options:
 
 * `--engine lp` or `--engine both` chooses the certificate engine beyond d-separation ([Appendix B](#appendix-b-the-entropic-lp-as-an-alternative-certificate-engine-entropic_lppy-qmdag_entropic_certificate));
 * `--no-split-predictors`, `--no-entropic`, `--descendants` and `--no-early-exit` switch the corresponding stages or options off and on.
+* `--no-cardinality` omits the final stage and disables cardinality transitions in the deeper search.
 
-Two more entry points:
+Three further entry points help reproduce the analysis.
 
-* `python "Special Applications/census_breakdowns.py"` prints, for every elementary piggyback, classes that are lost without it and, for every rung of the ladder, the classes it adds with a certificate each (the rows of the tables of [1.1](#11-the-census-over-quantum-classes) and [8.9](#89-the-six-classes-that-need-a-fritz-step) were read off its output);
+* `python "Special Applications/census_breakdowns.py"` prints, for every elementary piggyback, classes that are lost without it and, for every rung of the ladder, the classes it adds with a certificate each (the rows of the tables of [1.1](#11-the-census-over-quantum-classes) and [8.9](#89-six-classes-proven-by-the-ordinary-fritz-stages) were read off its output);
 * `pytest -m slow` pins every number of [1.1](#11-the-census-over-quantum-classes) and [9.1](#91-the-cascade-and-the-deeper-census) in [`tests/test_baseline_slow.py`](../tests/test_baseline_slow.py).
 * `python "Special Applications/census_experiments.py"` prints the figures of the experiments quoted beside the census: the split of the "only via" counts ([1.1](#11-the-census-over-quantum-classes)), the cost of the closure ([7.9](#79-strength-agreement-with-the-lp-and-cost)), descendants as predictors ([8.10](#810-experiment-descendants-as-predictors)), the early exit and the `markov` target set ([9.3](#93-certificates-beyond-d-separation-attempted)), the recolourings ([9.5](#95-the-known-gap-database-the-search-establishes)) and the sub-maximal deletions ([10.2](#102-open-questions)); with `--lp` it also counts the LP solves ([B.4](#b4-lp-size-and-time)). The slow tests pin all of them but the LP counts.
 
-**Which classes a given set of piggybacks proves.** The counts "via" and "only via" of [1.1](#11-the-census-over-quantum-classes) are reachability over the recorded transitions, closed under implication among the inputs ([`_fixpoint`](../qc_gap_search.py#L611)). The two lookups ([`LOOKUP_TRICKS`](../qc_gap_search.py#L207): degradation and the upward rule) are always allowed, since they are part of what "known" means. The same function answers any other combination, for instance the classes provable with point distribution and teleportation marginalization together, and those among them that need the teleportation:
+**Which classes a given set of piggybacks proves.** The counts "via" and "only via" of [1.1](#11-the-census-over-quantum-classes) are reachability over the recorded transitions, closed under implication among the inputs ([`_fixpoint`](../qc_gap_search.py#L622)). The two lookups ([`LOOKUP_TRICKS`](../qc_gap_search.py#L215): degradation and the upward rule) are always allowed, since they are part of what "known" means. The same function answers any other combination, for instance the classes provable with point distribution and teleportation marginalization together, and those among them that need the teleportation:
 
 ```python
 import proving_QC_Gaps as census                       # from "Special Applications"
@@ -1642,80 +1785,75 @@ only_tele = with_both - _fixpoint(ex, report.input_ids, seeds, frozenset({'PD'})
 
 **Further queries on the same report.**
 
-* *Certificates.* `report.certificate(ex.representatives[key])` prints the recorded certificate of a class, which is the shortest chain among the transitions of the earliest stages that suffice ([9.1](#91-the-cascade-and-the-deeper-census)); a certificate restricted to a chosen set is [`census_breakdowns.full_certificate(report, key, keep)`](../Special%20Applications/census_breakdowns.py#L58) with `keep` a predicate on transitions, e.g. `lambda t: t.trick in tricks`.
-* *The structures behind a count of classes.* They are [`index.members(key)`](../qc_gap_search.py#L241) for `index = ex.index` (the class's all-quantum members) and [`index.size(key)`](../qc_gap_search.py#L241); `report.proven_structure_ids()` is the set of every structure the search touched that reaches a seed, hybrids included ([9.5](#95-the-known-gap-database-the-search-establishes)).
-* *The rows the census prints.* To change the "via" and "only via" rows, edit [`TRICK_GROUPS_FOR_REPORT`](../qc_gap_search.py#L211) in [`qc_gap_search.py`](../qc_gap_search.py): each entry names a group of tricks to count (the lookups are added) and the tricks whose removal defines "only via".
-* *The Fritz modes.* To assess them, [`ladder`](../qc_gap_search.py#L868) classifies the Fritz transitions by their recorded [`certificate`](../tests/test_fritz_entropic.py#L28), `target_mode` and `predictor_mode`, and `census.proven_through_fritz(report)` lists the classes whose certificate uses a Fritz step.
+* *Certificates.* `report.certificate(ex.representatives[key])` prints the recorded certificate of a class, which is the shortest chain among the transitions of the earliest stages that suffice ([9.1](#91-the-cascade-and-the-deeper-census)); a certificate restricted to a chosen set is `census_breakdowns.full_certificate(report, key, keep)` with `keep` a predicate on transitions, e.g. `lambda t: t.trick in tricks`.
+* *The structures behind a count of classes.* They are [`index.members(key)`](../qc_gap_search.py#L250) for `index = ex.index` (the class's all-quantum members) and [`index.size(key)`](../qc_gap_search.py#L250); `report.proven_structure_ids()` is the set of every structure the search touched that reaches a seed, hybrids included ([9.5](#95-the-known-gap-database-the-search-establishes)).
+* *The rows the census prints.* To change the "via" and "only via" rows, edit [`TRICK_GROUPS_FOR_REPORT`](../qc_gap_search.py#L219) in [`qc_gap_search.py`](../qc_gap_search.py): each entry names a group of tricks to count (the lookups are added) and the tricks whose removal defines "only via".
+* *The Fritz modes.* To assess them, [`ladder`](../qc_gap_search.py#L901) identifies `cardinality_fritz` separately and classifies ordinary Fritz transitions by their recorded [`certificate`](../qc_gap_search.py#L572), `target_mode` and `predictor_mode`, and `census.proven_through_fritz(report)` lists the classes whose certificate uses a Fritz step.
 
 ---
 
 ## 10. Open questions
 
-The census ([0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks), Section [1](#1-results-the-four-node-census)) takes as inputs the classes of four-node structures with every latent facet quantum, except those classically equivalent to a latent-free DAG, and tries to prove a QC gap for each. This section records what remains after it: the classes it leaves open ([10.1](#101-the-46-open-classes)), the questions that are open ([10.2](#102-open-questions)), and variants that were tried, settled or left out of the search ([10.3](#103-variants-tried-settled-or-left-out)).
+The census ([0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks), Section [1](#1-results-the-four-node-census)) takes as inputs the classes of four-node structures with every latent facet quantum, except those classically equivalent to a latent-free DAG, and tries to prove a QC gap for each. This section records what remains after it: the classes it leaves open ([10.1](#101-the-41-open-classes)), the questions that are open ([10.2](#102-open-questions)), and variants that were tried, settled or left out of the search ([10.3](#103-variants-tried-settled-or-left-out)).
 
-### 10.1 The 46 open classes
+### 10.1 The 41 open classes
 
-The census leaves 46 quantum equivalence classes unproven. A quantum equivalence class is a set of structures that the rules of [0.6](#06-quantum-observational-equivalence-and-the-two-metagraphs) prove to have the same quantum model set. A class is proven when a chain of piggybacks leads from one of its members to a seed, a structure with an established QC gap ([0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks)).
+The census leaves 41 quantum equivalence classes unproven. A quantum equivalence class is a set of structures that the rules of [0.6](#06-quantum-observational-equivalence-and-the-two-metagraphs) prove to have the same quantum model set. A class is proven when a chain of piggybacks leads from one of its members to a seed, a structure with an established QC gap ([0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks)).
 
-The table below lists the 46 classes, one representative each with the number of structures in the class (61 in all, in 46 distinct classical classes; a classical class is a set of structures proven to have the same classical model set, [0.6](#06-quantum-observational-equivalence-and-the-two-metagraphs)). Every representative contains a visible edge out of a node that also holds quantum facets, and most contain a chain of two or three visible edges. The labellings are those of the representatives the class index stores ([9.6](#96-bookkeeping-the-explorer-the-cache-and-the-record)), not necessarily the temporally ordered ones.
+The table below lists the 41 classes, one representative each with the number of structures in the class (45 structures in all, in 41 distinct classical classes as defined in [0.6](#06-quantum-observational-equivalence-and-the-two-metagraphs)). Every representative contains a visible edge out of a node that also holds quantum facets, and most contain a chain of two or three visible edges. The labellings are those of the representatives the class index stores ([9.6](#96-bookkeeping-the-explorer-the-cache-and-the-record)), not necessarily the temporally ordered ones.
 
-A separate record, [open_classes.md](open_classes.md), says where effort on them is best spent:
+The [open-class analysis](open_classes.md) tests possible routes to further gaps.
 
-* which open classes would follow from a gap in which (classes 2, 3, 6 and 7 from class 1, and nothing else);
-* which hybrid structures (structures with at least one classical facet, [0.1](#01-structures-and-model-sets)) would settle several classes at once;
-* how many additional hybrid gaps the screened search proves and which open classes share candidate targets;
-* and, as a separate question, which classical equivalences would shorten the list if proven.
+* No implication connects distinct remaining classes in the recorded search.
+* Classes 1 and 2 share six candidate targets. No other open class shares a target.
+* The analysis distinguishes a successful reduction to a known gap from a reduction to a candidate whose gap remains to be established.
+* Possible additional classical equivalences are considered separately.
 
-<details><summary>The 46 remaining classes (edges; quantum facets; structures in the class)</summary>
+<details><summary>The 41 remaining classes (edges; quantum facets; structures in the class)</summary>
 
 | | edges | quantum facets | structures |
 |---|---|---|---|
-| 1 | 2→3 | {0,2}, {0,3}, {1,2,3} | 12 |
-| 2 | 2→3 | {0,2}, {0,3}, {1,2}, {1,3}, {2,3} | 1 |
-| 3 | 1→2, 2→3 | {0,2}, {0,3}, {1,2}, {1,3} | 1 |
-| 4 | 0→1, 1→2, 1→3 | {0,2}, {0,3} | 1 |
-| 5 | 0→1, 1→2, 1→3 | {0,2}, {0,3}, {1,3} | 1 |
-| 6 | 1→3, 2→3 | {0,1}, {0,3}, {1,2}, {2,3} | 1 |
-| 7 | 1→2, 1→3, 2→3 | {0,2}, {0,3}, {1,2}, {1,3} | 1 |
-| 8 | 0→3, 1→2 | {0,1}, {0,2}, {1,2,3} | 1 |
-| 9 | 0→3, 1→2 | {0,1}, {0,2,3}, {1,2,3} | 1 |
-| 10 | 0→3, 1→2 | {0,1}, {0,2}, {0,3}, {1,2,3} | 1 |
-| 11 | 0→3, 1→2 | {0,1}, {0,2}, {1,3}, {2,3} | 1 |
-| 12 | 0→3, 1→2 | {0,1}, {0,2}, {1,2}, {1,3}, {2,3} | 1 |
-| 13 | 0→3, 1→2 | {0,1}, {0,2}, {0,3}, {1,2}, {1,3}, {2,3} | 1 |
-| 14 | 0→2, 1→2, 2→3 | {0,1}, {1,3} | 5 |
-| 15 | 0→1, 1→2, 2→3 | {0,2}, {0,3}, {1,2,3} | 1 |
-| 16 | 0→1, 1→2, 2→3 | {0,2}, {0,3}, {1,3} | 1 |
-| 17 | 0→1, 1→2, 2→3 | {0,1}, {0,2}, {0,3}, {1,2,3} | 1 |
-| 18 | 0→1, 1→2, 2→3 | {0,2}, {0,3}, {1,2}, {1,3} | 1 |
-| 19 | 0→1, 1→2, 2→3 | {0,1}, {0,2}, {0,3}, {1,3} | 1 |
-| 20 | 0→1, 1→2, 2→3 | {0,2}, {0,3}, {1,3}, {2,3} | 1 |
-| 21 | 0→1, 1→2, 2→3 | {0,1}, {0,2}, {0,3}, {1,2}, {1,3} | 1 |
-| 22 | 0→1, 1→2, 2→3 | {0,1}, {0,2}, {0,3}, {1,3}, {2,3} | 1 |
-| 23 | 0→1, 1→2, 2→3 | {0,2}, {0,3}, {1,2}, {1,3}, {2,3} | 1 |
-| 24 | 0→1, 1→2, 2→3 | {0,1}, {0,2}, {0,3}, {1,2}, {1,3}, {2,3} | 1 |
-| 25 | 0→3, 1→2, 2→3 | {0,1}, {0,2}, {1,2,3} | 1 |
-| 26 | 0→3, 1→2, 2→3 | {0,1}, {0,2,3}, {1,2,3} | 1 |
-| 27 | 0→3, 1→2, 2→3 | {0,1}, {0,2}, {1,3} | 1 |
-| 28 | 0→3, 1→2, 2→3 | {0,1}, {0,2,3}, {1,3} | 1 |
-| 29 | 0→3, 1→2, 2→3 | {0,1}, {0,2}, {0,3}, {1,2,3} | 1 |
-| 30 | 0→3, 1→2, 2→3 | {0,1}, {0,2}, {1,2}, {1,3} | 1 |
-| 31 | 0→3, 1→2, 2→3 | {0,1}, {0,2,3}, {1,2}, {1,3} | 1 |
-| 32 | 0→3, 1→2, 2→3 | {0,1}, {0,2}, {1,3}, {2,3} | 1 |
-| 33 | 0→3, 1→2, 2→3 | {0,1}, {0,2}, {0,3}, {1,3} | 1 |
-| 34 | 0→3, 1→2, 2→3 | {0,1}, {0,2}, {1,2}, {1,3}, {2,3} | 1 |
-| 35 | 0→3, 1→2, 2→3 | {0,1}, {0,2}, {0,3}, {1,2}, {1,3} | 1 |
-| 36 | 0→3, 1→2, 2→3 | {0,1}, {0,2}, {0,3}, {1,3}, {2,3} | 1 |
-| 37 | 0→3, 1→2, 2→3 | {0,1}, {0,2}, {0,3}, {1,2}, {1,3}, {2,3} | 1 |
-| 38 | 0→1, 1→2, 1→3, 2→3 | {0,2}, {0,3} | 1 |
-| 39 | 0→1, 1→2, 1→3, 2→3 | {0,2}, {0,3}, {1,2} | 1 |
-| 40 | 0→1, 1→2, 1→3, 2→3 | {0,2}, {0,3}, {1,3} | 1 |
-| 41 | 0→1, 1→2, 1→3, 2→3 | {0,2}, {0,3}, {1,2,3} | 1 |
-| 42 | 0→1, 1→2, 1→3, 2→3 | {0,2}, {0,3}, {2,3} | 1 |
-| 43 | 0→1, 1→2, 1→3, 2→3 | {0,2}, {0,3}, {1,2}, {1,3} | 1 |
-| 44 | 0→1, 1→2, 1→3, 2→3 | {0,2}, {0,3}, {1,2}, {2,3} | 1 |
-| 45 | 0→1, 1→2, 1→3, 2→3 | {0,2}, {0,3}, {1,3}, {2,3} | 1 |
-| 46 | 0→1, 1→2, 1→3, 2→3 | {0,2}, {0,3}, {1,2}, {1,3}, {2,3} | 1 |
+| 1 | 0→1, 1→2, 1→3 | {0,2}, {0,3} | 1 |
+| 2 | 0→1, 1→2, 1→3 | {0,2}, {0,3}, {1,3} | 1 |
+| 3 | 0→3, 1→2 | {0,1}, {0,2}, {1,2,3} | 1 |
+| 4 | 0→3, 1→2 | {0,1}, {0,2,3}, {1,2,3} | 1 |
+| 5 | 0→3, 1→2 | {0,1}, {0,2}, {0,3}, {1,2,3} | 1 |
+| 6 | 0→3, 1→2 | {0,1}, {0,2}, {1,3}, {2,3} | 1 |
+| 7 | 0→3, 1→2 | {0,1}, {0,2}, {1,2}, {1,3}, {2,3} | 1 |
+| 8 | 0→3, 1→2 | {0,1}, {0,2}, {0,3}, {1,2}, {1,3}, {2,3} | 1 |
+| 9 | 0→2, 1→2, 2→3 | {0,1}, {1,3} | 5 |
+| 10 | 0→1, 1→2, 2→3 | {0,2}, {0,3}, {1,2,3} | 1 |
+| 11 | 0→1, 1→2, 2→3 | {0,2}, {0,3}, {1,3} | 1 |
+| 12 | 0→1, 1→2, 2→3 | {0,1}, {0,2}, {0,3}, {1,2,3} | 1 |
+| 13 | 0→1, 1→2, 2→3 | {0,2}, {0,3}, {1,2}, {1,3} | 1 |
+| 14 | 0→1, 1→2, 2→3 | {0,1}, {0,2}, {0,3}, {1,3} | 1 |
+| 15 | 0→1, 1→2, 2→3 | {0,2}, {0,3}, {1,3}, {2,3} | 1 |
+| 16 | 0→1, 1→2, 2→3 | {0,1}, {0,2}, {0,3}, {1,2}, {1,3} | 1 |
+| 17 | 0→1, 1→2, 2→3 | {0,1}, {0,2}, {0,3}, {1,3}, {2,3} | 1 |
+| 18 | 0→1, 1→2, 2→3 | {0,2}, {0,3}, {1,2}, {1,3}, {2,3} | 1 |
+| 19 | 0→1, 1→2, 2→3 | {0,1}, {0,2}, {0,3}, {1,2}, {1,3}, {2,3} | 1 |
+| 20 | 0→3, 1→2, 2→3 | {0,1}, {0,2}, {1,2,3} | 1 |
+| 21 | 0→3, 1→2, 2→3 | {0,1}, {0,2,3}, {1,2,3} | 1 |
+| 22 | 0→3, 1→2, 2→3 | {0,1}, {0,2}, {1,3} | 1 |
+| 23 | 0→3, 1→2, 2→3 | {0,1}, {0,2,3}, {1,3} | 1 |
+| 24 | 0→3, 1→2, 2→3 | {0,1}, {0,2}, {0,3}, {1,2,3} | 1 |
+| 25 | 0→3, 1→2, 2→3 | {0,1}, {0,2}, {1,2}, {1,3} | 1 |
+| 26 | 0→3, 1→2, 2→3 | {0,1}, {0,2,3}, {1,2}, {1,3} | 1 |
+| 27 | 0→3, 1→2, 2→3 | {0,1}, {0,2}, {1,3}, {2,3} | 1 |
+| 28 | 0→3, 1→2, 2→3 | {0,1}, {0,2}, {0,3}, {1,3} | 1 |
+| 29 | 0→3, 1→2, 2→3 | {0,1}, {0,2}, {1,2}, {1,3}, {2,3} | 1 |
+| 30 | 0→3, 1→2, 2→3 | {0,1}, {0,2}, {0,3}, {1,2}, {1,3} | 1 |
+| 31 | 0→3, 1→2, 2→3 | {0,1}, {0,2}, {0,3}, {1,3}, {2,3} | 1 |
+| 32 | 0→3, 1→2, 2→3 | {0,1}, {0,2}, {0,3}, {1,2}, {1,3}, {2,3} | 1 |
+| 33 | 0→1, 1→2, 1→3, 2→3 | {0,2}, {0,3} | 1 |
+| 34 | 0→1, 1→2, 1→3, 2→3 | {0,2}, {0,3}, {1,2} | 1 |
+| 35 | 0→1, 1→2, 1→3, 2→3 | {0,2}, {0,3}, {1,3} | 1 |
+| 36 | 0→1, 1→2, 1→3, 2→3 | {0,2}, {0,3}, {1,2,3} | 1 |
+| 37 | 0→1, 1→2, 1→3, 2→3 | {0,2}, {0,3}, {2,3} | 1 |
+| 38 | 0→1, 1→2, 1→3, 2→3 | {0,2}, {0,3}, {1,2}, {1,3} | 1 |
+| 39 | 0→1, 1→2, 1→3, 2→3 | {0,2}, {0,3}, {1,2}, {2,3} | 1 |
+| 40 | 0→1, 1→2, 1→3, 2→3 | {0,2}, {0,3}, {1,3}, {2,3} | 1 |
+| 41 | 0→1, 1→2, 1→3, 2→3 | {0,2}, {0,3}, {1,2}, {1,3}, {2,3} | 1 |
 
 </details>
 
@@ -1723,7 +1861,7 @@ Bell scenarios with extra structure among the settings are not among the open cl
 
 ### 10.2 Open questions
 
-The first three questions concern the Fritz piggyback and its certificates, the fourth the set of inputs, the fifth the record that a closure leaves, and the last the counting by class.
+* **Propagating witness information.** A cardinality step currently ends at a named witness ([8.11](#811-searching-with-witness-cardinalities)). Can the search track support bounds through the rest of a proof? A prediction field may enlarge a report, and a marginalization may relay a whole tuple. Any proposed propagation must retain a single realizable witness with all the stated bounds. An additional question is whether a three-symbol parent can force a useful deterministic relation when the receiver must distinguish three possible answers.
 
 * **Completeness of the certificate beyond d-separation.** The certificate beyond d-separation is the semigraphoid closure of Section [7](#7-the-semigraphoid-closure-certificate-for-the-fritz-piggyback-semigraphoidpy-qmdag_semigraphoid_certificate), or the LP of [Appendix B](#appendix-b-the-entropic-lp-as-an-alternative-certificate-engine-entropic_lppy-qmdag_entropic_certificate), and [`ENTROPIC_STATS`](../quantum_mDAG.py#L69) tallies its attempts ([9.3](#93-certificates-beyond-d-separation-attempted)). The failures recorded there are failures of the closure (and of the LP), not necessarily of the piggyback ([7.6](#76-why-relabel-is-justified)).
 
@@ -1769,17 +1907,17 @@ This subsection lists four variants of the Fritz piggyback or of its certificate
   * deletions never touch a predictor (it must keep seeing $`\mathrm{common}(s)`$);
   * deletions never remove the last channel from the predictors to the predicted node (a channel is a facet shared with a predictor or an edge from one, [6.1](#61-the-mechanism)). Without it the hypotheses $H(s\mid\mathbf X)=0$ and $s\perp\mathbf X$ (an observable d-separation of the resulting $G_1$) are jointly satisfiable only by a constant $s,$ the certificate would certify a vacuous statement, and the quantum direction could not be carried out.
 
-* **Using both directions of the split predictor's correlation: settled, in the negative.** A split predictor $x$ stays in the output of a Fritz step: it is split into $x$ and a copy $x'$ with the same parents and the same children, and the copy is the predictor, removed as any predictor is ([6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node)). The quantum construction gives $H(s\mid x')=0$ because one field of the copy's report equals $s$. A witness may require the copy to relay additional data to its children. The piggyback retains all parents of $x'$.
+* **Requiring the predicted node to determine the entire predicting copy.** A split predictor $x$ stays in the output of a Fritz step: it is split into $x$ and a copy $x'$ with the same parents and the same children, and the copy is the predictor, removed as any predictor is ([6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node)). The quantum construction gives $H(s\mid x')=0$ because one field of the copy's report equals $s$. A witness may require the copy to relay additional data to its children. The piggyback retains all parents of $x'$.
 
   Imposing the additional equality $H(x'\mid s)=0$ suggests a stronger surgery: restrict $x'$ to $K=\mathrm{common}(s)$ as well before it is marginalized, so that fewer of its parents are passed on to the children of $x.$ That is deleting arrows into both of two equal nodes, the shape of Corollary 5 in the KPC draft. The classical direction of this stronger step is true, and every test accepts it: d-separation with each of the two nodes in turn as the predictor of the other, and the closure and the LP once they are given both equalities (in the census the closure certifies the candidate with both nodes restricted for all 2,491 certified pairs of predictor and target).
 
-  But the step is **not a piggyback**, because its quantum direction fails. The structure 0→3, 1→2; Q{0,1}, Q{0,3}, Q{1,3} is classically equivalent to a latent-free DAG, so it has no gap. With node 1 predicting a copy of node 0, the stronger surgery outputs 0→3, 1→2, 4→3; C{0,1,2,4}, Q{0,1}, Q{0,3}, Q{1,3}, and fixing nodes 1 and 4 there leaves 0→3; C{0,2}, Q{0,3}, which is the seed [`QG_Instrumental_C`](../known_QC_gaps.py#L41).
+  But the step is **not a piggyback**, because its quantum direction fails. The structure 0→3, 1→2; Q{0,1}, Q{0,3}, Q{1,3} is classically equivalent to a latent-free DAG, so it has no gap. With node 1 predicting a copy of node 0, the stronger surgery outputs 0→3, 1→2, 4→3; C{0,1,2,4}, Q{0,1}, Q{0,3}, Q{1,3}, and fixing nodes 1 and 4 there leaves 0→3; C{0,2}, Q{0,3}, which is the seed [`QG_Instrumental_C`](../known_QC_gaps.py#L42).
 
   The gap of the output is witnessed by a distribution in which node 2, the child of the predictor, reads the source it inherited while the copy of the target is constant. No quantum model of the input produces that distribution with $x'$ equal to $s$: to serve node 2, $x'$ would have to pass the source on, and then it is not equal to a constant. The equality can be arranged for a strategy one chooses, not for an arbitrary gap of the output.
 
   The code's surgery outputs the same structure with the further facet C{1,2,3}, which reaches no known gap, and over the 20 four-node classes without a gap its 42,962 Fritz steps produce 4,023 distinct outputs of which none reaches one.
 
-  Nor would anything be gained. With the copy left alone, the second equality certifies exactly the pairs the first does (2,491 of 4,482), and from the open classes the stronger surgery yields 80 new outputs, none of which reaches a known gap. For a childless predictor the question does not arise: the copy is deleted and the two surgeries coincide. The example is worked through with diagrams in the appendix of [kpc_figure4_vs_code.md](kpc_figure4_vs_code.md); the numbers are printed by [`Special Applications/kpc_figure4_checks.py`](../Special%20Applications/kpc_figure4_checks.py) with `--census`.
+  On the 41 remaining classes, 98 of 344 candidate pairs are certified with the usual prediction condition. Adding the reverse condition certifies the same 98 pairs. For a childless predictor the copy is deleted and the two surgeries coincide. The [KPC comparison](kpc_figure4_vs_code.md) gives the example with diagrams and reports the test in [`Special Applications/kpc_figure4_checks.py`](../Special%20Applications/kpc_figure4_checks.py) (`--census`).
 
 * **Joint steps certified beyond d-separation.** A joint step restricts several targets of one predictor set at once, and joint steps are admitted on d-separation certificates only ([8.5](#85-joint-steps-and-fritz-depth)). A joint closure (one candidate restricting every target of the set, one sufficiency hypothesis per target and the `markov` target set) is sound by Theorem [7.7](#77-theorem-semigraphoid-closure-certificate) read for a set of targets. It was tried, as a joint LP, and never decided a four-node input; the code does not run it.
 
@@ -1824,7 +1962,7 @@ Forward (Section [2](#2-point-distribution-pd)): remove a node $x$ with its edge
 
 Inverse: insert a node $x$ into $G'$ with any set of visible parents, any set of visible children not creating a cycle, and membership in any facets, new or existing, classical or quantum. The inverse image is large (every placement of one node) but finite, and every member is a gap because fixing $x$ to a point distribution gives $G'$ back.
 
-Strictly hybrid example: insert into [`QG_Instrumental_Edge`](../known_QC_gaps.py#L39) = 0→1→2; Q{1,2} a node 3 that shares a classical facet with the treatment and the outcome, 0→1→2; Q{1,2}, C{1,2,3}. This is a gap. It is not all quantum, it is not a recolouring of an all-quantum structure (its quantum facet lies inside its classical one), and the rule [`QmDAG.lift`](../quantum_mDAG.py#L235) does not apply to it, since two members of C{1,2,3} have a visible parent ([0.5](#05-when-a-classical-source-is-as-good-as-a-quantum-one)). The reverse search would list it from the seed; the forward census never meets it.
+Strictly hybrid example: insert into [`QG_Instrumental_Edge`](../known_QC_gaps.py#L40) = 0→1→2; Q{1,2} a node 3 that shares a classical facet with the treatment and the outcome, 0→1→2; Q{1,2}, C{1,2,3}. This is a gap. It is not all quantum, it is not a recolouring of an all-quantum structure (its quantum facet lies inside its classical one), and the rule [`QmDAG.lift`](../quantum_mDAG.py#L235) does not apply to it, since two members of C{1,2,3} have a visible parent ([0.5](#05-when-a-classical-source-is-as-good-as-a-quantum-one)). The reverse search would list it from the seed; the forward census never meets it.
 
 ### A.3 Marginalization in reverse: node insertion along edges and facets
 
@@ -1840,8 +1978,8 @@ A quantum facet of $G'$ over $(F\setminus v)\cup T$ may be explained as the tele
 
 Strictly hybrid examples.
 
-* The reverse of the first step of the Section [3](#3-marginalization-naive-and-with-teleportation-naive_marginalization-teleportation_marginalization) example: [`QG_Instrumental_C`](../known_QC_gaps.py#L41) = 1→2; C{0,1}, Q{1,2} is the naive marginalization of $v$ in $v$→1→2; C{0,$`v`$}, Q{1,2}: the classical facet C{0,1} of the seed is the relay of C{0,$`v`$} to $v$'s child 1.
-* The reverse of the last step of the split-predictor example of [6.10](#610-example-a-split-predictor-and-a-split-target-worked-out-in-full): [`QG_Instrumental_C`](../known_QC_gaps.py#L41) written as 1→2; Q{1,2}, C{1,3′} is the teleportation marginalization of 0 in G(3) = 0→1→2; Q{0,1}, Q{0,2}, C{0,1,3′}, C{0,1,2}: the quantum facet Q{1,2} of the seed is explained as Q{0,2} teleported to 1 through Q{0,1}, and the classical facets as relays of C{0,1,3′} and of 0's private randomness.
+* The reverse of the first step of the Section [3](#3-marginalization-naive-and-with-teleportation-naive_marginalization-teleportation_marginalization) example: [`QG_Instrumental_C`](../known_QC_gaps.py#L42) = 1→2; C{0,1}, Q{1,2} is the naive marginalization of $v$ in $v$→1→2; C{0,$`v`$}, Q{1,2}: the classical facet C{0,1} of the seed is the relay of C{0,$`v`$} to $v$'s child 1.
+* The reverse of the last step of the split-predictor example of [6.10](#610-example-a-split-predictor-and-a-split-target-worked-out-in-full): [`QG_Instrumental_C`](../known_QC_gaps.py#L42) written as 1→2; Q{1,2}, C{1,3′} is the teleportation marginalization of 0 in G(3) = 0→1→2; Q{0,1}, Q{0,2}, C{0,1,3′}, C{0,1,2}: the quantum facet Q{1,2} of the seed is explained as Q{0,2} teleported to 1 through Q{0,1}, and the classical facets as relays of C{0,1,3′} and of 0's private randomness.
 
 G(3) has classical facets that strictly contain quantum ones, a shape no recolouring of an all-quantum input has; the forward census meets it only as an intermediate of the chain recorded for one input ([9.5](#95-the-known-gap-database-the-search-establishes)), while the reverse search finds it directly from the seed.
 
@@ -1856,7 +1994,7 @@ Inverse: choose in $G'$ a quantum facet $Q\lbrace S_q\rbrace$ to be explained as
 * optionally, edges from $x$ to nodes of $G';$
 * visible parents of $x$ only as conditions 1 and 2 allow.
 
-Strictly hybrid example: [`QG_Instrumental_C`](../known_QC_gaps.py#L41) = 1→2; C{0,1}, Q{1,2} is the postselecting on $x$ of 1→2; C{0,1}, Q{1,$`x`$}, Q{$`x`$,2}: the quantum link between treatment and outcome is explained as entanglement swapped through $x,$ while the classical facet with the instrument stays as it is.
+Strictly hybrid example: [`QG_Instrumental_C`](../known_QC_gaps.py#L42) = 1→2; C{0,1}, Q{1,2} is the postselecting on $x$ of 1→2; C{0,1}, Q{1,$`x`$}, Q{$`x`$,2}: the quantum link between treatment and outcome is explained as entanglement swapped through $x,$ while the classical facet with the instrument stays as it is.
 
 The reverse of the postselection step in the split-predictor example of [6.10](#610-example-a-split-predictor-and-a-split-target-worked-out-in-full), G(2) → G(3), is another: G(2) = 0→1→2; Q{0,2}, Q{0,3}, Q{1,3}, C{0,1,3,3′}, C{0,1,2} explains the Q{0,1} of G(3) as a swap through 3 and the C{0,1,3′} as the relic of C{0,1,3,3′}.
 
@@ -1868,9 +2006,9 @@ Inverse (*interruption*): choose an outcome $y$ of $G'$ and add a free setting $
 
 Examples:
 
-* [`QG_Instrumental_Edge`](../known_QC_gaps.py#L39) = 0→1→2; Q{1,2}, interrupted at $y=1$ with the child 2 given to $x,$ is 0→1, $x$→2; Q{1,2}, which is [`QG_Bell_Edge_Edge`](../known_QC_gaps.py#L83);
-* the same interruption of [`QG_Instrumental_EdgeC`](../known_QC_gaps.py#L40) = 0→1→2; C{0,1}, Q{1,2} gives 0→1, $x$→2; C{0,1}, Q{1,2}, which is [`QG_Bell_EdgeC_Edge`](../known_QC_gaps.py#L82);
-* and of [`QG_Instrumental_C`](../known_QC_gaps.py#L41) = 1→2; C{0,1}, Q{1,2} gives $x$→2; C{0,1}, Q{1,2}, which is [`QG_Bell_C_Edge`](../known_QC_gaps.py#L80), a strictly hybrid structure.
+* [`QG_Instrumental_Edge`](../known_QC_gaps.py#L40) = 0→1→2; Q{1,2}, interrupted at $y=1$ with the child 2 given to $x,$ is 0→1, $x$→2; Q{1,2}, which is [`QG_Bell_Edge_Edge`](../known_QC_gaps.py#L84);
+* the same interruption of [`QG_Instrumental_EdgeC`](../known_QC_gaps.py#L41) = 0→1→2; C{0,1}, Q{1,2} gives 0→1, $x$→2; C{0,1}, Q{1,2}, which is [`QG_Bell_EdgeC_Edge`](../known_QC_gaps.py#L83);
+* and of [`QG_Instrumental_C`](../known_QC_gaps.py#L42) = 1→2; C{0,1}, Q{1,2} gives $x$→2; C{0,1}, Q{1,2}, which is [`QG_Bell_C_Edge`](../known_QC_gaps.py#L81), a strictly hybrid structure.
 
 The three Bell variants that node stitching reaches ([1.1](#11-the-census-over-quantum-classes)) are exactly the interruptions of the three instrumental seeds, found forward because they happen to be inputs; the reverse search would find them, and the hybrid ones, directly.
 
@@ -1887,7 +2025,7 @@ Inverse, unsplit target, in three choices and a check:
 
 Unlike the inverses above, this one does not come for free, because the certificate is a property of $G$ as a whole, of how $\mathbf X,$ $\mathrm{common}(s)$ and $D$ relate. The members of the inverse image are the reconstructions that pass.
 
-Example ([7.8](#78-further-examples-from-the-census) reversed): [`QG_Bell_C_Edge`](../known_QC_gaps.py#L80) written as 1→2; C{0,3}, Q{0,2} has $s=3$ with the single classical facet C{0,3} and the childless predictor $X=0$ present. Two reconstructions:
+Example ([7.8](#78-further-examples-from-the-census) reversed): [`QG_Bell_C_Edge`](../known_QC_gaps.py#L81) written as 1→2; C{0,3}, Q{0,2} has $s=3$ with the single classical facet C{0,3} and the childless predictor $X=0$ present. Two reconstructions:
 
 * giving 3 the parents 2→3 and Q{1,3} and making C{0,3} quantum again reconstructs 1→2→3; Q{0,2}, Q{0,3}, Q{1,3} (example 1 of [7.8](#78-further-examples-from-the-census)), and the closure certifies it;
 * giving 3 the parents 1→3 and 2→3 instead reconstructs 1→2, 1→3, 2→3; Q{0,2}, Q{0,3}, the KPC structure itself (example 3), also certified.
@@ -1895,6 +2033,8 @@ Example ([7.8](#78-further-examples-from-the-census) reversed): [`QG_Bell_C_Edge
 Both are members of the KPC class, which the census proves forward, and both are found from the seed in reverse.
 
 A split target inverts in two moves. The forward step splits $s$ into $s$ and $s'$ and restricts $s',$ so $G'$ has one more visible node than the structure whose gap is at stake, and the inverse must first reconstruct a structure $G_+$ with $n+1$ visible nodes in which $s'$ has its restricted parents and $s$ its full ones, then merge $s$ and $s'$ ([A.7](#a7-node-splitting-in-reverse-merging)). The reverse search for four-node gaps therefore passes through five-node structures, exactly as the forward search does.
+
+**Cardinality-aware prediction.** Start the reverse construction at an eligible *experiment*. Retain the role order and support bounds, enumerate placements in four-node targets and check both conditions in [8.11](#811-searching-with-witness-cardinalities). Starting at a graph known only to have some gap would omit the information bottleneck hypothesis.
 
 ### A.7 Node splitting in reverse: merging
 
@@ -1908,7 +2048,7 @@ Node splitting is never run on its own forward and would not be in reverse eithe
 
 Starting from the weakest seeds and closing under [A.1](#a1-degradation-in-reverse-quantumification) to [A.7](#a7-node-splitting-in-reverse-merging) with the number of visible nodes bounded by $n$ (and $n+1$ for the intermediate of [A.6](#a6-the-fritz-piggyback-in-reverse)) gives every structure on at most $n$ nodes that the toolkit can prove, hybrid structures included, each with a certificate read off the inverse steps. The inverse images of [A.1](#a1-degradation-in-reverse-quantumification), [A.2](#a2-point-distribution-in-reverse-node-insertion) and [A.3](#a3-marginalization-in-reverse-node-insertion-along-edges-and-facets) are the large ones; [A.4](#a4-postselection-in-reverse-un-swapping-entanglement) to [A.7](#a7-node-splitting-in-reverse-merging) are small. Because the degradation inverse ([A.1](#a1-degradation-in-reverse-quantumification)) is cheap and closes upward, the closure can again be stored in weakest form only.
 
-Two things the reverse closure does not change, as long as it is restricted to the steps the forward census takes, with the Fritz piggyback at depth one ([9.1](#91-the-cascade-and-the-deeper-census)): the set of all-quantum four-node gaps proven, which is the 380 classes of [1.1](#11-the-census-over-quantum-classes) by construction, and the 46 classes left open. The reason is that forward and reverse use the same implications: an input is proven forward iff it lies in the reverse closure under the same steps.
+When restricted to the implications checked at depth one, reverse closure gives the same 385 proven and 41 open classes. The reverse search must start the cardinality steps with the same named experiments as the forward search.
 
 This agrees with the statement of [9.1](#91-the-cascade-and-the-deeper-census) that the counts of [1.1](#11-the-census-over-quantum-classes) are lower bounds for what the tricks can prove. That statement is about chains with more Fritz steps than the census tries; such chains could add proofs, forward and in reverse alike.
 
@@ -1982,7 +2122,7 @@ An LP over $n$ variables (visible nodes plus facets, after any splitting) has $2
 
 The number of variables is not capped. Instead every solve carries a Mosek time limit of 60 seconds ([`EntropicLP(max_time=60.0)`](../entropic_lp.py#L216), `optimizer_max_time`); a solve that hits it is counted ([`entropic_lp.TIMEOUTS`](../entropic_lp.py#L85)) and treated as undecided, which is the conservative answer: the implication is then not claimed. The census report states how many solves timed out (none, [9.3](#93-certificates-beyond-d-separation-attempted)).
 
-On the census the LP stages take 7, 16, 20 and 51 seconds (696 candidates and 688 LP solves, one per candidate: for eight candidates the `relabel` target set does not apply and nothing is solved; a split target adds a variable and costs more per solve) and the whole census 104 seconds, against 17 with the closure ([9.1](#91-the-cascade-and-the-deeper-census)). The per-structure part of the LP, the Shannon cone with the Markov rows of the structure that carries the splits, is built once per structure and cached, like the closure's d-separation model. The descendants experiment ([1.1](#11-the-census-over-quantum-classes), [8.10](#810-experiment-descendants-as-predictors)) was timed with this engine, where its cost shows: 1280 solves and 176 seconds, against 688 and 107.
+At depth one, 696 candidates lead to 688 LP solves. For the remaining eight candidates, the `relabel` target set does not apply. Splitting the target adds a variable to the LP and increases the cost of each solve. The per-structure part of the LP, the Shannon cone with the Markov rows of the structure that carries the splits, is built once per structure and cached, like the closure's d-separation model. The descendants experiment ([1.1](#11-the-census-over-quantum-classes), [8.10](#810-experiment-descendants-as-predictors)) was timed with this engine, where its cost shows: 1280 solves and 176 seconds, against 688 and 107.
 
 ### B.5 The KPC example and the "decisive" diagnostic
 
@@ -1994,7 +2134,7 @@ The model $E=A\oplus B,$ $D=C\oplus B,$ $F=(A,B)$ of [7.6](#76-why-relabel-is-ju
 
 ### B.6 Relation to the closure, and what is specific to the LP
 
-The two engines share the hypotheses, the target sets and Theorems [7.7](#77-theorem-semigraphoid-closure-certificate) and [B.3](#b3-theorem-entropic-certificate), and differ in the inference: the four semigraphoid rules against the full Shannon cone, and the sufficiency half of the perfect prediction against all of $H(s\mid\mathbf X)=0$ ([7.3](#73-the-hypotheses-and-how-perfect-prediction-enters-qmdag_semigraphoid_model-semigraphoidadd_functional_dependence)). Every semigraphoid derivation is a Shannon derivation, so the LP certifies everything the closure does; the converse can fail ([7.9](#79-strength-agreement-with-the-lp-and-cost)) and on the census does not: zero disagreements on 696 candidates (`--engine both`). What only the LP offers: a human-checkable certificate, the Farkas multipliers of [B.1](#b1-entropy-vectors-as-the-proof-system-entropic_lppy), which are floating point; rationalising them and re-verifying the combination exactly is cheap and would make every entropic step an exact proof. Adding non-Shannon inequalities (Zhang and Yeung, and their successors) to the cone would make the LP stronger still, at a cost in rows that grows quickly with $n;$ nothing in the census asks for it.
+The two engines share the graphical premises, the target sets and Theorems [7.7](#77-theorem-semigraphoid-closure-certificate) and [B.3](#b3-theorem-entropic-certificate), and differ in the inference: the four semigraphoid rules against the full Shannon cone, and the sufficiency half of the perfect prediction against all of $H(s\mid\mathbf X)=0$ ([7.3](#73-the-hypotheses-and-how-perfect-prediction-enters-qmdag_semigraphoid_model-semigraphoidadd_functional_dependence)). Every semigraphoid derivation is a Shannon derivation, so the LP certifies everything the closure does; the converse can fail ([7.9](#79-strength-agreement-with-the-lp-and-cost)) and on the census does not: zero disagreements on 696 candidates (`--engine both`). What only the LP offers: a human-checkable certificate, the Farkas multipliers of [B.1](#b1-entropy-vectors-as-the-proof-system-entropic_lppy), which are floating point; rationalising them and re-verifying the combination exactly is cheap and would make every entropic step an exact proof. Adding non-Shannon inequalities (Zhang and Yeung, and their successors) to the cone would make the LP stronger still, at a cost in rows that grows quickly with $n;$ nothing in the census asks for it.
 
 ---
 

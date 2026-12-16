@@ -14,8 +14,14 @@ import proving_QC_Gaps as census
 import entropic_lp
 import qc_gap_search as S
 from known_QC_gaps import SEEDS
+import cardinality_fritz as CF
 from open_classes_analysis import fmt
 from growth_census import quantum_part_is_free, underlying_mdag
+
+
+# A cardinality-aware step terminates at its own registered seed and never
+# increases the number of visible vertices.
+NON_GROWING = frozenset({'non-growing', CF.TRICK})
 
 
 def fritz(g, kind):
@@ -46,7 +52,7 @@ def fritz_depth_counts(explorer, inputs, seeds, elementary, expected):
     reached = S._reverse_reachable(explorer, seeds, tricks=free, reverse=reverse)
     counts = [len(inputs & reached)]
     while not expected.issubset(reached):
-        parents = {t.source for key in reached for t in reverse.get(key, ()) if t.trick == 'non-growing'}
+        parents = {t.source for key in reached for t in reverse.get(key, ()) if t.trick in NON_GROWING}
         more = S._reverse_reachable(explorer, parents | reached, tricks=free, reverse=reverse)
         assert more != reached, 'non-growing depth check stalled'
         reached = more
@@ -67,6 +73,7 @@ def run(index, screen=True):
 
     explorer.tricks.update({kind: partial(fritz, kind=kind)
                             for kind in ('non-growing', 'growth', 'reducing')})
+    explorer.tricks.update(CF.cardinality_tricks(SEEDS))
     screened = {}
 
     def gap_free(key):
@@ -94,7 +101,7 @@ def run(index, screen=True):
                     queue.append(edge.target)
         return seen
 
-    low = frozenset(elementary) | {'non-growing'}
+    low = frozenset(elementary) | NON_GROWING
     low_and_lookups = low | S.LOOKUP_TRICKS
     before = expand(inputs - elementary_known, low, elementary_known)
     before_known = S._reverse_reachable(explorer, seeds, tricks=low_and_lookups)
@@ -112,11 +119,13 @@ def run(index, screen=True):
           f'{perf_counter() - start:.2f}s cumulative', flush=True)
 
     # 'reducing' includes Fritz itself, e.g. an unsplit predictor dropped at five.
-    reductions = frozenset(elementary) | {'reducing'}
+    reductions = frozenset(elementary) | {'reducing', CF.TRICK}
     reduced = set()
     for key in sorted(growth_outputs - before_known):
         if not gap_free(key):
-            reduced.update(t.target for t in explorer._expand_one(key, reductions) if t.trick in reductions)
+            # A transfer to Bell preserves size. Only a smaller seed can discharge the growth.
+            reduced.update(t.target for t in explorer._expand_one(key, reductions)
+                           if t.trick in reductions and t.target[0] < key[0])
     after = expand(reduced, low, before_known)
 
     # Solve reachability backwards. Never feed a proof that already used growth back
@@ -190,7 +199,8 @@ if __name__ == '__main__':
                               - {'growth'} | S.LOOKUP_TRICKS)
         print('Additional proven structure:', fmt(explorer.representatives[key]))
         if chain is not None:
-            print(S.render_certificate(explorer, chain, baseline.seed_keys[chain[-1].target if chain else key]))
+            seed = S.terminal_seed(chain, baseline.seed_keys[chain[-1].target if chain else key])
+            print(S.render_certificate(explorer, chain, seed))
 
     start = perf_counter()
     capped, _ = census.run_search(index, max_visible=4, use_cache=False, deep=False, engine='semigraphoid', verbose=False)

@@ -14,11 +14,14 @@ also records whether its keys are quantum equivalence classes ('class', a search
 version, since with a class index the keys themselves rest on the metagraph rules.
 """
 import json
+from collections.abc import Mapping
 import os
 import stat
 import tempfile
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
+from known_QC_gaps import SEEDS
+import cardinality_fritz as CF
 from qc_gap_search import GapReport, PIGGYBACK_VERSIONS, render_certificate
 
 CACHE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cache', 'known_gaps.json')
@@ -74,7 +77,7 @@ class GapCache:
 
     @classmethod
     def load(cls, path: str = CACHE_PATH, seeds: Optional[Iterable[str]] = None,
-             keyed_by: Optional[str] = None) -> "GapCache":
+             keyed_by: Optional[str] = None, *, with_cardinality: bool = True) -> "GapCache":
         """Loads the entries whose piggyback versions all match `PIGGYBACK_VERSIONS` and, when `seeds` (names) is
         given, whose ultimate seed is still among them (a class with several seeds stays known while any of them
         is); the rest are counted in `dropped`. With `keyed_by` ('class' or 'structure'), a file whose keys are of
@@ -91,10 +94,20 @@ class GapCache:
             return cache
         cache.keyed_by = data.get('keyed_by')
         seed_names = None if seeds is None else set(seeds)
+        active = CF.active_witnesses(seeds if isinstance(seeds, Mapping) else SEEDS)
+        metadata = {w.seed: _plain(dict(CF.certificate(w))) for w in active
+                    if seed_names is None or w.seed in seed_names}
         for key, entry in entries.items():
             versions = entry.get('versions', {})
             # A seed name may be several seeds of one class joined with '+'.
             seed_ok = seed_names is None or any(part in seed_names for part in str(entry.get('seed')).split('+'))
+            if CF.TRICK in versions:
+                seed_ok = seed_ok and with_cardinality
+                for step in entry['chain']:
+                    if step['trick'] == CF.TRICK:
+                        params = dict(step['params'])
+                        params.pop('roles', None)
+                        seed_ok = seed_ok and metadata.get(params.get('seed')) == params
             if all(PIGGYBACK_VERSIONS.get(trick) == version for trick, version in versions.items()) and seed_ok:
                 cache.entries[key] = entry
             else:

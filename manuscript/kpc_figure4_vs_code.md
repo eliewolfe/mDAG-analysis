@@ -33,7 +33,7 @@ A note for Roger Colbeck and Elie Wolfe. It answers the remark that the step-by-
 2. **Is that a different proof?** No. It is the same argument cut differently, and one difference accounts for everything: Figure 4 uses $F_S=E$ as an **equality**, each node a function of the other, and deletes arrows into both nodes; the code uses only that $F$ **predicts** $E,$ and deletes arrows into $E$ alone. A graph that still contains $F_S$ as a node needs the equality. The code discards the predicting part of $F$ inside the step, so it never has such a graph ([Section 4](#4-the-one-difference-equality-or-prediction)).
 3. **Does the Corollary 5 step hold entropically and fail with the semigraphoid axioms?** We cannot reproduce a difference. An equality is entered into a semigraphoid as two statements, "given $F_S,$ $E$ is independent of everything else" and the same with the roles exchanged. With both entered, the semigraphoid test certifies the step exactly when the entropic test does. A semigraphoid test that was given one of the two statements, or neither, fails. So a difference between the two tests on this step is a difference in what they were told ([Section 5.1](#51-is-there-a-difference-between-the-entropic-and-the-semigraphoid-test)).
 4. **One correction to the step as written.** Proposition 6 tests the Markov conditions of the third graph of Figure 4 with the original latent $A.$ That implication is false: a three-bit model satisfies every hypothesis and violates the conclusion, and our entropic test rejects it too. The common parent in the third graph has to be read as a new latent whose value is $E$ ([Section 5.2](#52-row-1-with-the-original-latent-the-step-as-written-is-false)).
-5. **Why does the code not use the equality?** It would certify no additional step: across all four-node structures both premises certify the same 2,491 of 4,482 candidate steps. The one new thing the equality permits is to delete the arrows into the second node as well, and that is harmless only when that node has no children, as $F_S$ here. When it has children, the result can have a quantum-classical gap that the starting structure does not have, and no test notices ([Section 6](#6-why-the-code-uses-prediction-and-not-the-equality) and [the appendix](#appendix-deleting-arrows-into-both-equal-nodes-what-goes-wrong)).
+5. **Why does the code use one-way prediction?** The semigraphoid test certifies the same 2,491 of 4,482 candidate steps with or without the reverse prediction. An equality also permits deleting arrows into the second node. The extra deletion is harmless when the second node has no children, as for $F_S$ here. When the second node has children, the resulting graph can have a gap although the starting graph has none. [Section 6](#6-why-the-code-uses-prediction-and-not-the-equality) and [the appendix](#appendix-deleting-arrows-into-both-equal-nodes-what-goes-wrong) explain why the tests miss the problem.
 
 ## 1. The structure, and what a proof of this kind has to show
 
@@ -54,8 +54,8 @@ flowchart BT
 
 Both routes below reduce the question "does $G_1$ have a quantum-classical gap?" to the same question about a structure where the answer is known, here Bell's. Every such reduction has two halves, and we name them in full throughout.
 
-* **The quantum direction.** Every quantum distribution of the known structure can be produced by a quantum model of $G_1,$ in a form that has some extra observable property. Here: let $F$ output a pair $(F_O,F_S)$ with $F_S=E,$ and let $E$ be independent of $(C,D).$ Then $E$ is a setting announced by the source $A,$ and $(E,C)$ are Bell settings for the outcomes $(F_O,D)$ of the source $B.$
-* **The classical direction.** If a distribution with that property were classical in $G_1,$ the corresponding distribution would be classical in the known structure. Here (Lemma 1 of the paper): every classical model of $G_1$ with $F_S=E$ and $E$ independent of $(C,D)$ satisfies Bell's local causality,
+* **The quantum direction.** A quantum model of $G_1$ can reproduce any Bell experiment with independent settings $C,E.$ The source $A$ announces $E$ to both $E$ and $F.$ The laboratories at $F$ and $D$ use settings $E$ and $C$ respectively to measure the systems supplied by $B.$ The report $F=(F_S,F_O)$ records the prediction $F_S=E$ alongside the outcome $F_O.$ The setting $E$ is independent of $(C,D)$ by independence of the settings and no-signalling.
+* **The classical direction.** By Lemma 1 of the paper, every classical model of $G_1$ with $F_S=E$ and $E$ independent of $(C,D)$ satisfies Bell's local causality,
 
 ```math
 P(c\,d\,e\,f_O)=\sum_b Q(b)\,Q(c)\,Q(e)\,Q(d\mid bc)\,Q(f_O\mid be).
@@ -267,13 +267,13 @@ The same can be seen by running the code on the structure with $F$ split by hand
 
 Suppose the search were rebuilt on the equality of two nodes. Three things would change.
 
-**The predictor would always have to be split first.** An equality needs a node whose value is exactly that of the predicted node, so the predictor must be split into that part and the rest, as $F$ into $F_S$ and $F_O.$ The predicted node needs no split for this; then as now, it is split only when its original has to survive in the result. With prediction, a predictor that has no children, or one that is removed anyway, needs no split at all: the node as it stands, $F=(F_O,F_S),$ determines $E$ without being equal to it. Prediction is the weaker premise. A step proven from it applies wherever the equality holds and also where it does not, and it works on one node fewer. Fritz's original argument for the triangle is of this kind: one node predicts two others at once and is equal to neither.
+**The prediction would need a separate node.** To impose equality between $E$ and one field of $F=(F_S,F_O),$ the search would first split $F$ into two nodes. One-way prediction uses $F$ directly, because the full report determines $E.$ A split of the predicted node is needed only to retain the original node in the reduced graph. For example, in Fritz's triangle argument a single report predicts two other nodes at once.
 
-**No additional step would be certified.** For every four-node structure and every pair of predictor and predicted node the search tries, we split the predictor into an explicit copy and gave the semigraphoid test the equality in both directions.
+**The reverse prediction adds no semigraphoid certificates.** For every four-node structure and every pair of predictor and predicted node that the semigraphoid search tries, we split the predictor into an explicit copy and gave the test the equality in both directions. The first row counts the classes remaining open after the cardinality stage. The columns compare the semigraphoid tests alone.
 
 | | candidate steps | certified by the code, from prediction | certified from the equality | certified from prediction when the copy must remain a node |
 |---|---|---|---|---|
-| the 46 open classes | 504 | 184 | 184, the same ones | 162 |
+| the 41 open classes | 344 | 98 | 98, the same ones | 78 |
 | all 426 classes | 4,482 | 2,491 | 2,491, the same ones | 2,280 |
 
 The second half of the equality certifies no step that the first half does not. It is needed only to keep the copy as a node, which the code never does.
@@ -293,7 +293,9 @@ None of this touches Figure 4. There $F_S$ is childless, the two ways of deletin
 
 One. Figure 4 and the code's step are the same argument: the same quantum strategy, the same use of $E\perp CD,$ the same final exchange of $A$ for $E.$ The differences are those of the table in [Section 4](#4-the-one-difference-equality-or-prediction), and they matter only when each arrow has to be tested on its own.
 
-For $G_1$ the search finds exactly one useful route. The steps beyond d-separation that the semigraphoid test certifies on it are $E$ predicted by $F$ (the route above) and $F$ predicted by $E,$ whose result has no quantum source. Other structures do have different routes depending on which node is split: the example of 6.10 in the manuscript is proven in two independent ways (7.8).
+For $G_1$ the semigraphoid test certifies two steps beyond d-separation. The first takes $F$ as predictor of $E.$ The second takes $E$ as predictor of $F,$ leaving a graph with no quantum source. The census records the first certificate before the cardinality stage.
+
+The [cardinality argument](cardinality-aware-fritz/cardinality-aware-fritz.pdf) also works with a further source shared by $D$ and $E.$ The Bell witness has a binary report at $D.$ The prediction still goes from $F$ to $E,$ so $H(E\mid F)=0.$ Learning $E$ identifies the field $F_S$ but can leave $F_O$ uncertain. No input to $F$ has to be deleted.
 
 ## 8. What would make Figure 4 go through as drawn
 
@@ -315,7 +317,7 @@ This appendix is self-contained. It shows, on the smallest example we found, why
 
 ### A.1 What has to hold
 
-We want a rule that turns a structure $G$ into a structure $G'$ such that **if $G'$ has a quantum-classical gap, so does $G$**, for any gap of $G'$ whatsoever, because the search only knows that $G'$ is on a list of structures with a gap. As in [Section 1](#1-the-structure-and-what-a-proof-of-this-kind-has-to-show), that needs two things.
+Consider a proposed rule that would take $G$ to $G'$ and infer a gap in $G$ from any gap in $G'.$ The rule makes no assumption about the witness, unlike the separate cardinality argument. As in [Section 1](#1-the-structure-and-what-a-proof-of-this-kind-has-to-show), two things are needed.
 
 * **The quantum direction.** Whatever quantum distribution of $G'$ exhibits the gap, a quantum model of $G$ can produce it, in the form the rule assumes. For the rule examined here, that form is: two particular nodes are perfectly correlated.
 * **The classical direction.** If a distribution of that form were classical in $G,$ the corresponding distribution would be classical in $G'.$
@@ -447,4 +449,4 @@ Put differently: after the extra deletion, node 2 owes its knowledge of $\alpha$
 * When the node that is removed has **no children**. Nothing inherits from it, the two rules give the same result, and the question does not arise. This is Figure 4: $F_S$ is childless.
 * When the gap of the result is not looked up but **established for an explicit strategy in which the two nodes are equal**, as the KPC paper does. Then the quantum direction is verified by hand for that strategy.
 
-What is not safe is the combination a search needs: delete into both nodes, remove one that has children, and conclude from the mere fact that the result is on a list of structures with a gap.
+Deleting into both nodes, removing a node with children and relying only on the gap status of the resulting graph is unsound. A witness-specific argument must also prove that the original graph can realize the required experiment.

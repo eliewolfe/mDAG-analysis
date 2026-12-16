@@ -1,0 +1,117 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathpazo}
+\usepackage{fix-cm}
+\usepackage[scaled=.91]{helvet}
+\usepackage{courier}
+\usepackage{microtype}
+\usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=23mm,headheight=21pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{fancyhdr,booktabs,array,enumitem}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{202D38}
+\definecolor{navy}{HTML}{173F65}
+\definecolor{blue}{HTML}{205D90}
+\definecolor{glaze}{HTML}{EEF5FA}
+\definecolor{mist}{HTML}{F3F6F8}
+\definecolor{muted}{HTML}{42596B}
+\definecolor{hair}{HTML}{B7CBD8}
+\definecolor{brown}{HTML}{886340}
+\definecolor{amber}{HTML}{83500D}
+\definecolor{amberfill}{HTML}{FFFBF2}
+\definecolor{green}{HTML}{245E43}
+\definecolor{greenedge}{HTML}{398052}
+\definecolor{mint}{HTML}{E5F3E7}
+\definecolor{wine}{HTML}{913B43}
+\definecolor{rededge}{HTML}{B24D54}
+\definecolor{rose}{HTML}{FCEBE9}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue,
+ pdftitle={Cardinality-aware Fritz prediction},
+ pdfsubject={Why a binary parent of the predicted node suffices. A Bell experiment and a general criterion.},
+ pdfauthor={mDAG-analysis | Research note},pdfdisplaydoctitle=true,
+ pdfstartview=FitH,bookmarksopen=true}
+\urlstyle{same}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{6pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{6pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\setlength{\emergencystretch}{1.65em}
+\setlength{\jot}{4pt}
+\setlist{nosep}
+\setlist[itemize]{leftmargin=5mm,itemsep=3.2pt,topsep=3pt,label=\textcolor{blue}{\small$\bullet$}}
+\setlist[enumerate]{leftmargin=6mm,itemsep=4pt,topsep=3pt,label=\textcolor{navy}{\sffamily\bfseries\arabic*.}}
+\linespread{1.065}
+\newcommand{\runhead}{The Bell example}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{8.5}{10}\selectfont\bfseries\color{navy}\textls[85]{QUANTUM--CLASSICAL GAPS}}
+\fancyhead[R]{\sffamily\fontsize{9}{10}\selectfont\color{muted}\runhead}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{blue}\rule{12mm}{1.2pt}\color{hair}\leaders\hrule height .4pt\hfill}}
+\fancyfoot[L]{\sffamily\fontsize{8.5}{10}\selectfont\color{muted}mDAG-analysis\quad\textcolor{hair}{\textbar}\quad Cardinality-aware Fritz prediction}
+\fancyfoot[R]{\sffamily\bfseries\small\color{navy}\thepage}
+\renewcommand{\footrulewidth}{0pt}
+\newcommand{\notehead}[3]{\clearpage\renewcommand{\runhead}{#1}\pdfbookmark[1]{#2}{#3}\phantomsection\label{#3}%
+{\sffamily\fontsize{22.5}{25.7}\selectfont\bfseries\color{navy}\raggedright #2\par}\vspace{1.1mm}}
+\newcommand{\sect}[1]{\par\vspace{2.25mm}{\sffamily\bfseries\color{navy}\fontsize{13.2}{15.7}\selectfont #1\par}\nobreak\vspace{-.75mm}}
+\newcommand{\lede}[1]{{\fontsize{12.1}{16.2}\selectfont\color{ink}#1\par}}
+\newcommand{\strong}[1]{{\sffamily\bfseries\color{navy}#1}}
+\newcommand{\keylab}[1]{{\sffamily\small\bfseries\color{navy}#1}}
+\newcommand{\fignote}[1]{\par\begingroup\captionof{figure}{#1}\endgroup\par}
+\newcommand{\tabnote}[1]{\par\begingroup\captionof{table}{#1}\endgroup\par}
+\DeclareCaptionFont{notecolour}{\color{muted}}
+\DeclareCaptionFont{notelabel}{\color{navy}\bfseries}
+\captionsetup{hypcap=false,font={small,sf,notecolour},labelfont=notelabel,labelsep=period,
+ justification=raggedright,singlelinecheck=false,skip=5pt,format=plain}
+\newtcolorbox{rulebox}[1]{enhanced,colback=glaze,colframe=blue,arc=1.3mm,boxrule=.65pt,
+ colbacktitle=navy,coltitle=white,fonttitle=\sffamily\bfseries\fontsize{11.6}{13}\selectfont,
+ title=#1,top=2.3mm,bottom=2.3mm,left=3.5mm,right=3.5mm,toptitle=1.6mm,bottomtitle=1.6mm,
+ before skip=8pt,after skip=6pt,coltext=ink}
+\newtcolorbox{aside}{enhanced,colback=glaze,frame hidden,sharp corners,
+ borderline west={1.2pt}{0pt}{blue},left=3mm,right=3mm,top=1.7mm,bottom=1.7mm,
+ before skip=7pt,after skip=3pt,coltext=ink}
+\newcommand{\Bell}{G_{\mathrm{Bell}}}
+\newcommand{\Gt}{G_{\mathrm{target}}}
+\newcommand{\ind}{\mathrel{\perp\!\!\!\perp}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\sourceref}[1]{\par\smallskip{\sffamily\fontsize{9.2}{11.6}\selectfont\color{muted}#1\par}}
+\tikzset{
+ graph/.style={x=1mm,y=1mm},
+ vertex/.style={inner sep=0pt,outer sep=.3pt,minimum size=8.5mm,line width=.58pt,font=\normalfont\fontsize{11}{12}\selectfont},
+ visible/.style={vertex,rectangle,rounded corners=.85mm,draw=brown,fill=amberfill,text=amber},
+ classical/.style={vertex,circle,draw=rededge,fill=rose,text=wine},
+ quantum/.style={vertex,circle,draw=greenedge,fill=mint,text=green},
+ ga/.style={-{Latex[length=1.85mm,width=1.25mm]},line width=.66pt,shorten >=.28pt,shorten <=.18pt},
+ cedge/.style={ga,draw=rededge},qedge/.style={ga,draw=greenedge},vedge/.style={ga,draw=ink},
+ anno/.style={font=\sffamily\fontsize{9.3}{11.3}\selectfont,text=muted,inner sep=1pt,align=center},
+ annob/.style={anno,font=\sffamily\bfseries\fontsize{9.5}{11.3}\selectfont,text=navy},
+ flow/.style={-{Latex[length=1.85mm,width=1.35mm]},draw=blue,line width=.86pt},
+ field/.style={draw=blue!55,fill=glaze,rounded corners=1.0mm,text=navy,inner sep=1.3mm,minimum height=7mm,minimum width=10mm,font=\sffamily\bfseries\small},
+ bit/.style={field,minimum width=7mm,minimum height=7mm,inner sep=0pt},
+}
+\newcommand{\V}[3]{\node[visible] (#1) at (#2,#3) {$\mathbf{#1}$};}
+\newcommand{\LS}[4]{\node[classical] (#1) at (#2,#3) {$\lambda_{#4}$};}
+\newcommand{\QS}[4]{\node[quantum] (#1) at (#2,#3) {$\psi_{#4}$};}
+\newcommand{\cw}[2]{\draw[cedge] (#1) -- (#2);}
+\newcommand{\qw}[2]{\draw[qedge] (#1) -- (#2);}
+\newcommand{\vw}[2]{\draw[vedge] (#1) -- (#2);}
+\newcommand{\pic}[1]{\par\noindent\makebox[\linewidth][c]{#1}\par}
+\newcommand{\bottomref}[1]{\vfill\sourceref{#1}}
+\newtheorem{prop}{Proposition}
+\newcommand{\paper}{\href{https://arxiv.org/html/2512.04058v1\#S3.T1}{Khanna, Pusey and Colbeck, Table~1}}
+\newcommand{\suppD}{\lvert\supp D\rvert}
+\begin{document}
+\color{ink}
+\input{bell}
+\input{message}
+\input{proof}
+\input{criterion}
+\input{ternary}
+\end{document}

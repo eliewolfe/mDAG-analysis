@@ -54,9 +54,11 @@ quantum sources produces correlations that independent classical sources cannot
 reproduce on the same network. A \emph{piggyback} uses a witness from one graph to
 establish a gap on another. The elementary rules use source degradation, value
 fixing, marginalization with or without teleportation, stitching, or postselection.
-The Fritz rules use outputs that another laboratory can predict exactly. We
-illustrate each rule with a step from the four-node census, where piggybacks and
-known witnesses establish gaps in 380 of 426 candidate classes.
+The Fritz rules exploit perfect prediction. When a parent of the predicted
+vertex can report only one bit, the requirement of perfect prediction
+can exhaust the capacity of the message. We illustrate each rule with a step from the
+four-node census, where piggybacks and known witnesses establish gaps in
+385 of 426 candidate classes.
 \end{abstract}
 
 \section{From a familiar witness to a new gap}\label{sec:setting}
@@ -82,6 +84,10 @@ directions:
 \end{equation}
 We call a witness transfer \emph{\qcn} when a gap in the familiar graph
 guarantees a gap in the target graph. We use \emph{gap-preserving} as shorthand.
+A transfer can require a witness with a specified output bound. For example,
+\(\gap_{|\operatorname{supp}D|\le 2}(\Gfamiliar)\) requires a witness in which
+the complete report at \(D\) takes at most two values of positive probability.
+Section~\ref{sec:cardinality} uses the binary bound.
 
 Each proof starts with a witness distribution \(\Pfamiliar\) on the familiar
 graph and constructs a quantum distribution \(\Ptarget\) on the target graph.
@@ -138,5 +144,6 @@ the proof uses separate resources.
 
 \input{elementary}
 \input{fritz}
+\input{cardinality}
 \input{sources}
 \end{document}

@@ -1,5 +1,5 @@
 """The experiments that the manuscript quotes beside the four-node census (manuscript/piggybacks.md 1.1, 7.9, 8.10,
-9.3, 9.5, 10.2 and B.4). Each is a function that returns its figures; the command line prints them all.
+9.1, 9.3, 9.5, 10.2 and B.4). Each is a function that returns its figures; the command line prints them all.
 
     python "Special Applications/census_experiments.py"          # about two minutes
     python "Special Applications/census_experiments.py" --lp     # also counts LP solves (needs Mosek, five minutes more)
@@ -20,7 +20,8 @@ import qc_gap_search as search                             # noqa: E402
 import proving_QC_Gaps as census                           # noqa: E402
 import entropic_lp                                         # noqa: E402
 from hypergraphs import Hypergraph                         # noqa: E402
-from known_QC_gaps import SEEDS                            # noqa: E402
+from known_QC_gaps import SEEDS, SEED_WITNESSES            # noqa: E402
+import cardinality_fritz as CF                             # noqa: E402
 from open_classes_analysis import fmt                      # noqa: E402
 from quantum_mDAG import QmDAG                             # noqa: E402
 
@@ -118,6 +119,35 @@ def input_structures(index):
     return [member for key in index.input_keys(4) for member in index.members(key)]
 
 
+def experiment_cardinality(index, baseline=None):
+    """Count direct transfers from each registered seed across all input members.
+
+    A class may have several matching members or role assignments. Count each
+    at its own level. Compare with the ordinary depth-one census to identify
+    the genuinely new classes. Neither lookups nor other reductions are used
+    in the direct search.
+    """
+    report, _ = baseline or census_with_tally(index, engine='semigraphoid')
+    ordinary = search._fixpoint_if(report, lambda t: t.trick != CF.TRICK)
+    results = {}
+    for seed in SEED_WITNESSES:
+        single = {seed: SEEDS[seed]}
+        direct = search.ClosureExplorer(CF.cardinality_tricks(single), lookup_tricks={}, index=index)
+        for graph in report.inputs:
+            direct.expand(graph)
+        # Only a real transition counts. A Bell input also matches its own
+        # seed by identity, which would inflate a reachability count.
+        edges = [edge for key in report.input_ids for edge in direct.edges.get(key, ())]
+        results[seed] = {
+            'assignments': len({(t.via, dict(t.params)['roles']) for t in edges}),
+            'structures': len({t.via for t in edges}),
+            'classes': len({t.source for t in edges}),
+            'new structures': len({t.via for t in edges if t.source not in ordinary}),
+            'new classes': sorted({t.source for t in edges} - ordinary),
+        }
+    return results
+
+
 def experiment_sub_maximal_deletions(index):
     """How many (sibling predictor, target) pairs delete one, two, three or four parents other than the noise, and
     how many therefore admit a strictly smaller deletion (manuscript 10.2)."""
@@ -170,11 +200,11 @@ def only_via_by_stage(report):
     """The "only via" column of manuscript 1.1, split: for each elementary trick (and for the two marginalizations
     together), the classes no longer proven when it is removed from the whole record, how many of those are proven
     through a Fritz step, and the classes lost when only the elementary stage is considered."""
-    explorer, seeds = report.explorer, set(report.seed_keys)
-    tricks = frozenset(t.trick for transitions in explorer.edges.values() for t in transitions)
-    elementary = tricks - {'Fritz'}
-    proven = search._fixpoint(explorer, report.input_ids, seeds, tricks)
-    proven_elementary = search._fixpoint(explorer, report.input_ids, seeds, elementary)
+    def without(removed):
+        return search._fixpoint_if(report, lambda t: t.trick not in removed)
+
+    proven = without(set())
+    proven_elementary = without(search.FRITZ_TRICKS_ALL)
     through_fritz = proven - proven_elementary
     groups = {'PD': {'PD'}, 'node_stitching': {'node_stitching'}, 'conditioning': {'conditioning'},
               'naive_marginalization': {'naive_marginalization'},
@@ -182,8 +212,8 @@ def only_via_by_stage(report):
               'marginalization (either kind)': {'naive_marginalization', 'teleportation_marginalization'}}
     out = {}
     for name, removed in groups.items():
-        lost = proven - search._fixpoint(explorer, report.input_ids, seeds, tricks - removed)
-        lost_elementary = proven_elementary - search._fixpoint(explorer, report.input_ids, seeds, elementary - removed)
+        lost = proven - without(removed)
+        lost_elementary = proven_elementary - without(removed | search.FRITZ_TRICKS_ALL)
         out[name] = (len(lost), len(lost & through_fritz), len(lost_elementary))
     return out
 
@@ -208,6 +238,9 @@ def print_census_experiments():
     print('\n"only via" (1.1): whole record, of which proven through a Fritz step, elementary stage alone')
     for name, counts in only_via_by_stage(baseline[0]).items():
         print(f'  {name}: {counts}')
+    print('\nDirect cardinality-aware Fritz transfers by seed')
+    for seed, counts in experiment_cardinality(index, baseline).items():
+        print(f'  {seed}: {counts}')
     for title, result in (
             ('closure cost (7.9)', experiment_closure_cost(index)),
             ('descendants as predictors (8.10)', experiment_descendants(index, baseline)),

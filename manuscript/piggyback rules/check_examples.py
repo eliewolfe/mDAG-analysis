@@ -24,6 +24,7 @@ from directed_structures import DirectedStructure
 from equivalence_classes import ClassIndex
 from gap_cache import GapCache, key_id
 from hypergraphs import Hypergraph
+from cardinality_fritz import TRICK, cardinality_tricks
 from known_QC_gaps import SEEDS
 from qc_gap_search import elementary_tricks, degradation, PIGGYBACK_VERSIONS
 from quantum_mDAG import QmDAG
@@ -177,6 +178,67 @@ def binary_sources():
         assert {e for _, _, e, f in old if f[0] == a} == {0, 1}
 
 
+def bell_checks():
+    """Compute the Bell witness and simulate the larger report in the Fritz V example."""
+    z = np.diag([1, -1])
+    x = np.array([[0, 1], [1, 0]])
+    state = np.array([1, 0, 0, 1]) / np.sqrt(2)
+    q = np.zeros((2,) * 4)  # q(d,o | c,e)
+    for c, e, d, o in product(range(2), repeat=4):
+        left = (z + (-1)**c * x) / np.sqrt(2)
+        right = (z, x)[e]
+        pd = (np.eye(2) + (-1)**d * left) / 2
+        po = (np.eye(2) + (-1)**o * right) / 2
+        q[c, e, d, o] = state @ np.kron(pd, po) @ state
+    np.testing.assert_allclose(q.sum(axis=3), 0.5)  # E independent of (C,D)
+    np.testing.assert_allclose(q.sum(axis=2), 0.5)  # O independent of C given E
+    correlators = (q * [[1, -1], [-1, 1]]).sum(axis=(2, 3))
+    signs = np.array([[1, 1], [1, -1]])
+    np.testing.assert_allclose(correlators, signs / np.sqrt(2))
+    np.testing.assert_allclose((signs * correlators).sum(), 2 * np.sqrt(2))
+
+    # Compare the full visible laws on C,(d,t),E,(S,O), including the extra bit.
+    copied = np.zeros((2,) * 6)
+    simulated = np.zeros_like(copied)
+    for c, e, d, o, t in product(range(2), repeat=5):
+        copied[c, d, t, e, e, o] = q[c, e, d, o] / 8  # fair C, E, T
+    for c, s, o, r, d in product(range(2), repeat=5):
+        p_o = q[0, s, :, o].sum()
+        p_d = q[c, s, d, o] / q[c, s, :, o].sum()
+        t = s ^ r
+        simulated[c, d, t, t ^ r, s, o] += p_o * p_d / 8  # fair C, S, R
+    np.testing.assert_allclose(simulated, copied)
+
+
+def cardinality_checks(index, cache):
+    # Figure on the class that used to be open class 1. Its classical model
+    # has A on EF, B on DF, L on CDE. The same roles support two seed witnesses.
+    # The cached shortest proof may use Instrumental. Independently check
+    # that Bell and Instrumental each suffice for every newly resolved member.
+    keys = {tuple(entry['id']) for entry in cache.entries.values() if TRICK in entry['versions']}
+    members = [member for key in keys for member in index.members(key)]
+    assert len(keys) == 5 and len(members) == 16
+    for name in ('QG_Bell_Edge_Edge', 'QG_Instrumental_Edge'):
+        generate = cardinality_tricks({name: SEEDS[name]})[TRICK]
+        for member in members:
+            assert any(dict(params)['seed'] == name and seed.unique_id == SEEDS[name].unique_id
+                       for params, seed in generate(member)), (name, member)
+
+    F, C, D, E = range(4)
+    target = graph(4, [(D, E)], quantum=[(D, F), (E, F), (C, D, E)])
+    assert index.key(target) == (4, 2, 0, 1627)
+    moves = [(dict(params), child) for params, child in cardinality_tricks(SEEDS)[TRICK](target)
+             if dict(params)['roles'] == (C, D, E, F)]
+    (params, bell), = [(p, child) for p, child in moves if p['seed'] == 'QG_Bell_Edge_Edge']
+    assert params['sizes'] == (2, 2, 2, 2) and params['order'] == 'CEDO'
+    assert params['target_sizes'] == (2, 2, 2, 4) and params['recovery'] == 'keep E'
+    (params, inst), = [(p, child) for p, child in moves if p['seed'] == 'QG_Instrumental_Edge']
+    assert params['sizes'] == (3, 2, 2) and params['order'] == 'CDO'
+    assert params['target_sizes'] == (3, 2, 2, 4) and params['recovery'] == 'stitch E=D'
+    assert inst.unique_id == SEEDS['QG_Instrumental_Edge'].unique_id
+    return target, bell
+
+
 def split_checks(g, child, endpoint):
     split = g.split_node(1)
     kept, _ = split.fritz_deletion(4, {0})
@@ -263,7 +325,8 @@ def check_figure_pairs():
     """Check which panels the article actually uses, including the shared KPC pair."""
     prefixes = {'degradation': 'deg', 'fixing': 'fix', 'naive': 'naive', 'teleportation': 'tele',
                 'stitching': 'stitch', 'postselection': 'post', 'splitting': 'split', 'parent': 'parent',
-                'dsep': 'dsep', 'semigraphoid': 'kpc', 'entropic': 'kpc', 'upward': 'up'}
+                'dsep': 'dsep', 'semigraphoid': 'kpc', 'entropic': 'kpc',
+                'cardinality': 'cardinality', 'upward': 'up'}
     # Read the first four arguments of each call, allowing nested braces in panel titles.
     src = (HERE / 'pictures.tex').read_text()
     found = {}
@@ -346,6 +409,8 @@ def main(use_mosek):
     joint_prediction_checks(index, paths['dsep'][0])
     kpc_checks(*paths['kpc'], use_mosek)
     binary_sources()
+    bell_checks()
+    bottleneck, bell = cardinality_checks(index, cache)
     upper, triangle, _ = paths['up']
     lower = upward_checks(index, upper, triangle)
 
@@ -368,6 +433,7 @@ def main(use_mosek):
     pair('split', before, 'ABCD', split, copy_labels)
     pair('parent', restricted, copy_labels, child, copy_labels[1:])
     pair('kpc', paths['kpc'][0], 'FCDE', paths['kpc'][1], 'FCDE')
+    pair('cardinality', bottleneck, 'FCDE', bell, 'CEDO')
     pair('up', upper, 'CSAB', lower, 'CSAB')
     for rule, before, after in [
         ('degradation', triangle, hybrid),
@@ -376,6 +442,7 @@ def main(use_mosek):
         ('teleportation_marginalization', *paths['tele']),
         ('node_stitching', stitch_input, stitched),
         ('conditioning', *paths['post']),
+        (TRICK, bottleneck, bell),
         ('upward', upper, lower),
     ]:
         check_unique_direct_rule(index, before, after, rule, use_mosek)
@@ -385,8 +452,8 @@ def main(use_mosek):
     for panel, spec in expected.items():
         assert spec == panels[panel], (panel, spec, panels[panel])
     check_figure_pairs()
-    print(f'{len(paths)} cache records and {len(panels)} labelled panels across 12 figures verified. '
-          'Parent, d-separation, semigraphoid and Shannon-LP checks passed.')
+    print(f'{len(paths)} cache records and {len(panels)} labelled panels across 13 figures verified. '
+          'Parent, d-separation, semigraphoid, Shannon-LP and cardinality checks passed.')
 
 
 if __name__ == '__main__':

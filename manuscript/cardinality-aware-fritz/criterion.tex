@@ -1,0 +1,27 @@
+\notehead{General criterion}{Using a different seed}{criterion}
+\begin{rulebox}{Cardinality-aware Fritz prediction}
+A seed is a graph with a known gap. Its witness is a quantum distribution with no classical model there. Run the witness on the target with \(F\) predicting \(E\). Specify how to recover the witness. Prove that every classical target model obeying the prediction, the observed constraints and the support bounds would give a classical model of the recovered data.\par
+One useful inference is that if the required answers exhaust a parent's possible reports, the answer fixes the \emph{whole report} at fixed side information.
+\end{rulebox}
+\sect{A sufficient test independent of the Bell inequality}
+Let \(C\) collect all records besides \(D,E,F\). Set \(Y=(C,D)\). Temporarily remove the outgoing arrows of \(D\). Assign each independent source, including private randomness, to a block containing every visible node the source can reach. The allowed sets are \(\{E,F\}\) for \(A\), \(\{D,F\}\) for \(B\), and \(\{C,D,E\}\) for \(L\). In the full graph \(D\) must have no directed path to \(F\).
+\begin{prop}
+Suppose a classical model has independent blocks \(A,B,L\) and responses
+\[
+ D=d_*(B,L),\quad C=c_*(D,L),\quad E=e_*(A,D,L),\quad F=f_*(A,B).
+\]
+If \(H(E\mid F)=0\), \(I(E;Y)=0\) and \(\suppD\le2\), one can reproduce \(P(Y,E,F)\) by keeping the mechanisms for \(Y\), drawing \(E\) independently of \(B,L\) and generating \(F\) from \(E,B\).
+\end{prop}
+\begin{proof}
+Write \(E=s(A,B)\) by composing the predictor with \(f_*\). If every row is constant, use \(P(f\mid e,b)\). Otherwise use the bit \(U=s(a_*,B)\) from page~2. Even when \(C\) reads \(D\), \(Y\) depends only on \(U,L\). Thus \(Y\ind(E,F)\mid U\), and the mixture on page~3 gives \(U\ind E\) or \(Y\ind(E,F)\). If \(U\ind E\), sample \(F\) using \(P(f\mid e,U)\), computing \(U\) from \(B\). If \(Y\ind(E,F)\), use \(P(f\mid e)\). Each choice reproduces the joint distribution.
+\end{proof}
+\sect{Returning to the seed}
+Check that the seed permits the recovered responses and that the required sources remain independent. A terminal laboratory can report \(F=(S,O)\) without affecting any child. Keep a free setting as in Bell. Alternatively, replace the input \(h(Y)\) of \(O\) by a fresh uniform \(E\) with \(n\) possible values, shared with the predictor. The terminal measurement cannot signal to \(Y\). Selecting \(E=h(Y)\) restores the input with probability \(1/n\), so
+\[
+ P_{\rm familiar}(y,o)=n\,P_{\rm target}(Y=y,E=h(y),O=o).
+\]
+The independent draw in the proposition makes the same substitution valid classically. In Instrumental and Evans the selected trials have \(E=D\). The prediction \(S=E\) holds on \emph{all} trials.
+\begin{aside}
+\strong{Scope.} A known gap alone supplies no alphabet bound. The code checks three experiments. For larger alphabets, count distinct answer vectors \((s(a,b))_a\). At fixed \(L\) they need disjoint sets of reports. Exhausting the alphabet still leaves the reconstruction to prove.
+\end{aside}
+\bottomref{The binary support argument for the extended Bell graph was suggested by Matt Pusey's dot agent and relayed by Elie Wolfe. See \paper\ for the Bell data.}

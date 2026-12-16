@@ -16,7 +16,8 @@ establishes a gap. The first stage finds proofs for 374 classes using
 the seeds, elementary rules, and the upward-transfer lookup from
 Appendix~\ref{app:upward}. For the remaining 52 classes, the search
 tries a Fritz move at an input and follows the move with elementary
-rules or lookups. The deeper search also tries Fritz moves on intermediate
+rules or lookups. Cardinality-aware prediction runs last and uses
+the bounds of a specified seed witness. The deeper search also tries Fritz moves on intermediate
 graphs. The split in Figure~\ref{fig:splitting} takes place within the
 parent-prediction step in Figure~\ref{fig:parent}.
 
@@ -27,8 +28,9 @@ has proofs for all 12 when stitching is omitted.
 
 \begin{table}[htbp]
 \centering
-\caption{Four-node input classes established in the depth-one census. The two
-stronger certificates were compared on the same candidates.}\label{tab:census}
+\caption{Four-node input classes established in the depth-one census. The semigraphoid
+and entropic tests use the same candidates. The last stage checks
+the alphabet of the familiar witness.}\label{tab:census}
 \begin{tabular}{@{}lrr@{}}
 \toprule
 Stage & Newly established & Cumulative\\
@@ -38,6 +40,7 @@ Parent Fritz & 3 & 377\\
 Sibling Fritz by d-separation & 2 & 379\\
 Semigraphoid certificate & 1 & 380\\
 Entropic certificate beyond the above & 0 & 380\\
+Cardinality-aware Fritz & 5 & 385\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -62,7 +65,7 @@ Rule & What distinguishes the example\\
 \midrule
 Value fixing and postselection &
 Each illustrated input loses its proof when its rule is removed.
-The searches then prove 269 and 369 classes, respectively.\\
+The searches then prove 274 and 374 classes, respectively.\\
 Node splitting and parent prediction &
 The same input loses its proof in each of two searches, one forbidding
 actual copies, the other omitting parent predictions.\\
@@ -70,8 +73,11 @@ Sibling prediction by d-separation &
 The tetrahedron loses its proof with the graphical test disabled and
 the census's default certificate targets retained.\\
 Semigraphoid and entropic certificates &
-The KPC input loses its proof when both stronger tests are omitted.
-Each test certifies the same displayed restriction.\\
+Each test certifies the displayed KPC restriction. Without both,
+the KPC input still has a cardinality-aware proof.\\
+Cardinality-aware prediction &
+The illustrated input belongs to one of five classes that lose
+their proofs without the binary-message rule.\\
 Degradation, both forms of marginalization, stitching and upward transfer &
 For each displayed pair, only the indicated rule gives the direct census
 move. Each four-node input also has a gap proof by another route.\\
@@ -100,16 +106,24 @@ Of the 696 candidates that reached the stronger tests after d-separation
 failed, both tests certified the same 37 restrictions and left 659
 undecided. A certified restriction adds a proof of a gap when the
 search can reach a seed from the resulting graph. The search establishes
-gaps for 935 graphs in 380 classes. The 46 open classes contain 61 graphs.
+gaps for 951 graphs in 385 classes. The 41 open classes contain 45 graphs.
 
 Each of the three classes established by parent prediction uses a split
 predicted field. Of the two classes established by d-separation, the
 tetrahedron in Figure~\ref{fig:dsep} requires no split. The other admits
-a step with both the predictor and the predicted vertex split. The last
-class contains the Khanna--Pusey--Colbeck graph of
+a step with both the predictor and the predicted vertex split. The
+class established at the semigraphoid stage contains the Khanna--Pusey--Colbeck graph of
 Figures~\ref{fig:semigraphoid} and~\ref{fig:entropic}. Retaining the
 childless predictor \(F\) preserves the Bell outcome. Splitting a node
 can give a five-vertex graph along a proof that starts with four vertices.
+
+The cardinality stage gives five more classes containing 16 graphs.
+Every one of the 16 graphs admits a direct step to the Bell witness
+as in Figure~\ref{fig:cardinality}. The instrumental witness also
+suffices for all 16 graphs. The Evans witness
+provides alternative proofs for ten graphs already resolved at
+earlier stages. These comparisons concern the experimental resources
+in each seed, including the binary bound on \(D\).
 
 \appendix
 \section{Upward transfer within a classical equivalence class}\label{app:upward}
@@ -166,8 +180,8 @@ other transformations and search bounds, and both started without
 cached proofs.
 
 Table~\ref{tab:ablation} compares the three search budgets. In each case,
-both runs establish gaps in the same 380 input classes and leave the
-same 46 classes open. Both runs also establish gaps for the same families
+both runs establish gaps in the same 385 input classes and leave the
+same 41 classes open. Both runs also establish gaps for the same families
 of intermediate graphs. A known key represents a stored equivalence
 class or an intermediate graph up to relabelling, and can include a seed.
 
@@ -181,24 +195,24 @@ the cap.}\label{tab:ablation}
 \toprule
 Search budget & Proven inputs & Open inputs & Known keys\\
 \midrule
-Depth one, cap five & 380 & 46 & 401\\
-Deeper search, cap five & 380 & 46 & 434\\
-Deeper search, cap six & 380 & 46 & 477\\
+Depth one, cap five & 385 & 41 & 429\\
+Deeper search, cap five & 385 & 41 & 510\\
+Deeper search, cap six & 385 & 41 & 570\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The implications among the 46 open classes also agree. Using the class
-numbers of the census \cite{Open}, a gap in class~1 would establish gaps
-in classes 2, 3, 6 and 7. The two runs find exactly four implications
-between distinct open classes at the reported search bounds.
+At the reported search bounds neither run finds an implication between
+distinct open classes. A hypothetical gap in an open class supplies no
+bound on the alphabet of its witness.
 
 At cap six, each search follows paths with at most one move that increases
 the recorded number of visible vertices. After excluding known gap-free
-graphs, both runs leave the same 1,608 candidate graphs, of which 609 are
-reachable from more than one open class. For every candidate, both runs
-identify the same set of open classes whose gaps would follow from a gap
-at the candidate.
+graphs, both runs leave the same 824 candidate graphs. Six candidates
+are reachable from both classes~1 and~2 in the current open list
+\cite{Open}. The other 39 open classes have no shared candidates.
+For every candidate, both runs identify the same set of open classes
+whose gaps would follow from a gap at the candidate.
 
 The script \texttt{check\_examples.py} verifies the illustrated census
 moves. The script \texttt{check\_selection.py} reruns the rule omissions in Table~\ref{tab:examples}. The script \texttt{check\_upward.py} reproduces the paired searches
@@ -209,6 +223,10 @@ classes.
 \bibitem{Bell} J. S. Bell, On the Einstein Podolsky Rosen paradox,
 \emph{Physics Physique Fizika} \textbf{1}, 195--200 (1964).
 \href{https://doi.org/10.1103/PhysicsPhysiqueFizika.1.195}{doi:10.1103/PhysicsPhysiqueFizika.1.195}.
+\bibitem{CHSH} J. F. Clauser, M. A. Horne, A. Shimony and R. A. Holt,
+Proposed experiment to test local hidden-variable theories,
+\emph{Physical Review Letters} \textbf{23}, 880--884 (1969).
+\href{https://doi.org/10.1103/PhysRevLett.23.880}{doi:10.1103/PhysRevLett.23.880}.
 \bibitem{Fritz} T. Fritz, Beyond Bell's theorem: correlation scenarios,
 \emph{New Journal of Physics} \textbf{14}, 103001 (2012).
 \href{https://doi.org/10.1088/1367-2630/14/10/103001}{doi:10.1088/1367-2630/14/10/103001}.
@@ -245,7 +263,7 @@ mDAG-analysis technical manuscript and four-node census.
 \bibitem{ObsClassification} \emph{Observational equivalence rules for quantum
 causal models}, theorem on the four-node edge rule without settings.
 \href{https://github.com/eliewolfe/mDAG-analysis/blob/main/manuscript/observational\%20classification/observational_classification.pdf}{Companion manuscript}.
-\bibitem{Open} \emph{The 46 open classes: what would follow from what},
+\bibitem{Open} \emph{The 41 open classes and their common targets},
 mDAG-analysis four-node census.
-\href{https://github.com/eliewolfe/mDAG-analysis/blob/1159e18/manuscript/open_classes.md}{Open-class calculations}.
+\href{https://github.com/eliewolfe/mDAG-analysis/blob/main/manuscript/open_classes.md}{Open-class calculations}.
 \end{thebibliography}

@@ -27,16 +27,20 @@ PARENT = (4, 328, 0, 3171)
 TETRAHEDRON = (4, 0, 0, 60855)
 KPC = (4, 20, 0, 3177)
 POSTSELECTION = (4, 328, 0, 163)
+CARDINALITY = ((4, 2, 0, 1627), (4, 2, 0, 682323), (4, 20, 0, 50835),
+               (4, 68, 0, 50835), (4, 70, 0, 51795))
 EXCLUSIONS = {
-    'degradation': (380, ()),
-    'PD': (269, ((4, 328, 0, 107),)),
-    'conditioning': (369, (POSTSELECTION,)),
-    'node_stitching': (380, ()),
-    'marginalizations': (380, ()),
-    'split': (377, (PARENT, (4, 280, 0, 2661), (4, 344, 0, 3171))),
-    'parent': (378, (PARENT, (4, 344, 0, 3171))),
-    'dsep': (379, (TETRAHEDRON,)),
-    'stronger certificates': (379, (KPC,)),
+    'degradation': (385, ()),
+    'PD': (274, ((4, 328, 0, 107),)),
+    'conditioning': (374, (POSTSELECTION,)),
+    'node_stitching': (385, ()),
+    'marginalizations': (385, ()),
+    'split': (382, (PARENT, (4, 280, 0, 2661), (4, 344, 0, 3171))),
+    'parent': (383, (PARENT, (4, 344, 0, 3171))),
+    'dsep': (384, (TETRAHEDRON,)),
+    'stronger certificates': (385, ()),
+    'cardinality': (380, CARDINALITY),
+    'stronger certificates and cardinality': (379, (KPC, *CARDINALITY)),
 }
 
 
@@ -56,6 +60,10 @@ def without_graphical_test(graph, s, K, X, use_lp=True, lp_markov_target=False,
 
 
 def remove_rule(rule, patches):
+    if rule == 'cardinality':
+        return {'with_cardinality': False}
+    if rule == 'stronger certificates and cardinality':
+        return {'with_cardinality': False, 'with_entropic': False}
     if rule == 'stronger certificates':
         return {'with_entropic': False}
     if rule == 'dsep':
@@ -104,14 +112,14 @@ def main():
         return set(report.proven)
 
     baseline = census()
-    assert len(baseline) == 380
+    assert len(baseline) == 385
     for rule in args.without or EXCLUSIONS:
         with ExitStack() as patches:
             proven = census(**remove_rule(rule, patches))
         lost = baseline - proven
         assert not proven - baseline
         count, examples = EXCLUSIONS[rule]
-        assert len(proven) == count
+        assert len(proven) == count, (rule, len(proven), sorted(lost))
         assert set(examples) <= lost
         print(f'Without {rule}: {len(proven)} classes proven. Lost {sorted(lost)}.', flush=True)
 

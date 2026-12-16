@@ -1,7 +1,7 @@
 """
 Facts about the census of QC gaps that the document quotes and that no other script of this directory prints.
 
-The census is the repository's ten-stage search over quantum equivalence classes (qc_gap_search.prove_gaps with
+The census is the repository's eleven-stage search over quantum equivalence classes (qc_gap_search.prove_gaps with
 every seed of known_QC_gaps.SEEDS); the deeper search that is the repository's default proves the same classes.
 
   * the rows of the table of Section 5.2 for three and for four nodes;

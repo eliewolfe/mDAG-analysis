@@ -36,7 +36,7 @@ Figure~\ref{fig:splitting} shows the split of \(B\) into \(B,B'\) before
 the parent-prediction step. The subsequent restriction changes the
 inputs of \(B'\), while \(B\) keeps the original quantum input. When
 the census of Section~\ref{sec:census} is rerun with all node splits
-disabled, the search establishes 377 of the usual 380 gaps. The
+disabled, the search establishes 382 of the usual 385 gaps. The
 illustrated graph belongs to one of the three classes whose proof is lost.
 \censusfigure{splitting}
 
@@ -44,8 +44,8 @@ illustrated graph belongs to one of the three classes whose proof is lost.
 Write \(S\) for the predicted vertex and \(\mathbf X\) for the tuple of
 predictor outputs. The predictor and predicted vertex sets are disjoint.
 The predicted vertex can be a laboratory's full output or a separate
-field \(S'\) created by Proposition~\ref{prop:splitting}. Only the
-predicted vertex loses inputs. Perfect prediction means that the full
+field \(S'\) created by Proposition~\ref{prop:splitting}. In Fritz I--IV
+only the predicted vertex loses inputs at the restriction step. Perfect prediction means that the full
 predictor record determines the predicted output:
 \begin{equation}
   S=f(\mathbf X)\quad\text{almost surely},\qquad H(S\mid\mathbf X)=0 .
@@ -63,7 +63,7 @@ the predictor output temporarily and discard the extra field at the end.
 When removing several predictors, fix the order because each
 marginalization can change the available teleportation channels.
 
-The four Fritz proofs use the same two steps to move between \(G_1\) and
+The first four Fritz proofs use the same two steps to move between \(G_1\) and
 \(\Gfamiliar\). In the quantum construction, the rules in
 Section~\ref{sec:elementary} run the familiar experiment on \(G_1\).
 The predictors then append the information needed for
@@ -103,8 +103,8 @@ for the witness on \(\Gfamiliar\), a contradiction.
 In Figure~\ref{fig:parent}, \(A\) predicts \(B'\) while \(B\) keeps
 the quantum input shared with \(D\). A later marginalization of \(B\)
 with teleportation gives an instrumental seed. Allowing splits but
-omitting parent prediction leaves this class and one other unresolved
-among the 380, even when the search permits six visible vertices and
+omitting parent prediction leaves the illustrated class and one other unresolved
+among the 385, even when the search permits six visible vertices and
 one move that increases their number.
 \censusfigure{parent}
 
@@ -186,7 +186,7 @@ the source on \(BCD\).
 The restriction keeps only the first two sources at \(B\), as classical
 inputs. Removing \(A\) gives the triangle seed. Omitting the graphical
 test while keeping the usual certificate targets leaves only the
-tetrahedron unresolved among the 380. The fresh-source argument
+tetrahedron unresolved among the 385. The fresh-source argument
 requires a single retained hidden parent, and \(B\) retains two.
 If one asks instead for the
 Markov equalities of \(G_1\) itself, both tests below also certify
@@ -273,10 +273,11 @@ d-separation test cannot remove \(D\to E\). After the restriction,
 \(E\) receives only the classical register shared with \(F\).
 The restricted graph therefore gives \(E\ind U\), where \(U=(C,D)\).
 The observable independence is an instance of P3 \cite{KPC}.
-The census records a single transition to Bell. Across the 380
-established classes, this is the only one that loses its proof when
-the search retains parent prediction and d-separation but omits both
-stronger tests. The authors' separate
+The census records a single transition to Bell. Among the 380 classes
+established before the cardinality stage, only the KPC class loses its
+proof when the search stops after d-separation.
+Section~\ref{sec:cardinality} supplies another route to Bell when the
+witness has a binary outcome. The authors' separate
 draft represents the predictor's setting field as a vertex and shows
 intermediate steps (draft Figure~4, discussed in Ref.~\cite{KPCdraft}).
 \censusfigure{semigraphoid}
@@ -309,8 +310,7 @@ On the graph in Figure~\ref{fig:semigraphoid}(a), take \(L,M,C\) to be independe
 Here \(\oplus\) denotes addition modulo two. The displayed responses use only
 the old graph's inputs. The full \(F\) predicts \(E\), and \(E\ind(C,D)\)
 because the independent fair bit \(L\) makes \(E\) uniform conditional on
-\(C,D\). Yet, given \(L\), the values \(E,M\) are perfectly correlated or
-anticorrelated. A response at \(E\) driven only by the old \(L\) and new
+\(C,D\). At either fixed value of \(L\), observing \(M\) determines \(E\). A response at \(E\) driven only by the old \(L\) and new
 private noise cannot reproduce the original joint law of \(E,M\)
 given \(L\). Instead, sample \(L',M,C\) as independent fair bits, set
 \(E=L'\) and \(D=C\oplus M\), and give \(F\) the pair \((L'\oplus M,M)\).
@@ -370,8 +370,8 @@ When the depth-one comparison in Section~\ref{sec:census} continued
 testing each input class after finding a proof, both tests still
 agreed on every candidate. They certified the same 46 of 706
 restrictions examined after d-separation failed. In a separate run of
-the standard one-growth census up to six vertices, the tests again agreed,
-certifying the same 78 of 1,462 candidates. No LP solve timed out.
+the one-growth census up to six vertices, the tests again agreed,
+certifying the same 80 of 1,614 candidates. No LP solve timed out.
 \censusfigure{entropic}
 
 For a larger graph, sum the nonnegative local Markov quantities in the chosen
