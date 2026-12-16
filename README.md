@@ -1,10 +1,10 @@
 # mDAG-analysis
 
-For an illustrated introduction to proving quantum–classical gaps, see [Piggyback rules for quantum–classical gaps](manuscript/piggyback%20rules/piggyback_rules.pdf). The [short note on cardinality-aware Fritz prediction](manuscript/cardinality-aware-fritz/cardinality-aware-fritz.pdf) shows why a binary Bell outcome cannot carry extra information once both values are needed for prediction. See the [full census and proofs](manuscript/piggybacks.md) and the [remaining open classes](manuscript/open_classes.md).
+For an illustrated introduction to proving quantum–classical gaps, see [Piggyback rules for quantum–classical gaps](manuscript/piggyback%20rules/piggyback_rules.pdf). The [short note on cardinality-aware Fritz prediction](manuscript/cardinality-aware-fritz/cardinality-aware-fritz.pdf) shows why a sender with two possible reports has no further choice once the receiver must distinguish two answers at fixed side information. See the [full census and proofs](manuscript/piggybacks.md) and the [remaining open classes](manuscript/open_classes.md).
 
 ## Maintained branches
 
-This checkout documents **`main`**. The repository maintains [`main`](https://github.com/eliewolfe/mDAG-analysis/tree/main) and [`reversed-piggybacks`](https://github.com/eliewolfe/mDAG-analysis/tree/reversed-piggybacks) as separate development branches. See [the branch guide](BRANCHES.md) for their search modes, HLP rules, results, and maintenance policy.
+The repository maintains [`main`](https://github.com/eliewolfe/mDAG-analysis/tree/main) and [`reversed-piggybacks`](https://github.com/eliewolfe/mDAG-analysis/tree/reversed-piggybacks) as separate development branches. See [the branch guide](BRANCHES.md) for their search modes, HLP rules, results, and maintenance policy.
 
 ## Installation
 

@@ -22,12 +22,12 @@ separately and is not to be merged into `main`.
 ## Results belong to their branch
 
 The two HLP rules group the four-node structures into different proven quantum
-equivalence classes. The forward search also uses the cardinality-aware Fritz rule.
+equivalence classes. The forward search in [PR #27](https://github.com/eliewolfe/mDAG-analysis/pull/27) also uses the cardinality-aware Fritz rule.
 The new rule resolves five further classes covering 16 structures. Disabling the rule
 with `--no-cardinality` restores the previous 935-structure result. The comparison
 uses the [recorded reverse-branch results](https://github.com/eliewolfe/mDAG-analysis/blob/33eb11a53f3cecd5cdbf9ce394449b1520de00cc/BRANCHES.md).
 
-| Four-node census | `main` | `reversed-piggybacks` |
+| Four-node census | Forward search with [PR #27](https://github.com/eliewolfe/mDAG-analysis/pull/27) | `reversed-piggybacks` |
 |---|---:|---:|
 | Quantum equivalence classes | 446 | 453 |
 | Input classes | 426 | 432 |

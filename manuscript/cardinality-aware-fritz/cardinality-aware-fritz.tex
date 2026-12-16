@@ -8,12 +8,11 @@
 \usepackage{courier}
 \usepackage{microtype}
 \usepackage[a4paper,left=23mm,right=23mm,top=24mm,bottom=23mm,headheight=21pt,headsep=6mm,footskip=11mm]{geometry}
-\usepackage{fancyhdr,booktabs,array,tabularx,ragged2e,enumitem}
+\usepackage{fancyhdr,booktabs,array,enumitem}
 \usepackage{caption}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc,backgrounds,fit}
+\usetikzlibrary{arrows.meta}
 \usepackage[most]{tcolorbox}
-\usepackage{embedfile}
 \usepackage{hyperref}
 \definecolor{ink}{HTML}{202D38}
 \definecolor{navy}{HTML}{173F65}
@@ -62,10 +61,7 @@
 \newcommand{\sect}[1]{\par\vspace{2.25mm}{\sffamily\bfseries\color{navy}\fontsize{13.2}{15.7}\selectfont #1\par}\nobreak\vspace{-.75mm}}
 \newcommand{\lede}[1]{{\fontsize{12.1}{16.2}\selectfont\color{ink}#1\par}}
 \newcommand{\strong}[1]{{\sffamily\bfseries\color{navy}#1}}
-\newcommand{\paneltitle}[1]{{\sffamily\bfseries\color{navy}\small #1}}
 \newcommand{\keylab}[1]{{\sffamily\small\bfseries\color{navy}#1}}
-\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\color{blue}\textls[70]{#1}}}
-\newcommand{\italproof}{\textit{Proof.}\enspace}
 \newcommand{\fignote}[1]{\par\begingroup\captionof{figure}{#1}\endgroup\par}
 \newcommand{\tabnote}[1]{\par\begingroup\captionof{table}{#1}\endgroup\par}
 \DeclareCaptionFont{notecolour}{\color{muted}}
@@ -79,17 +75,12 @@
 \newtcolorbox{aside}{enhanced,colback=glaze,frame hidden,sharp corners,
  borderline west={1.2pt}{0pt}{blue},left=3mm,right=3mm,top=1.7mm,bottom=1.7mm,
  before skip=7pt,after skip=3pt,coltext=ink}
-\newcommand{\gap}{\operatorname{\text{\sffamily\bfseries Gap}}}
 \newcommand{\Bell}{G_{\mathrm{Bell}}}
 \newcommand{\Gt}{G_{\mathrm{target}}}
 \newcommand{\ind}{\mathrel{\perp\!\!\!\perp}}
 \newcommand{\supp}{\operatorname{supp}}
 \newcommand{\ket}[1]{\lvert #1\rangle}
 \newcommand{\bra}[1]{\langle #1\rvert}
-\newcommand{\code}[1]{{\small\texttt{#1}}}
-\newcommand{\xx}{\mathsf{x}}
-\newcommand{\pr}{\mathop{\rm Pr}\nolimits}
-\newcommand{\clink}[2]{\hyperref[#1]{#2}}
 \newcommand{\sourceref}[1]{\par\smallskip{\sffamily\fontsize{9.2}{11.6}\selectfont\color{muted}#1\par}}
 \tikzset{
  graph/.style={x=1mm,y=1mm},
@@ -99,11 +90,9 @@
  quantum/.style={vertex,circle,draw=greenedge,fill=mint,text=green},
  ga/.style={-{Latex[length=1.85mm,width=1.25mm]},line width=.66pt,shorten >=.28pt,shorten <=.18pt},
  cedge/.style={ga,draw=rededge},qedge/.style={ga,draw=greenedge},vedge/.style={ga,draw=ink},
- inactive/.style={dash pattern=on 1.35mm off .92mm},
  anno/.style={font=\sffamily\fontsize{9.3}{11.3}\selectfont,text=muted,inner sep=1pt,align=center},
  annob/.style={anno,font=\sffamily\bfseries\fontsize{9.5}{11.3}\selectfont,text=navy},
  flow/.style={-{Latex[length=1.85mm,width=1.35mm]},draw=blue,line width=.86pt},
- strip/.style={draw=hair,fill=mist,line width=.55pt,rounded corners=1.25mm,inner xsep=3.2mm,inner ysep=2.1mm,align=center,font=\small},
  field/.style={draw=blue!55,fill=glaze,rounded corners=1.0mm,text=navy,inner sep=1.3mm,minimum height=7mm,minimum width=10mm,font=\sffamily\bfseries\small},
  bit/.style={field,minimum width=7mm,minimum height=7mm,inner sep=0pt},
 }
@@ -116,10 +105,6 @@
 \newcommand{\pic}[1]{\par\noindent\makebox[\linewidth][c]{#1}\par}
 \newcommand{\bottomref}[1]{\vfill\sourceref{#1}}
 \newtheorem{prop}{Proposition}
-\newtheorem{lemma}{Lemma}
-\newcommand{\Gf}{G_{\mathrm{familiar}}}
-\newcommand{\pT}{P_{\mathrm{target}}}
-\newcommand{\pF}{P_{\mathrm{familiar}}}
 \newcommand{\paper}{\href{https://arxiv.org/html/2512.04058v1\#S3.T1}{Khanna, Pusey and Colbeck, Table~1}}
 \newcommand{\suppD}{\lvert\supp D\rvert}
 \begin{document}

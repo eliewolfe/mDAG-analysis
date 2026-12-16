@@ -178,6 +178,38 @@ def binary_sources():
         assert {e for _, _, e, f in old if f[0] == a} == {0, 1}
 
 
+def bell_checks():
+    """Compute the Bell witness and simulate the larger report in the Fritz V example."""
+    z = np.diag([1, -1])
+    x = np.array([[0, 1], [1, 0]])
+    state = np.array([1, 0, 0, 1]) / np.sqrt(2)
+    q = np.zeros((2,) * 4)  # q(d,o | c,e)
+    for c, e, d, o in product(range(2), repeat=4):
+        left = (z + (-1)**c * x) / np.sqrt(2)
+        right = (z, x)[e]
+        pd = (np.eye(2) + (-1)**d * left) / 2
+        po = (np.eye(2) + (-1)**o * right) / 2
+        q[c, e, d, o] = state @ np.kron(pd, po) @ state
+    np.testing.assert_allclose(q.sum(axis=3), 0.5)  # E independent of (C,D)
+    np.testing.assert_allclose(q.sum(axis=2), 0.5)  # O independent of C given E
+    correlators = (q * [[1, -1], [-1, 1]]).sum(axis=(2, 3))
+    signs = np.array([[1, 1], [1, -1]])
+    np.testing.assert_allclose(correlators, signs / np.sqrt(2))
+    np.testing.assert_allclose((signs * correlators).sum(), 2 * np.sqrt(2))
+
+    # Compare the full visible laws on C,(d,t),E,(S,O), including the extra bit.
+    copied = np.zeros((2,) * 6)
+    simulated = np.zeros_like(copied)
+    for c, e, d, o, t in product(range(2), repeat=5):
+        copied[c, d, t, e, e, o] = q[c, e, d, o] / 8  # fair C, E, T
+    for c, s, o, r, d in product(range(2), repeat=5):
+        p_o = q[0, s, :, o].sum()
+        p_d = q[c, s, d, o] / q[c, s, :, o].sum()
+        t = s ^ r
+        simulated[c, d, t, t ^ r, s, o] += p_o * p_d / 8  # fair C, S, R
+    np.testing.assert_allclose(simulated, copied)
+
+
 def cardinality_checks(index, cache):
     # Figure on the class that used to be open class 1. Its classical model
     # has A on EF, B on DF, L on CDE. The same roles support two seed witnesses.
@@ -377,6 +409,7 @@ def main(use_mosek):
     joint_prediction_checks(index, paths['dsep'][0])
     kpc_checks(*paths['kpc'], use_mosek)
     binary_sources()
+    bell_checks()
     bottleneck, bell = cardinality_checks(index, cache)
     upper, triangle, _ = paths['up']
     lower = upward_checks(index, upper, triangle)

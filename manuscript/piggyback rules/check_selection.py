@@ -4,7 +4,7 @@ Run with the repository Python environment. --screen-cache DIR stores only the
 classical five-node screen. Each comparison starts from the named gap seeds.
 To compare the two stronger certificate engines on all candidates reached
 by the standard census, run Special Applications/proving_QC_Gaps.py with
---engine both --no-cache --no-cardinality. Add --depth-one --no-early-exit for the 706-candidate
+--engine both --no-cache. Add --depth-one --no-early-exit for the 706-candidate
 comparison in the Fritz section.
 """
 import argparse

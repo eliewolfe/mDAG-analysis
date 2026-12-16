@@ -1,9 +1,9 @@
 \notehead{Conditioning on the predicted node}{Why the Bell bound follows}{proof}
-\lede{The table on page~2 gives two possibilities. Either \(A\) suffices for the prediction, or \(D\) has to encode the answer on one distinguishing row. Both possibilities lead to a classical Bell model.}
+\lede{Either every row is constant or at least one row distinguishes two answers. Both possibilities lead to a classical Bell model.}
 \sect{When the shared parent suffices}
-If \(E\) depends on \(A\) alone, conditioning on \(C=c,E=e\) restricts \(L\) and \(A\) separately. The shared randomness \(B\) retains its original distribution. Given \(B\), the responses at \(D\) and \(F\) use only their respective settings and independent local randomness. This is Bell locality.
+If \(E\) depends on \(A\) alone, conditioning on \(C=c,E=e\) restricts \(L\) and \(A\) separately. The shared randomness \(B\) retains its original distribution. Given \(B\), the responses at \(D\) and \(F\) use only their respective settings and independent local randomness. The resulting model is Bell-local.
 \sect{When the message is essential}
-The two possible encodings of the hidden bit \(U\) may depend on \(L\). Define \(\delta(\ell)\) to be the report sent for \(U=0\) when \(L=\ell\). Number the two answers and reports \(0,1\). Then \(D=U\oplus\delta(L)\), with \(\oplus\) denoting addition modulo two.
+The two possible encodings of the hidden bit \(U\) may depend on \(L\). Number the two answers and the two reports \(0,1\). Write \(\delta(\ell)\) for the report sent for \(U=0\) when \(L=\ell\). Then \(D=U\oplus\delta(L)\).
 \smallskip
 \pic{\begin{tikzpicture}[graph]
 \foreach \offset/\j/\txt in {0/0/Keep the bit,80/1/Flip the bit}{
@@ -17,7 +17,7 @@ The two possible encodings of the hidden bit \(U\) may depend on \(L\). Define \
 \else \draw[flow] (x0)--(y1);\draw[flow,preaction={draw=white,line width=3pt,-}] (x1)--(y0);\fi
 \end{scope}}
 \end{tikzpicture}}
-\fignote{At fixed \(L\) the entire choice is whether to flip \(U\). The receiver knows \(L\), recovers \(U\) and uses the actual value of \(A\) to produce \(E\). Only \(S,O\) are fields of \(F\).}
+\fignote{At fixed \(L\) the entire choice is whether to flip \(U\). The receiver knows \(L\), recovers \(U\) and uses the actual value of \(A\) to produce \(E\).}
 Write \(Y=(C,D)\). At fixed \(U\), the pair \(Y\) needs only \(L\), while \(E,F\) depend only on \(A,B\). Consequently \(I(Y;E,F\mid U)=0\). Here \(I\) denotes mutual information. Write \(P_i(y)=P(Y=y\mid U=i)\). Conditioning on the predicted node gives
 \[
  P(y\mid e)=P_0(y)+P(U=1\mid e)\,[P_1(y)-P_0(y)].
@@ -25,7 +25,7 @@ Write \(Y=(C,D)\). At fixed \(U\), the pair \(Y\) needs only \(L\), while \(E,F\
 The observed independence \(E\ind Y\) makes the left side constant in \(e\). Mixing two different distributions in different proportions cannot give the same distribution.
 \begin{itemize}
 \item If \(P_0\ne P_1\), the mixing weight is constant, so \(I(U;E)=0\). Also \(C\ind(U,E,F)\), since \(C\) depends only on \(L\). Use \(U\) as the Bell shared randomness. The laboratories sample from \(P(d\mid c,U)\) and \(P(o\mid e,U)\).
-\item If \(P_0=P_1\), then \(I(Y;U)=0\). The conditional independence above now gives \(Y\ind(E,F)\). The laboratories need no shared randomness.
+\item If \(P_0=P_1\), then \(I(Y;U)=0\). The conditional independence above now gives \(Y\ind(E,F)\). The laboratories sample independently from \(P(d\mid c)\) and \(P(o\mid e)\).
 \end{itemize}
 \sect{The contradiction}
-For predetermined local signs \(x_c,z_e\in\{-1,1\}\), the CHSH value is \(x_0(z_0+z_1)+x_1(z_0-z_1)=\pm2\). Averaging gives a bound of \(2\). The matrix on page~1 gives \(R_{00}+R_{01}+R_{10}-R_{11}=2\sqrt2\). The copied distribution therefore witnesses a quantum--classical gap.
+For predetermined local signs \(x_c,z_e\in\{-1,1\}\), the CHSH value is \(x_0(z_0+z_1)+x_1(z_0-z_1)=\pm2\). Averaging gives a bound of \(2\). The matrix on page~1 gives \(R_{00}+R_{01}+R_{10}-R_{11}=2\sqrt2\). The observed distribution on the target therefore witnesses a quantum--classical gap.

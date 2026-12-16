@@ -127,8 +127,8 @@ class SeedWitness:
         return self.sizes[self.order.index(role)]
 
 
-# See manuscript/cardinality-aware-fritz for the quantum experiments and
-# classical proofs. C is the setting/instrument, or the left Evans endpoint.
+# Witness references and support bounds are in manuscript/piggybacks.md §0.7.
+# C is the setting/instrument, or the left Evans endpoint.
 SEED_WITNESSES = {w.seed: w for w in (
     SeedWitness('QG_Bell_Edge_Edge', 'CHSH with independent settings', 'CEDO', (2, 2, 2, 2)),
     SeedWitness('QG_Instrumental_Edge', 'Bonet', 'CDO', (3, 2, 2)),
