@@ -105,8 +105,8 @@ classes of proven quantum equivalence, with the quantum rules & 8 & \textbf{446}
 \quad for comparison, with the strong rule (not valid for quantum models) & 8 & 438\\
 classes in which a gap is excluded & 5 & 20\\
 candidate classes (structures in them) & 3\ \ (5) & 426\ \ (996)\\
-\quad with a proven QC gap & 3\ \ (5) & 380\ \ (935)\\
-\quad without one (``open'') & 0 & 46\ \ (61)\\
+\quad with a proven QC gap & 3\ \ (5) & 385\ \ (951)\\
+\quad without one (``open'') & 0 & 41\ \ (45)\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -114,14 +114,23 @@ candidate classes (structures in them) & 3\ \ (5) & 426\ \ (996)\\
 The $20$ excluded four-node classes contain structures classically equivalent to a graph without
 sources: the classical conditional independences already characterise its model and hold quantumly
 as well \cite{HLP}. Of the $396$ classical classes, $22$ contain several proven quantum classes, all
-with a proven gap. Each of the $46$ open classes is alone in its classical class. Even if further instances of the classical
+with a proven gap. Each of the $41$ open classes is alone in its classical class. Even if further instances of the classical
 rules proved quantum valid, none would connect those open classes to a class with a known gap.
 
 The search starts from the instrumental, Evans, triangle and Bell seeds. Its reductions include fixing,
 marginalising or postselecting a node, making a source classical, and exploiting perfect prediction in
-a Fritz reduction. Stitching identifies a free setting with any distinct visible node outside its directed
-descendants, including one with children. A single successful reduction chain decides every equivalent structure.
-The next two examples show where the chain can start.
+a Fritz reduction. Stitching identifies a free setting with any distinct visible node outside its
+directed descendants, including one with children.
+
+A Fritz reduction can also use the number of possible outcomes in a known experiment.
+Suppose a classical model must distinguish two cases at a predicted node when all but one of
+its inputs are fixed. If the remaining input is a binary report, each case requires a different
+value of the report. At those fixed inputs the sender has no capacity to convey a further
+distinction. Exploiting the binary outcome of a Bell experiment in this way resolves five
+additional classes covering sixteen structures.
+
+A single successful reduction chain decides every equivalent structure. The next two examples
+show where the chain can start.
 
 \clearpage
 \subsection{A four-node class containing a Bell seed}\label{sec:four-bell}
@@ -190,8 +199,8 @@ reach $\mathsf S$. Reverse face splitting on $0\to3$ to reach $\mathsf S_{03}$, 
 by Rule A. In $\mathsf S_{03}^{-}$ the outcome receives its setting through the source alone.
 
 With all seeds, reductions reach the three unframed members. Classical upward transfer also reaches $\mathsf S_{03}$ from $\mathsf S$. The search reaches $\mathsf S_{03}^{-}$ through quantum equivalence.
-These are the only two misses for reductions alone among the $935$ proven four-node structures:
-the three search totals are $933$, $934$ and $935$ at both depths. Omitting every linked-settings seed
+These are the only two misses for reductions alone among the $951$ proven four-node structures:
+the three search totals are $949$, $950$ and $951$ at both depths. Omitting every linked-settings seed
 leaves this whole class unreached.
 
 These counts describe what the search can prove. For a direct witness in $\mathsf S_{03}^{-}$, let
@@ -272,7 +281,7 @@ all repository seeds & $G_1,G_2,G_3$ & $G_1$ through $G_5$\\
 \end{tabular}
 \end{center}
 
-The table counts the five pictured members. The ten-stage search and its bounded follow-up agree.
+The table counts the five pictured members. The eleven-stage search and its bounded follow-up agree.
 
 The visible control enters only the outcomes. In $G_1$, $X$ is premeasurable and shares a source
 with $Y$, so Rule A adds $X\to Y$. Once $Y$ sees $X$, face splitting removes that source.
@@ -284,7 +293,7 @@ certificate consequently gives a gap to every member of the five-node class.
 \paragraph{Open equivalences.}\label{sec:open-summary}
 The classical edge rule would join $45$ more pairs of four-node classes. \Cref{thm:hlp-four} separates
 one pair. The other $44$ are open. The strong splits in \cref{fig:open-four} would merge $13$ proven quantum classes into five groups. All $13$ already have gaps, so these possible mergers affect the classification but leave the
-$46$ open gap questions untouched.
+$41$ open gap questions untouched.
 
 \begin{figure}[H]
 \centering
@@ -297,9 +306,9 @@ $46$ open gap questions untouched.
   \node[qclass=oigreen] at (7.5,0.2) {}; \node[qclass=oigreen] at (8.2,-0.25) {}; \node[qclass=oigreen] at (8.9,0.2) {};
   \node[qclass=oiorange] at (12.3,0) {};
   \node[tag,align=center,anchor=north] at (0,-0.9) {20 classical classes:\\ one quantum class,\\ no gap possible};
-  \node[tag,align=center,anchor=north] at (4.1,-0.9) {308 classical classes:\\ one quantum class,\\ proven gap};
+  \node[tag,align=center,anchor=north] at (4.1,-0.9) {313 classical classes:\\ one quantum class,\\ proven gap};
   \node[tag,align=center,anchor=north] at (8.2,-0.9) {22 classical classes:\\ 72 quantum classes,\\ all with a proven gap};
-  \node[tag,align=center,anchor=north] at (12.3,-0.9) {46 classical classes:\\ one quantum class,\\ open};
+  \node[tag,align=center,anchor=north] at (12.3,-0.9) {41 classical classes:\\ one quantum class,\\ open};
 \end{tikzpicture}
 \caption{Quantum classes (discs) inside classical classes (blue boxes) on four nodes. The classical rules could
 only merge discs that are in the same box, and no box holds an open class together with another class.}

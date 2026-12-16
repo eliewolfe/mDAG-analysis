@@ -22,17 +22,20 @@ separately and is not to be merged into `main`.
 ## Results belong to their branch
 
 The two HLP rules group the four-node structures into different proven quantum
-equivalence classes. Both searches prove gaps for the same structures.
+equivalence classes. The forward search also uses the cardinality-aware Fritz rule.
+The new rule resolves five further classes covering 16 structures. Disabling the rule
+with `--no-cardinality` restores the previous 935-structure result. The comparison
+uses the [recorded reverse-branch results](https://github.com/eliewolfe/mDAG-analysis/blob/33eb11a53f3cecd5cdbf9ce394449b1520de00cc/BRANCHES.md).
 
 | Four-node census | `main` | `reversed-piggybacks` |
 |---|---:|---:|
 | Quantum equivalence classes | 446 | 453 |
 | Input classes | 426 | 432 |
-| Proven classes | 380 | 386 |
-| Remaining classes | 46 | 46 |
+| Proven classes | 385 | 386 |
+| Remaining classes | 41 | 46 |
 | Input structures, up to relabelling | 996 | 996 |
-| Proven structures | 935 | 935 |
-| Remaining structures | 61 | 61 |
+| Proven structures | 951 | 935 |
+| Remaining structures | 45 | 61 |
 
 The five-node quantum metagraph has 595,871 classes on `main` and 608,066 on
 `reversed-piggybacks`. Each branch's manuscript, cache, and test pins describe that

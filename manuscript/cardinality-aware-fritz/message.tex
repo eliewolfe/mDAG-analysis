@@ -1,0 +1,45 @@
+\notehead{The information bottleneck}{One distinguishing row is enough}{message}
+Replace the quantum source by classical randomness \(B\). Let \(L,A\) be the values of the other two sources. The blocks \(A,B,L\) are mutually independent. Include private randomness in the blocks, with unused inputs ignored. For finite visible alphabets we can take finite sources. Replace each source in turn by a finite convex combination of conditional visible laws with the same average.
+\smallskip
+\pic{\begin{tikzpicture}[graph]
+\V{C}{0}{40}\LS{L}{25}{40}{1}\V{D}{2}{20}\V{E}{48}{20}
+\LS{B}{2}{0}{3}\V{F}{25}{0}\LS{A}{48}{0}{2}
+\cw{L}{C}\cw{L}{D}\cw{L}{E}\cw{A}{E}\cw{A}{F}\cw{B}{D}\cw{B}{F}\vw{D}{E}
+\node[anno,anchor=west] at (31,40) {\(L\)};
+\node[anno,anchor=west] at (54,0) {\(A\)};
+\node[anno,anchor=east] at (-4,0) {\(B\)};
+\draw[hair] (67,-4.5)--(67,44.5);
+\node[annob,anchor=west] at (75,40) {Permitted classical responses};
+\node[anchor=west,inner sep=0pt] at (76,17) {\(\begin{aligned}
+ C&=c_*(L), & D&=d_*(B,L),\\
+ E&=e_*(A,D,L),\\
+ F&=f_*(A,B), & S&=s(A,B).
+\end{aligned}\)};
+\end{tikzpicture}}
+\fignote{The parents of \(E\) supply \(A,D,L\). The predictor \(F\) uses \(A,B\). Information from \(B\) can reach \(E\) only through \(D\). Here \(s\) reads the prediction from \(f_*\).}
+
+Perfect prediction means \(E\) is a function of \(F\). Consequently, for every supported combination of \(a,b,\ell\),
+\[
+     e_*\big(a,d_*(b,\ell),\ell\big)=s(a,b).
+\]
+If each row \(s(a,\cdot)\) is constant, \(E\) depends on \(A\) alone. Otherwise choose \emph{one} row \(a_*\) with at least two answers. Define \(U=s(a_*,B)\), the answer the predictor would give on that row. The sender at \(D\) never sees \(A\), so the same message must work on every row.
+
+\pic{\begin{tikzpicture}[graph]
+\foreach \x/\pair/\entry in {28/00/0,42/01/0,56/10/1,70/11/1}{
+\node[anno] at (\x,28) {\pair};
+\node[annob] at (\x,16) {\entry};
+\node[anno] at (\x,4) {0};}
+\node[annob] at (6,28) {\(B=(u,v)\)};
+\node[annob] at (6,16) {\(a_*=0\)};
+\node[anno] at (6,4) {\(a=1\)};
+\draw[blue,rounded corners=1mm] (-5,11) rectangle (78,21);
+\node[anno,anchor=west] at (84,28) {The hidden source supplies two bits.};
+\node[anno,anchor=west] at (84,16) {Row zero asks for \(U=u\).};
+\node[anno,anchor=west] at (84,4) {Row one always asks for 0.};
+\end{tikzpicture}}
+\fignote{A possible prediction table. The message \(D=u\) works on both rows. Even on row zero the receiver learns nothing about an independent second bit \(v\). On row one the response ignores \(D\).}
+\sect{What is actually injective?}
+Fix \(L=\ell\). Distinct values of \(U\) require disjoint nonempty sets of messages. With only two messages, each set is a singleton. Hence \(d\mapsto e_*(a_*,d,\ell)\) is injective on the supported messages. Other rows can be constant, as in Figure~3.
+\begin{aside}
+\strong{The information bottleneck.} Given \(L\), the message determines \(U\) and \(U\) determines the message. Thus \(H(U\mid D,L)=H(D\mid U,L)=0\). No additional detail of \(B\) can influence \(D\) at fixed \(U,L\).
+\end{aside}

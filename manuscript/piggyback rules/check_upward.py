@@ -47,9 +47,7 @@ def compare_hierarchy(report):
         else:
             reverse = _reverse_reachable(report.explorer, {goal})
         assert reverse & (open_keys - {goal}) == {source for target, source in direct if target == goal}
-    hierarchy = {(record.number[goal], record.number[source]) for goal, source in direct}
-    assert hierarchy == {(1, 2), (1, 3), (1, 6), (1, 7)}
-    assert direct == composed
+    assert not direct and not composed  # No implication between distinct open inputs remains.
     return direct, beneficiaries
 
 
@@ -65,10 +63,10 @@ def check_pair(cap, five_ids):
     assert enabled.stage_counts == disabled.stage_counts
     assert set(enabled.proven) == set(disabled.proven)
     assert enabled.proven_structure_ids() == disabled.proven_structure_ids()
-    assert enabled.counts['structures proven'] == 935
-    assert len(enabled.proven) == 380 and len(enabled.remaining) == 46
+    assert enabled.counts['structures proven'] == 951
+    assert len(enabled.proven) == 385 and len(enabled.remaining) == 41
     database = len(enabled.proven_structure_ids())
-    assert database == {None: 401, 5: 434, 6: 477}[cap]
+    assert database == {None: 429, 5: 510, 6: 570}[cap]
     hierarchy, beneficiaries = compare_hierarchy(enabled)
     assert (hierarchy, beneficiaries) == compare_hierarchy(disabled)
     if cap is None:
@@ -83,7 +81,7 @@ def check_pair(cap, five_ids):
               f'{len(moves)} recorded upward transitions.')
     else:
         shared = sum(len(sources) > 1 for sources in beneficiaries.values())
-        assert (len(beneficiaries), shared) == {5: (1499, 541), 6: (1608, 609)}[cap]
+        assert (len(beneficiaries), shared) == {5: (800, 6), 6: (824, 6)}[cap]
         print(f'Cap {cap}: {database} database keys, {len(beneficiaries)} candidate targets, '
               f'{shared} shared. All target-to-input assignments agree.')
 

@@ -1,0 +1,23 @@
+\pdfbookmark[1]{The Bell example}{bell}\phantomsection\label{bell}
+{\sffamily\fontsize{25.8}{30}\selectfont\bfseries\color{navy}Cardinality-aware Fritz prediction\par}
+\medskip
+\lede{\strong{The predictor is \(F\). The predicted node is \(E\).} The report \(F=(S,O)\) contains a prediction \(S\) and a measurement outcome \(O\). Reading \(S\) tells us the value of \(E\) on every trial. Reading \(E\) need not tell us the value of \(O\).}
+
+The question is whether a classical explanation can exploit the extra parents of \(E\) in the graph on the left. The answer depends on how many values the parent \(D\) can report.
+\[
+ 2\to3\qquad \mathsf C\{1,2,3\}\qquad\mathsf C\{0,3\}\qquad\mathsf Q\{0,2\}
+ \qquad (0,1,2,3)=(F,C,D,E).
+\]
+\input{graphs}
+\sect{Why the quantum experiment fits}
+The source \(\lambda_1\) supplies a fair bit \(c\) to \(C,D\). Independently, \(\lambda_2\) supplies a fair bit \(e\) to \(E,F\). Laboratory \(E\) simply reports \(e\), ignoring \(D\) and \(\lambda_1\). The two halves of the entangled state \(\psi_1=(\ket{00}+\ket{11})/\sqrt2\) go to \(D,F\).
+
+At \(D\) measure \((Z+X)/\sqrt2\) or \((Z-X)/\sqrt2\) according to \(c=0,1\). At \(F\) measure \(Z\) or \(X\) according to \(e=0,1\). Here \(Z,X\) are Pauli matrices. Record the signs as \((-1)^d,(-1)^o\) and report \(F=(e,o)\). The CHSH correlations of \paper\ are
+\[
+ R_{ce}=\mathbb E[(-1)^{D+O}\mid C=c,E=e],
+ \qquad R=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}.
+\]
+\begin{aside}
+\strong{Three facts about the data.} Perfect prediction gives \(H(E\mid F)=0\). Independent settings and no signalling give \(E\ind(C,D)\), where \(\ind\) denotes independence. Finally, the \emph{whole} report at \(D\) has only two possible values.
+\end{aside}
+A classical explanation may use all three parents of \(E\). Why do the three facts force the Bell bound? Pages 2--3 give the proof. Page~5 shows why three reports can defeat the transfer even though the graph still has the binary witness.

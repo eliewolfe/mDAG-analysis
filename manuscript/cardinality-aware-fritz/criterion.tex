@@ -1,0 +1,26 @@
+\notehead{General criterion}{What transfers to another seed?}{criterion}
+\begin{rulebox}{Cardinality-aware Fritz prediction}
+Choose a known quantum witness on a familiar graph. Implement the witness on the target with \(F\) predicting \(E\). Prove that every classical target model obeying the prediction, the support bounds and the verified observable constraints would yield a classical model for the recovered seed data. The target then inherits the gap.
+\end{rulebox}
+\sect{A sufficient test independent of the Bell inequality}
+Let \(Y=(C,D)\) denote the records outside \(E,F\). Both \(C\) and \(D\) may be tuples. Trace the parents of the predicted node back to independent source blocks \(A,B,L\), including private randomness. To check the bottleneck, temporarily remove all arrows out of \(D\). No path from \(B\) to \(C,E\) may remain. In the full graph \(F\) must have no input from \(D\).
+\begin{prop}
+Suppose every classical explanation has the form
+\[
+ D=d_*(B,L),\quad C=c_*(D,L),\quad E=e_*(A,D,L),\quad F=f_*(A,B).
+\]
+If \(H(E\mid F)=0\), \(I(E;Y)=0\) and \(\suppD\le2\), then one can draw \(E\) independently of \(B,L\), keep the mechanisms for \(Y\), and generate \(F\) from \(E,B\) alone.
+\end{prop}
+\begin{proof}
+Write \(E=s(A,B)\) by composing the predictor with \(f_*\). If every row is constant, use \(P(f\mid e,b)\). Otherwise use the bit \(U=s(a_*,B)\) from page~2. The mixture argument on page~3 requires only that \(Y\) be a function of \(U,L\), which holds even when \(C\) reads \(D\). If \(U\ind E\), sample \(F\) using \(P(f\mid e,U)\), computing \(U\) from \(B\). If \(Y\ind(E,F)\), use \(P(f\mid e)\). Each choice reproduces the joint distribution.
+\end{proof}
+\sect{Returning to the seed}
+Check that the seed permits the resulting responses and preserves source independence. For a terminal outcome \(O\), the last laboratory can report \(F=(S,O)\) without changing any child's input. Keep an existing free setting, as in Bell. Alternatively, replace the input \(u(Y)\) of \(O\) by a fresh uniform \(E\) with \(n\) possible values, shared with the predictor. The terminal measurement cannot signal to \(Y\). Restore the input by selecting \(E=u(Y)\),
+\[
+ P_{\rm familiar}(y,o)=n\,P_{\rm target}(Y=y,E=u(y),O=o).
+\]
+The independent draw in the proposition makes the same substitution valid classically. In Instrumental and Evans the selected trials have \(E=D\). The prediction \(S=E\) holds on \emph{all} trials.
+\begin{aside}
+\strong{Scope.} A known gap alone supplies no alphabet bound. The implemented test checks three seed experiments. More generally, count the distinct vectors of answers \((s(a,b))_a\). At fixed \(L\) different vectors need disjoint sets of reports. If the count equals \(\suppD\), no extra information about \(B\) can pass, but the reconstruction still needs proof.
+\end{aside}
+\bottomref{The binary support argument for the extended Bell graph was suggested by Matt Pusey's dot agent and relayed by Elie Wolfe. See \paper\ for the Bell data.}

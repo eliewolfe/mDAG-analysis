@@ -18,11 +18,11 @@ are two classes and the three instrumental seeds one; the triangle seed with two
 stays a degradation target (its all-quantum class is proven through the degradation lookup). Seed classes that are
 inputs are proven by the identity piggyback.
 
-The primary search runs the ten-stage cascade, then expands the surviving branches with at most
+The primary search runs the eleven-stage cascade, then expands the surviving branches with at most
 one Fritz growth per path. The classical metagraphs screen provably gap-free branches through five nodes.
 The named seeds anchor every bounded certificate, even if a disk gap cache exists. Use --max-visible and
 --resume-at to select the output cap and the size for non-growing closure after a reduction. --depth-one
-runs the ten-stage cascade alone; --no-screen disables gap-free pruning for comparison.
+runs the eleven-stage cascade alone; --no-screen disables gap-free pruning for comparison.
 
 Options (see qc_gap_search.default_stages): the closure tries the `relabel` target set only (lp_markov_target=True
 turns `markov` back on). The predictor pool of the certified stages is the latent siblings of the target that are
@@ -84,7 +84,7 @@ def run_search(index: Optional[ClassIndex] = None, max_visible=None, verbose=Tru
                with_split_predictors=True, strict_conditioning=True, use_cache=True, cache_path: str = CACHE_PATH,
                pool: str = 'siblings', allow_descendants: bool = False, early_exit: bool = True,
                engine: Optional[str] = None, *, deep=True, resume_at=None, screen=True, five_ids=None,
-               screen_cache_dir=None) -> Tuple[GapReport, Optional[GapCache]]:
+               screen_cache_dir=None, with_cardinality=True) -> Tuple[GapReport, Optional[GapCache]]:
     """Return the full census record and optional on-disk gap cache. Bounded proofs start from named seeds.
     An explicit screen_cache_dir reuses just the five-node membership table during research queries."""
     if engine is not None and engine not in ENGINES:
@@ -102,7 +102,7 @@ def run_search(index: Optional[ClassIndex] = None, max_visible=None, verbose=Tru
     print(f"Census inputs: {len(inputs)} quantum equivalence classes "
           f"({index.all_quantum_structures(index.input_keys(4))} structures up to relabelling)")
     t0 = time.time()
-    cache = GapCache.load(cache_path, seeds=SEEDS, keyed_by='class') if use_cache else None
+    cache = GapCache.load(cache_path, seeds=SEEDS, keyed_by='class', with_cardinality=with_cardinality) if use_cache else None
     if cache is not None and verbose:
         print(f"Cache: {len(cache)} valid entries loaded, {cache.dropped} dropped (stale format or key kind, piggyback version or seed)")
     # A historical gap certificate may already have spent its growth allowance.
@@ -113,7 +113,7 @@ def run_search(index: Optional[ClassIndex] = None, max_visible=None, verbose=Tru
     # four-node census it never decided an input.
     stages = default_stages(max_visible=baseline_cap, with_entropic=with_entropic, with_split_predictors=with_split_predictors,
                             strict_conditioning=strict_conditioning, pool=pool, allow_descendants=allow_descendants,
-                            lp_markov_target=False, engine=engine)
+                            lp_markov_target=False, engine=engine, with_cardinality=with_cardinality)
     report = prove_gaps(inputs, SEEDS, stages=stages, max_visible=baseline_cap, verbose=verbose, known=known,
                         early_exit=early_exit, index=index, on_stage=STAGE_SECONDS.__setitem__)
     if deep:
@@ -126,7 +126,8 @@ def run_search(index: Optional[ClassIndex] = None, max_visible=None, verbose=Tru
                                allow_descendants=allow_descendants, engine=engine, verbose=verbose,
                                cache_dir=screen_cache_dir)
         STAGE_SECONDS[report.stage_counts[-1][0]] = time.monotonic() - start
-    if cache is not None:
+    # An ablation must not erase the bounded certificates it excluded.
+    if cache is not None and with_cardinality:
         added = cache.record(report)
         cache.save()
         if verbose:
@@ -210,8 +211,10 @@ if __name__ == '__main__':
     parser.add_argument('--max-visible', type=int, help="maximum number of visible nodes in a search branch")
     parser.add_argument('--resume-at', type=int, choices=(4, 5), help="size at which non-growing closure resumes")
     parser.add_argument('--engine', choices=ENGINES)
-    parser.add_argument('--depth-one', dest='deep', action='store_false', help="run the ten-stage cascade alone")
+    parser.add_argument('--depth-one', dest='deep', action='store_false', help="run the eleven-stage cascade alone")
     parser.add_argument('--no-screen', dest='screen', action='store_false')
+    parser.add_argument('--no-cardinality', dest='with_cardinality', action='store_false',
+                        help='omit Fritz prediction with a certified binary report')
     parser.add_argument('--no-entropic', dest='with_entropic', action='store_false')
     parser.add_argument('--no-split-predictors', dest='with_split_predictors', action='store_false')
     parser.add_argument('--no-cache', dest='use_cache', action='store_false')

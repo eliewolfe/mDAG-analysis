@@ -1,6 +1,6 @@
 # mDAG-analysis
 
-For an illustrated introduction to proving quantum–classical gaps, see [Piggyback rules for quantum–classical gaps](manuscript/piggyback%20rules/piggyback_rules.pdf). The guide includes worked proofs of all four Fritz variants.
+For an illustrated introduction to proving quantum–classical gaps, see [Piggyback rules for quantum–classical gaps](manuscript/piggyback%20rules/piggyback_rules.pdf). The [short note on cardinality-aware Fritz prediction](manuscript/cardinality-aware-fritz/cardinality-aware-fritz.pdf) shows why a binary Bell outcome cannot carry extra information once both values are needed for prediction. See the [full census and proofs](manuscript/piggybacks.md) and the [remaining open classes](manuscript/open_classes.md).
 
 ## Maintained branches
 
@@ -30,17 +30,25 @@ it in the same run. CI runs both checks on Python 3.12.
 Two optional dependencies are available.
 
 * `numba` (optional group `jit`, `poetry install --with jit`) compiles the kernels of `semigraphoid.py`: the
-  semigraphoid closure, the default certificate engine of the Fritz piggyback (manuscript Section 7), and the
+  semigraphoid closure used for Fritz certificates based on conditional independence (manuscript Section 7) and the
   Bayes-ball enumerator of d-separations and e-separations on bitmasks that `mDAG` uses for its conditional-
   independence and e-separation sets, its equivalence-class keys and the metagraph edge tests. Without it the same
   code runs on numpy, about ten times slower, still well ahead of the LP.
 * `mosek` (optional group `lp`, `poetry install --with lp`; a licence file is needed) enables the entropic LP
   (manuscript Appendix B) as an alternative engine: `python "Special Applications/proving_QC_Gaps.py" --engine lp`, or `--engine both` to
-  cross-check the two engines on every candidate.
+  compare the two engines on each candidate for a conditional independence certificate.
+
+## Four-node census
+
+The forward search proves a quantum–classical gap for **385 of 426 candidate classes** (951 of 996 structures up to relabelling). The remaining 41 classes contain 45 structures. Five classes covering 16 structures are resolved by combining perfect prediction with a bound on the number of values a visible node can report. The Bell and Instrumental witnesses each suffice for those five classes.
 
 Run the four-node census with `python "Special Applications/proving_QC_Gaps.py"`. The default search allows
 one Fritz step to grow a structure to six nodes. Its first run also builds a five-node screening table, which
-later runs reuse. Pass `--no-cache` to recompute it or `--depth-one` to run only the ten-stage cascade.
+later runs reuse. Pass `--no-cache` to recompute the search or `--depth-one` to run only the eleven-stage cascade.
+Use `--no-cardinality` to reproduce the earlier 380-class result.
+
+A seed is a graph with a known gap. [The seed catalogue](known_QC_gaps.py) records graphs in `SEEDS` and particular experiments in `SEED_WITNESSES`. For example, `SEED_WITNESSES['QG_Bell_Edge_Edge'].size('D')` returns `2` for the CHSH experiment. The [cardinality-aware rule](cardinality_fritz.py) checks the bound on the complete report at `D`, one of the parents of the predicted node. The ordinary rules can use a seed even when no witness bounds are recorded.
+
 Node stitching can identify a free setting (a visible node with no parents or shared sources)
 with any distinct visible node outside its directed descendants, including a node that already has children.
 The census searches over quantum observational equivalence classes. `metagraph_advanced.QuantumMetagraph`

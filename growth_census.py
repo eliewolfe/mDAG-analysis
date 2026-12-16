@@ -194,11 +194,17 @@ def extend_census(report, cap, resume_at, *, five_ids, screen, with_entropic, wi
             print(f'Five-node classical screen: {len(five_ids)} IDs in {monotonic()-start:.1f}s', flush=True)
     screening = GapFreeScreen(explorer.index, five_ids)
     modes = ('unsplit', 'split') if with_split_predictors else ('unsplit',)
+    cardinality = explorer.cardinality_rule
+
+
     def generate(key, limit):
         old = generated.get(key, 2)
         if limit <= old:
             return
         for g in explorer.members(key):
+            if cardinality and key[0] == 4 and old < 4:
+                explorer._record(key, [explorer._child_transition(S.CF.TRICK, p, key, g, child)
+                                       for p, child in cardinality(g) if old < child.number_of_visible <= limit])
             for pool in ('parents', 'siblings'):
                 for pm in modes:
                     for tm in ('unsplit', 'split'):
@@ -271,7 +277,7 @@ def bounded_report(paths, inputs, named_seeds, groups, known=None, stage_counts=
                 edge, state = routes[state]
                 chain.append(edge)
             report.proven[k] = chain
-            report.seed_hit[k] = report.seed_keys[state[0]]
+            report.seed_hit[k] = S.terminal_seed(chain, report.seed_keys[state[0]])
     report.remaining = [g for g in report.inputs if report.key(g) not in report.proven]
     inputs = set(report.input_ids)
     def count(tricks=None, keep=None):

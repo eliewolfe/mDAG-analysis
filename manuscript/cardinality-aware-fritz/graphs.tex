@@ -1,0 +1,22 @@
+\pic{\begin{tikzpicture}[graph]
+\node[annob] at (31,62) {Target graph \(\Gt\)};
+\V{C}{3}{50}\LS{L}{32}{50}{1}\V{D}{5}{24}\V{E}{59}{24}
+\QS{B}{5}{0}{1}\V{F}{32}{0}\LS{A}{59}{0}{2}
+\cw{L}{C}\cw{L}{D}\cw{L}{E}\cw{A}{E}\cw{A}{F}\qw{B}{D}\qw{B}{F}\vw{D}{E}
+\node[anno] at (32,28.4) {binary report};
+\node[anno] at (32,8.8) {\(F=(S,O)\)};
+\node[anno] at (32,-9) {0};
+\node[anno] at (-5,50) {1};
+\node[anno] at (-3,24) {2};
+\node[anno] at (67,24) {3};
+\draw[hair,line width=.55pt] (78,-8)--(78,62);
+\begin{scope}[xshift=94mm]
+\node[annob] at (28,62) {Familiar graph \(\Bell\)};
+\V{C}{2}{50}\V{E}{54}{50}\V{D}{2}{0}\V{O}{54}{0}\QS{P}{28}{24}{1}
+\vw{C}{D}\vw{E}{O}\qw{P}{D}\qw{P}{O}
+\node[anno] at (28,50) {independent\\settings};
+\node[anno] at (28,0) {outcomes};
+\node[anno] at (28,-9.5) {Bell experiment};
+\end{scope}
+\end{tikzpicture}}
+\fignote{The hybrid target with census indices (left) and the Bell graph (right). Red circles distribute classical data. Green circles distribute quantum systems. Black arrows transmit the visible report of the parent. Each circle represents an independent source.}

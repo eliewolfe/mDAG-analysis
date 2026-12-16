@@ -1,8 +1,8 @@
 """
 The open classes of the four-node census: which would follow from which, which intermediate structures they share,
-and which equivalences would settle them. Everything quoted in manuscript/open_classes.md is printed by this script.
+and which equivalences would settle them. The analysis corresponds to manuscript/open_classes.md.
 
-    python "Special Applications/open_classes_analysis.py" --five --events 5
+    python "Special Applications/open_classes_analysis.py" --events 7
 
 The hierarchy is computed from bounded forward paths and independently checked by
 seeding each open class in the reverse search. The report also lists consequences
@@ -158,11 +158,12 @@ def part_2(rec, five):
         screening = GapFreeScreen(explorer.index, five_node_screen() if five else None)
     verdict = {x: screening.verdict(rec.structure(x)) for x in reached}
     table = collections.Counter((rec.structure(x).number_of_visible, verdict[x]) for x in reached)
-    print(f"\n{len(reached)} structures are reachable from the open classes (none is a known gap); "
+    print(f"\n{len(reached)} keys are reachable from the open classes (none is a named seed); "
           f"{len(reached & explorer.lookup_only)} of them are degradations registered as lookups.")
     for (n, v), count in sorted(table.items()):
         print(f"  {n} visible nodes, {v}: {count}")
     candidates = {x for x in reached if not verdict[x].startswith('gap-free')}
+    print(f"Candidates: {len(candidates)}, including {len(candidates & explorer.lookup_only)} lookup-only keys.")
     shared = collections.defaultdict(list)
     for x in candidates:
         if len(payoff[x]) >= 2:
@@ -173,9 +174,14 @@ def part_2(rec, five):
     for s in sorted(maximal, key=lambda s: (-len(s), s)):
         xs = sorted(shared[s], key=lambda x: (x in explorer.lookup_only, rec.structure(x).number_of_visible, fmt(rec.structure(x))))
         expanded = [x for x in xs if x not in explorer.lookup_only]
-        print(f"\n  classes {list(s)}: {len(xs)} common candidates ({len(expanded)} of them not mere degradations)")
-        for x in expanded[:20]:
-            tag = 'open class ' + str(rec.number[x]) if x in rec.number else f"{rec.structure(x).number_of_visible}-node hybrid"
+        print(f"\n  classes {list(s)}: {len(xs)} common candidates ({len(expanded)} reached beyond lookup)")
+        for x in xs[:20]:
+            if x in explorer.lookup_only:
+                tag = 'lookup only'
+            elif x in rec.number:
+                tag = f'open class {rec.number[x]}'
+            else:
+                tag = f"{rec.structure(x).number_of_visible}-node hybrid"
             print(f"     {tag}: {fmt(rec.structure(x))}  [key {','.join(map(str, x))}]")
     alone = [rec.number[k] for k in rec.open_keys if all(len(payoff[x]) == 1 for x in reach[k] if x in candidates)]
     print(f"\nOpen classes sharing no candidate with another: {len(alone)}: {alone}")
@@ -280,9 +286,11 @@ def part_4(rec, candidates, payoff, max_events):
         t0 = time.time()
         alive = [s for s in alive if tuple(s[1].infeasible_binary_supports_n_events_beyond_esep_unlabelled(k))
                  == tuple(s[2].infeasible_binary_supports_n_events_beyond_esep_unlabelled(k))]
+        counts = collections.Counter(s[3] for s in alive)
         for kind in ('proven', 'open'):
-            funnel[(kind, f'4 same infeasible binary supports up to {k} events')] = sum(1 for s in alive if s[3] == kind)
-        print(f"  [supports at {k} events: {time.time() - t0:.0f}s]")
+            funnel[(kind, f'4 same infeasible binary supports up to {k} events')] = counts[kind]
+        print(f"  [supports at {k} events: {time.time() - t0:.0f}s, surviving pairs by lower class: "
+              f"{counts['proven']} proven and {counts['open']} open]")
     for kind in ('proven', 'open'):
         print(f"  lower structure {kind}:")
         for (k2, label), count in sorted(funnel.items()):
@@ -323,8 +331,8 @@ def seven_hard_graphs(rec, over_open):
     print(f"    {len(inside)} of the {len(over_open)} pairs lie inside this family; the paper's ternary support separates the "
           f"{len(across)} pairs across its two tables: {across}")
     print(f"    pairs left: {len(remaining)}; inside the family: {[pair for pair in remaining if pair in inside]}")
-    upper = sorted({u for u, l in remaining if not (u == 1 and l == 7)})
-    print(f"    upper classes that would follow from a lower one if every remaining equivalence held: {len(upper)}: {upper}")
+    upper = sorted({u for u, _ in remaining})
+    print(f"    distinct upper classes in the remaining pairs: {len(upper)}: {upper}")
     compatible = [g.support_testing_instance((3, 2, 2, 2), 7).feasibleQ_from_matrix(occurring_events=advanced_support)
                   for g in the_7_hard_graphs]
     print(f"    check of the matching: the stored support is compatible with classes "
@@ -344,6 +352,8 @@ def run_open_classes_analysis():
     parser.add_argument('--five', action='store_true', help=argparse.SUPPRESS)  # now always screened
     parser.add_argument('--max-visible', type=int, default=census.DEFAULT_CAP)
     parser.add_argument('--resume-at', type=int, choices=(4, 5))
+    parser.add_argument('--no-cardinality', dest='with_cardinality', action='store_false',
+                        help="compare with the earlier hierarchy before cardinality-aware Fritz prediction")
     parser.add_argument('--target-key', help='show open-class witnesses to a recorded key N,D,C,Q')
     parser.add_argument('--no-cache', action='store_true', help='rebuild the five-node screening set')
     parser.add_argument('--events', type=int, default=4, help="largest number of events of the binary supports test")
@@ -351,6 +361,7 @@ def run_open_classes_analysis():
     args = parser.parse_args()
     t0 = time.time()
     report, _ = census.run_search(verbose=False, use_cache=False, max_visible=args.max_visible, resume_at=args.resume_at,
+                                  with_cardinality=args.with_cardinality,
                                   screen_cache_dir=None if args.no_cache else Path(census.CACHE_PATH).parent)
     counts = report.counts
     print(f"[census in {time.time() - t0:.0f}s: {counts['inputs']} classes, {counts['proven']} proven, {counts['remaining']} open "

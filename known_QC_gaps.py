@@ -27,6 +27,7 @@ depends on its own setting, the shared latent and private randomness only, so P(
 violate a Bell inequality. A quantum facet between the settings is an upgrade of the classical one and is not
 listed.
 """
+from dataclasses import dataclass
 from itertools import combinations_with_replacement
 from typing import Dict
 
@@ -107,3 +108,29 @@ SEEDS_3_NODES = {name: g for name, g in _named('QG_').items() if g.number_of_vis
 SEEDS_4_NODES = _named('QG_Bell')
 SEEDS = {**SEEDS_3_NODES, **SEEDS_4_NODES}
 weakest_and_distinct(SEEDS)
+
+
+@dataclass(frozen=True)
+class SeedWitness:
+    """A particular experiment, with support bounds in *labelled seed* vertex order.
+
+    Only the listed experiments assert a size bound. SEEDS remains the graph
+    view for ordinary (unrestricted) reachability. Never infer a bound from a
+    graph equivalence, a cached gap, or from different experiments combined.
+    """
+    seed: str
+    name: str
+    order: str
+    sizes: tuple[int, ...]
+
+    def size(self, role: str) -> int:
+        return self.sizes[self.order.index(role)]
+
+
+# See manuscript/cardinality-aware-fritz for the quantum experiments and
+# classical proofs. C is the setting/instrument, or the left Evans endpoint.
+SEED_WITNESSES = {w.seed: w for w in (
+    SeedWitness('QG_Bell_Edge_Edge', 'CHSH with independent settings', 'CEDO', (2, 2, 2, 2)),
+    SeedWitness('QG_Instrumental_Edge', 'Bonet', 'CDO', (3, 2, 2)),
+    SeedWitness('QG_Evans', 'Two independent pairs', 'DCO', (2, 2, 2)),
+)}
