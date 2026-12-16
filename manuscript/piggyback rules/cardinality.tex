@@ -10,10 +10,10 @@ recovered responses, the gap transfers.
 \end{piggyback}
 
 \paragraph{A Bell experiment behind a one-bit message.}
-In Figure~\ref{fig:cardinality}(a), \(E\) receives a message from \(D\)
-and shares a source with \(C,D\). The quantum experiment ignores both
-inputs at \(E\). The sources \(\psi_3,\psi_2\) distribute independent fair
-settings. The predictor reports \(F=(S,O)\), with setting \(S\) and
+In Figure~\ref{fig:cardinality}(a) the sources \(\psi_3,\psi_2\)
+distribute independent fair settings. At \(E\) the experiment ignores
+\(D\) and \(\psi_3\) and reports the bit from \(\psi_2\).
+The predictor reports \(F=(S,O)\), with setting \(S\) and
 outcome \(O\). Reading the first field gives \(E=S\), hence
 \(H(E\mid F)=0\). Learning \(E\) need not reveal \(O\).\footnote{The
 binary-message argument for the extended Khanna--Pusey--Colbeck
@@ -148,8 +148,8 @@ setting \(c\) and a fair bit \(r\). Laboratory \(D\) draws \(d\) from
 \(r\) and recovers \(e\) from the second bit. The second bit is fair even
 conditional on \(c,d,e,o\), so the simulation reproduces the entire
 distribution. Discarding the extra bit after the experiment cannot undo
-the use of the bit at \(E\). The original two-report witness still
-establishes a gap on the graph.
+the use of the bit at \(E\). The binary witness still proves a gap.
+The companion note gives a counterexample with just three reports.
 
 \paragraph{Other familiar graphs.}
 A witness transfers from any seed if the target can run the

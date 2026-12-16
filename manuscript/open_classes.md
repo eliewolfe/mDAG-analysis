@@ -202,10 +202,11 @@ Take every structurally comparable pair with an upper structure $r$ in an open c
 | Same infeasible supports through 2 events | 1 | 210 |
 | Through 3 events | 0 | 130 |
 | Through 4 events | 0 | 58 |
+| Through 5 events | 0 | 28 |
 | Through 6 events | 0 | 23 |
 | Through 7 events | 0 | 23 |
 
-The six- and seven-event rows also follow by restricting the [previous comparison](https://github.com/eliewolfe/mDAG-analysis/blob/361c9f900542a40f33d78ec4175ab203c6059b5b/manuscript/open_classes.md#33-new-classical-equivalences-through-the-upward-rule) to the remaining classes. Of the 25 surviving pairs of open structures, only two involved a newly solved class. Both joined the former classes 1 and 7.
+The six- and seven-event rows were obtained by restricting the [previous comparison](https://github.com/eliewolfe/mDAG-analysis/blob/361c9f900542a40f33d78ec4175ab203c6059b5b/manuscript/open_classes.md#33-new-classical-equivalences-through-the-upward-rule) to the remaining classes. Of the 25 surviving pairs of open structures, only two involved a newly solved class. Both joined the former classes 1 and 7.
 
 **Comparison with a proven gap.** Supports of at most three events already suffice to separate every pair left by the structural tests. No current open class can be resolved by proving classical equality to a structurally weaker graph with a known gap in the four-node input list.
 

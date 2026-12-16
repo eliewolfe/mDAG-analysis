@@ -39,7 +39,7 @@ If each row \(s(a,\cdot)\) is constant, \(E\) depends on \(A\) alone. Otherwise 
 \end{tikzpicture}}
 \fignote{A decoding example. Let \(L\) include a fair bit \(T\) independent of \(C\). Send \(D=u\oplus T\) (addition modulo two). On row one the receiver recovers \(u\) using \(T\). Row zero ignores \(D\). Both leave the independent bit \(v\) hidden. The random flip ensures \(E\ind(C,D)\).}
 \sect{What is actually injective?}
-Fix \(L=\ell\). Distinct values of \(U\) require disjoint nonempty sets of messages. With only two messages, each set is a singleton. Hence \(d\mapsto e_*(a_*,d,\ell)\) is injective on the supported messages. Other rows can be constant, as in Figure~3.
+Fix \(L=\ell\). If two values of \(B\) gave different answers \(U\) but sent the same \(D\), the receiver on row \(a_*\) would have identical inputs and would need to give two answers. Hence distinct answers require disjoint nonempty sets of messages. With only two messages, each set is a singleton. Hence \(d\mapsto e_*(a_*,d,\ell)\) is injective on the supported messages. Other rows can be constant, as in Figure~3.
 \begin{aside}
 \strong{The information bottleneck.} Decoding gives \(H(U\mid D,L)=0\). Counting the two reports gives \(H(D\mid U,L)=0\). No further detail of \(B\) can affect \(D\) at fixed \(U,L\).
 \end{aside}
