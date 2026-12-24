@@ -1,6 +1,6 @@
 """
 The open classes of the four-node census: which would follow from which, which intermediate structures they share,
-and which equivalences would settle them. The analysis corresponds to manuscript/open_classes.md.
+and which equivalences would settle them. By default count only district-irreducible members. Pass --all-structures for manuscript/open_classes.md.
 
     python "Special Applications/open_classes_analysis.py" --events 7
 
@@ -47,14 +47,21 @@ def fmt(g):
 
 # -- the recorded transition graph ------------------------------------------------------------------------------
 
-def recorded_graph(report):
+def recorded_graph(report, *, districts=None):
     """The census record as the analysis uses it: the report, its explorer, the keys of the open classes in the
-    order of the report (the numbering of manuscript Section 10) and the two lookups every part needs."""
+    order of the report and the two lookups every part needs. Supplying districts restricts the roots
+    and their displayed members. Paths can still traverse every key in the original search."""
     explorer = report.explorer
     open_keys = [report.key(g) for g in report.remaining]
     numbers = getattr(report, "original_open_numbers", {k: i for i, k in enumerate(open_keys, 1)})
+    members = explorer.index.members
+    if districts is not None:
+        open_keys = districts.remaining
+        numbers = {k: i for i, k in enumerate(open_keys, 1)}
+        members = districts.members.__getitem__
     forward = report.bounded.forward if hasattr(report, 'bounded') else explorer.reachable
-    return SimpleNamespace(report=report, explorer=explorer, open_keys=open_keys,
+    return SimpleNamespace(report=report, explorer=explorer, open_keys=open_keys, members=members,
+                           recovered=() if districts is None else districts.recovered,
                            number={k: numbers[k] for k in open_keys},
                            reachable_from=lru_cache(len(open_keys))(forward),
                            composed_from=lru_cache(len(open_keys))(explorer.reachable),
@@ -101,10 +108,9 @@ def part_1(rec):
     print("=" * 110)
     print("PART 1. The proof hierarchy: declare one open class a known gap, see which others follow.")
     report, explorer = rec.report, rec.explorer
-    index = explorer.index
     print(f"\n{len(rec.open_keys)} open classes (number, structures in the class, representative):")
     for key in rec.open_keys:
-        print(f"  {rec.number[key]:>2}  [{index.size(key):>2}]  {fmt(rec.structure(key))}")
+        print(f"  {rec.number[key]:>2}  [{len(rec.members(key)):>2}]  {fmt(rec.members(key)[0])}")
     # Independent seed-injection check: reverse traversal with each open key as
     # a goal must agree with forward reachability from each open class.
     bounded = getattr(report, "bounded", None)
@@ -218,7 +224,7 @@ def part_4(rec, candidates, payoff, max_events):
     explorer, index = rec.explorer, rec.explorer.index
     report = rec.report
     C4 = index.classical[4]
-    proven = set(report.proven) | set(report.seed_keys)
+    proven = set(report.proven) | set(report.seed_keys) | set(rec.recovered)
 
     def status(n, uid):
         key = index._key_of_mdag[(n, uid)]
@@ -264,7 +270,7 @@ def part_4(rec, candidates, payoff, max_events):
     funnel = collections.Counter()
     survivors = []
     for key in rec.open_keys:
-        for uid in sorted(index._mdag_ids_of[key]):
+        for uid in sorted(g.as_mDAG.unique_unlabelled_id for g in rec.members(key)):
             upper = mdags[uid]
             for below in sorted(C4.structurally_below(uid)):
                 kind, who = status(4, below)
@@ -358,15 +364,20 @@ def run_open_classes_analysis():
     parser.add_argument('--no-cache', action='store_true', help='rebuild the five-node screening set')
     parser.add_argument('--events', type=int, default=4, help="largest number of events of the binary supports test")
     parser.add_argument('--skip-second-depth', action='store_true', help=argparse.SUPPRESS)
+    parser.add_argument('--all-structures', action='store_true',
+                        help='include reducible inputs and reproduce the full search numbering')
     args = parser.parse_args()
     t0 = time.time()
     report, _ = census.run_search(verbose=False, use_cache=False, max_visible=args.max_visible, resume_at=args.resume_at,
                                   with_cardinality=args.with_cardinality,
                                   screen_cache_dir=None if args.no_cache else Path(census.CACHE_PATH).parent)
     counts = report.counts
-    print(f"[census in {time.time() - t0:.0f}s: {counts['inputs']} classes, {counts['proven']} proven, {counts['remaining']} open "
+    print(f"[full proof search in {time.time() - t0:.0f}s: {counts['inputs']} classes, {counts['proven']} proven, {counts['remaining']} open "
           f"({counts['structures remaining']} structures)]")
-    rec = recorded_graph(report)
+    districts = None if args.all_structures else census.DistrictCensus(report)
+    if districts is not None:
+        print(districts.summary())
+    rec = recorded_graph(report, districts=districts)
     if args.target_key is not None:
         try:
             target = tuple(map(int, args.target_key.split(',')))

@@ -1,5 +1,7 @@
 # The 41 open classes and their common targets
 
+> These tables describe the full proof search (`--all-structures`). See the [district-irreducible census](district_census.md) for the 37 remaining classes, both numbering systems, and the effect of factorization.
+
 The four-node census establishes a quantum–classical gap for 385 of 426 input classes. The **41 open classes contain 45 structures**. Here “open” means unresolved by the recorded search. Neither a gap nor equality of the two models follows from that status.
 
 Roger Colbeck asked which open classes would follow from a proof of a gap in any one of them. **No open class now proves another** by the recorded implications. Two classes can still benefit from the same proof. Classes 1 and 2 both reduce to six hybrid structures, and a gap in any one of the six would settle both classes. The other 39 classes have no common candidate with another open class.

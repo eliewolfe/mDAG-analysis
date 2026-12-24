@@ -1,5 +1,7 @@
 # Comments for Marina on the QC-gaps draft (`main.tex`)
 
+> These tables describe the full proof search (`--all-structures`). See the [district-irreducible census](district_census.md) for the 37 remaining classes, both numbering systems, and the effect of factorization.
+
 > Branch: **`main`**. This document describes this branch's rules and results. See the [branch guide](../BRANCHES.md) for the differences between the two maintained branches.
 
 *Notes for revising the manuscript, including the perfect prediction and cardinality arguments. Section numbers such as 6.6 and 7.9 refer to [the repository manuscript](piggybacks.md). Line numbers refer to the draft as received.*

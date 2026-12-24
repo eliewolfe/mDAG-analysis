@@ -40,12 +40,14 @@ Two optional dependencies are available.
 
 ## Four-node census
 
-The forward search proves a quantum–classical gap for **385 of 426 candidate classes** (951 of 996 structures up to relabelling). The remaining 41 classes contain 45 structures. Five classes covering 16 structures are resolved by combining perfect prediction with a bound on the number of values a visible node can report. The Bell and Instrumental witnesses each suffice for those five classes.
+The [district-irreducible census](manuscript/district_census.md) has **355 of 392 classes with a gap** (843 of 880 structures). The 37 remaining classes each contain one structure. Counts use the fundamental members of each class. All members remain available to the search. Reconstructing the original catalogue from certified factors gives **389 of 426 classes** (959 of 996 structures).
+
+The underlying forward search proves a quantum–classical gap for **385 of 426 candidate classes** (951 of 996 structures up to relabelling). The remaining 41 classes contain 45 structures. Five classes covering 16 structures are resolved by combining perfect prediction with a bound on the number of values a visible node can report. The Bell and Instrumental witnesses each suffice for those five classes.
 
 Run the four-node census with `python "Special Applications/proving_QC_Gaps.py"`. The default search allows
 one Fritz step to grow a structure to six nodes. Its first run also builds a five-node screening table, which
 later runs reuse. Pass `--no-cache` to recompute the search or `--depth-one` to run only the eleven-stage cascade.
-Use `--no-cardinality` to reproduce the earlier 380-class result.
+Use `--all-structures` to print the full proof search, including the stage breakdown. The same option restores the unfiltered numbering in `open_classes_analysis.py`. Use `--no-cardinality` independently to omit PR #27, or both options together for the earlier 380-class result.
 
 A seed is a graph with a known gap. [The seed catalogue](known_QC_gaps.py) records graphs in `SEEDS` and particular experiments in `SEED_WITNESSES`. For example, `SEED_WITNESSES['QG_Bell_Edge_Edge'].size('D')` returns `2` for the CHSH experiment. The [cardinality-aware rule](cardinality_fritz.py) checks the bound on the complete report at $A$ (stored role `D`), one of the parents of $Y$. The ordinary rules can use a seed even when no witness bounds are recorded.
 
