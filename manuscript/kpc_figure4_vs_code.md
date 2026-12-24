@@ -2,6 +2,8 @@
 
 A note for Roger Colbeck and Elie Wolfe. It answers the remark that the step-by-step derivation of Figure 4 of the Khanna–Pusey–Colbeck draft (the "sequence of piggybacks" that takes the structure $G_1$ to the Bell causal structure) goes through entropically but not with the semigraphoid axioms, and it says how that derivation relates to the single step our code records for the same structure. Section numbers such as 7.5 refer to [`piggybacks.md`](piggybacks.md). Every number below is printed by [`Special Applications/kpc_figure4_checks.py`](../Special%20Applications/kpc_figure4_checks.py); see [Section 9](#9-reproducing).
 
+**Notation.** This comparison retains the draft's letters. In the [three-panel explanation](cardinality-aware-fritz/cardinality-aware-fritz.pdf) $C,D,E$ become $X,A,Y$ respectively. The draft's $F$ becomes one node labelled $B,Y$, with the outcome $F_O=B$ first and the prediction $F_S=\widehat Y$ second.
+
 **Contents**
 
 <!-- contents -->
@@ -295,7 +297,7 @@ One. Figure 4 and the code's step are the same argument: the same quantum strate
 
 For $G_1$ the semigraphoid test certifies two steps beyond d-separation. The first takes $F$ as predictor of $E.$ The second takes $E$ as predictor of $F,$ leaving a graph with no quantum source. The census records the first certificate before the cardinality stage.
 
-The [cardinality argument](cardinality-aware-fritz/cardinality-aware-fritz.pdf) also works with a further source shared by $D$ and $E.$ The Bell witness has a binary report at $D.$ The prediction still goes from $F$ to $E,$ so $H(E\mid F)=0.$ Learning $E$ identifies the field $F_S$ but can leave $F_O$ uncertain. No input to $F$ has to be deleted.
+The [cardinality argument](cardinality-aware-fritz/cardinality-aware-fritz.pdf) extends the original graph in panel (b) by adding a classical source shared by $A,Y$ in panel (a). The complete report at $A$ is binary. The joint node $B,Y$ predicts $Y$ by its second field. Learning $Y$ can leave $B$ uncertain. No input to the joint node has to be deleted.
 
 ## 8. What would make Figure 4 go through as drawn
 

@@ -257,13 +257,13 @@ The seeds, as named in [`known_QC_gaps.py`](../known_QC_gaps.py). In the instrum
 
 **Witness data.** [`known_QC_gaps.SEED_WITNESSES`](../known_QC_gaps.py#L132) supplies the additional hypotheses for the cardinality stage. Each [`SeedWitness`](../known_QC_gaps.py#L114) associates the roles in a particular experiment with the seed labels and the supported alphabet sizes. A graph in [`known_QC_gaps.SEEDS`](../known_QC_gaps.py#L109) with no such experiment remains an ordinary seed.
 
-| experiment | seed | roles in vertex order | support bounds | input at $O$ |
+| experiment | seed | roles in vertex order | support bounds | input at $B$ |
 |---|---|---|---|---|
-| [CHSH](https://arxiv.org/html/2512.04058v1#S3.T1) | [`QG_Bell_Edge_Edge`](../known_QC_gaps.py#L84) | $C,E,D,O$ | 2, 2, 2, 2 | free setting $E$ |
-| [Bonet](https://arxiv.org/pdf/1804.04119) | [`QG_Instrumental_Edge`](../known_QC_gaps.py#L40) | $C,D,O$ | 3, 2, 2 | treatment $D$ |
-| [Unrelated Confounders](https://arxiv.org/pdf/2404.12790) | [`QG_Evans`](../known_QC_gaps.py#L44) | $D,C,O$ | 2, 2, 2 | central report $D$ |
+| [CHSH](https://arxiv.org/html/2512.04058v1#S3.T1) | [`QG_Bell_Edge_Edge`](../known_QC_gaps.py#L84) | $X,Y,A,B$ | 2, 2, 2, 2 | free setting $Y$ |
+| [Bonet](https://arxiv.org/pdf/1804.04119) | [`QG_Instrumental_Edge`](../known_QC_gaps.py#L40) | $X,A,B$ | 3, 2, 2 | treatment $A$ |
+| [Unrelated Confounders](https://arxiv.org/pdf/2404.12790) | [`QG_Evans`](../known_QC_gaps.py#L44) | $A,X,B$ | 2, 2, 2 | central report $A$ |
 
-The bound under test belongs to role $D$, which occupies a different vertex in each row. A relabelling must carry the roles and bounds together. The sizes in a row describe one witness. Taking componentwise minima across different witnesses need not give a realizable experiment.
+The bound under test belongs to role $A$, which occupies a different vertex in each row. A relabelling must carry the roles and bounds together. The sizes in a row describe one witness. Taking componentwise minima across different witnesses need not give a realizable experiment. The saved witness roles `C,D,E,O` correspond to $X,A,Y,B$ respectively. See [8.11](#811-searching-with-witness-cardinalities) for the target roles.
 
 **The order of the search.** After the eleven-stage cascade over all four-node input classes, the primary census explores deeper Fritz paths with a single growing step and at most six visible nodes. It screens provably gap-free branches, retains the earlier witnesses, and runs bounded forward and reverse queries on the result. The default certificates use d-separation and the semigraphoid closure, alongside the certificate-free parent rule and the separate cardinality test. Section [9](#9-search-certificates-and-the-four-node-census-qc_gap_searchpy-special-applicationsproving_qc_gapspy).1 gives the search and counts.
 
@@ -440,11 +440,11 @@ The second table names the six classes proven by ordinary Fritz prediction, one 
 
 **The entropic LP** (`--engine lp`) proves the same class by the same step: on every candidate the closure and the LP agree ([7.9](#79-strength-agreement-with-the-lp-and-cost), [9.3](#93-certificates-beyond-d-separation-attempted)).
 
-**Cardinality-aware Fritz prediction** ([7.10](#710-cardinality-aware-fritz-prediction)) proves five further classes, comprising 16 structures. Every member passes the direct test. The table gives one representative per class and one possible choice of roles. In each row $F$ predicts $E$, and the report of $D$ is binary. The first column uses the numbering of the [previous open list](https://github.com/eliewolfe/mDAG-analysis/blob/361c9f900542a40f33d78ec4175ab203c6059b5b/manuscript/open_classes.md). The new open list in [10.1](#101-the-41-open-classes) is renumbered.
+**Cardinality-aware Fritz prediction** ([7.10](#710-cardinality-aware-fritz-prediction)) proves five further classes, comprising 16 structures. Every member passes the direct test. The table gives one representative per class and one possible choice of roles. In each row the joint node $B,Y$ predicts $Y$ and the full report at $A$ is binary. Write $[B,Y]$ for the single vertex in the role list. The first column uses the numbering of the [previous open list](https://github.com/eliewolfe/mDAG-analysis/blob/361c9f900542a40f33d78ec4175ab203c6059b5b/manuscript/open_classes.md). The new open list in [10.1](#101-the-41-open-classes) is renumbered.
 
-| former class | visible edges | quantum facets | $(C,D,E,F)$ | members |
+| former class | visible edges | quantum facets | $(X,A,Y,[B,Y])$ | members |
 |---|---|---|---|---|
-| 1 | 2→3 | {0,2}, {0,3}, {1,2,3} | (1,2,3,0) | 12 |
+| 1 | 1→2, 1→3, 2→3 | {0,2}, {0,3}, {2,3} | (1,2,3,0) | 12 |
 | 2 | 2→3 | {0,2}, {0,3}, {1,2}, {1,3}, {2,3} | (1,2,3,0) | 1 |
 | 3 | 1→2, 2→3 | {0,2}, {0,3}, {1,2}, {1,3} | (1,2,3,0) | 1 |
 | 6 | 1→3, 2→3 | {0,1}, {0,3}, {1,2}, {2,3} | (2,1,3,0) | 1 |
@@ -979,20 +979,15 @@ Each target set is one d-separation model, so it is also called a target model, 
 
 This is the six-node example of Khanna, Pusey and Colbeck announced in [7.1](#71-why-the-same-mechanism-admits-a-stronger-certificate): four visible nodes and two latent ones. It shows the closure at work on a structure where the d-separation test fails. That the containment found here justifies the deletion is proven in [7.6](#76-why-relabel-is-justified), which uses this structure as its example, and stated as a theorem in [7.7](#77-theorem-semigraphoid-closure-certificate).
 
-**The structure.** $G$ has the visible nodes $C,D,E,F;$ the latent facets $A=\lbrace E,F\rbrace$ and $B=\lbrace D,F\rbrace;$ and the edges $C\to D,$ $C\to E,$ $D\to E.$
+**The structure.** Use Bell settings $X,Y$ and outcomes $A,B$. The square labelled $B,Y$ in the [three-panel comparison](cardinality-aware-fritz/cardinality-aware-fritz.pdf) is a single node. Write $(B,\widehat Y)$ for the report when distinguishing the two copies of the setting. Reading the second field predicts the separate node $Y$ perfectly. In particular $\widehat Y=Y$ on every trial, while knowing $Y$ need not determine $B$.
 
-**The code's labels.** Where a structure is written in the code's notation (visible edges, then facets, with Q for a quantum and C for a classical facet, Section [6](#6-the-fritz-piggyback-fritz)), the nodes are numbered $F=0,$ $C=1,$ $D=2,$ $E=3.$ In that notation $G$ is 1→2, 1→3, 2→3; Q{0,2}, Q{0,3}, where $B$ is Q{0,2} and $A$ is Q{0,3}. The digits are needed because the letter C is also the prefix of a classical facet in that notation: C{0,3} is a classical facet on the nodes $E$ and $F$ (its C is not the node $C$ of this example).
+**The code's labels.** The joint node has index 0 and $(X,A,Y)=(1,2,3)$. The original structure is `1→2, 1→3, 2→3; Q{0,2}, Q{0,3}`. In a classical explanation write $M$ for the source on $\lbrace 0,2\rbrace$ and $L$ for the source on $\lbrace 0,3\rbrace$.
 
-**The step.** $F$ is the predictor and $E$ the predicted node. In the notation of Section [6](#6-the-fritz-piggyback-fritz), $E$ keeps $\mathrm{common}(E)=\lbrace A\rbrace,$ its parents that $F$ sees, and loses $\mathrm{others}(E)=\lbrace C,D,\text{noise}\rbrace.$ The d-separation test fails, since $F\leftarrow B\to D$ is open. The candidate $G_1$ has $E$ with parent $A$ only and d-separates $E$ from $\lbrace C,D\rbrace.$ With the hypothesis $E\perp CD$ the closure contains the `relabel` model ($A:=E$). KPC establish Lemma 1 by a probabilistic argument. Here the repository's semigraphoid closure certifies the same conclusion from perfect prediction by the full $F$. In the expanded construction, the setting field $F_S=E$ is the prediction field of [6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node) that a split childless predictor $F$ implicitly deletes, so splitting $F$ is sound and leaves $F$ untouched.
+**The step.** The predictor sees $L,M$. The predicted node $Y$ keeps $L$ and loses $X,A$ and its private noise. The d-separation test fails because the path from the predictor through $M$ to $A$ stays open given $L$. The candidate graph implies $Y\perp(X,A)$. With that observed independence the closure certifies the `relabel` model ($L:=Y$), the conclusion of KPC's Lemma 1. Indeed put $W=(X,A)$. The original model gives $Y\perp M\mid W$ and $(B,\widehat Y)\perp W\mid M$. Contraction gives $Y\perp(M,W)$. Perfect prediction gives $Y\perp W\mid M,B,\widehat Y$. By contraction and weak union $(B,\widehat Y)\perp W\mid M,Y$. Hence a fresh independent source can distribute $Y$ and the joint node can sample its report given $Y,M$.
 
-**Split or unsplit predictor.** With $F$ split the output is 1→2; Q{0,2}, C{0,3}, that is, the edge $C\to D$ with the facet $B$ still quantum and the facet $A$ now classical: the Bell variant [`QG_Bell_C_Edge`](../known_QC_gaps.py#L81), in one step ([`tests/test_fritz_entropic.py`](../tests/test_fritz_entropic.py)). With $F$ unsplit, $E$ is left with a private facet only and nothing is learnt: this is a case where split predictors are essential.
+**Split or unsplit predictor.** Preserve the outcome $B$ and discard the prediction field as in [6.4](#64-node-splitting-split-and-unsplit-predictors-split-and-unsplit-targets-qmdagsplit_node). With a split childless predictor the code leaves vertex 0 in place and obtains 1→2; Q{0,2}, C{0,3}, the Bell variant [`QG_Bell_C_Edge`](../known_QC_gaps.py#L81), in one step ([`tests/test_fritz_entropic.py`](../tests/test_fritz_entropic.py)). Removing the whole predictor loses the Bell outcome.
 
 How this single step relates to the four-step derivation in Figure 4 of the KPC draft, and what each engine certifies of that derivation, is set out in [kpc_figure4_vs_code.md](kpc_figure4_vs_code.md).
-
-**The step worked out**, with $s=E$ and $X=F$:
-
-* Candidate $G_1$: $E$ keeps $A$ only (classical for it) and loses $C\to E,$ $D\to E$ and its noise: 1→2; Q{0,2}, C{0,3}, with $C$ and $D$ as before. Observable d-separations of $G_1$: $E\perp CD$ is the one that matters; example 3 of [7.8](#78-further-examples-from-the-census) lists all of them.
-* Closure: from Markov($G$), the sufficiency of $F$ for $E$ ($\langle E,\ ABCD\mid F\rangle$ and its components) and $E\perp CD,$ the `relabel` model, the d-separations of $G''$ with $E$ a root and a parent of $F,$ is contained in the closure. Output, $F$ untouched because it is split and childless: 1→2; Q{0,2}, C{0,3}, which is [`QG_Bell_C_Edge`](../known_QC_gaps.py#L81).
 
 ### 7.6 Why `relabel` is justified
 
@@ -1012,9 +1007,9 @@ The claim to be proven is not about one classical model. It is: *every* classica
 
    This is a classical model of $G_1$ with observed marginal $Q(V)=P.$ The original latent $\lambda_L$ of $M$ is simply discarded: in the new model the common cause of $s$ and its siblings is played by the value of $s$ itself.
 
-In the KPC example ([7.5](#75-worked-example-the-kpc-structure)) this reads as follows, with $s=E$ and $L=A$ and with $A'$ written for the new latent $\lambda'$: every model in which $E$ depends on $C$ and $D,$ with $F$ predicting $E$ and $E$ independent of $(C,D),$ is replaced by a model in which $E$ depends on a single latent $A'$ alone, where $A'$ is the old value of $E.$
+In the KPC example ([7.5](#75-worked-example-the-kpc-structure)), $s=Y$. A fresh source $L'$ distributes the setting to $Y$ and the joint node $B,Y$. The setting has the law of the original $Y$.
 
-**Why `markov` cannot do this.** The model $E=A\oplus B,$ $D=C\oplus B,$ $F=(A,B)$ satisfies every hypothesis of the KPC candidate, yet $E$ is not a function of the given $A.$ No certificate that keeps $A$ as the witness can succeed; `relabel` succeeds because it discards $A.$
+**Why `markov` cannot do this.** Take independent fair bits $L,M,X$ and set $A=X\oplus M$, $Y=L\oplus X\oplus A=L\oplus M$, $(B,\widehat Y)=(M,L\oplus M)$. Perfect prediction and $Y\perp(X,A)$ both hold. Yet at fixed $L$, the setting depends on $M$. The substitution $L'=L\oplus M$ gives a fresh fair bit independent of $M,X$. Reporting $(M,L')$ and setting $Y=L'$ preserves all four visible outputs.
 
 **Why the single-parent condition.** If $s$ kept another parent $v$ in $G_1,$ then $s$ would not be a root of $G'',$ and $\lambda':=s$ would be correlated with $v,$ violating the independence of roots in $G_1.$
 
@@ -1157,76 +1152,78 @@ Which extra constraints follow from knowing the **number of possible reports of 
 
 A classical explanation of the constructed experiment would therefore contradict the choice of witness. The implication can be tested against any seed. Each bound must belong to the same witness as the other assumptions. If a later step enlarges a report, the bound for the original report need no longer apply. In particular, a binary component of a longer message does not limit what a child can read.
 
-**Bell–CHSH.** Consider the target `2→3; C{1,2,3}, C{0,3}, Q{0,2}`. The first row of the cardinality table in [1.1](#11-the-census-over-quantum-classes) gives the all-quantum version. Degrading the two setting sources to classical ones leaves exactly the resources needed for CHSH. Write $(F,C,D,E)=(0,1,2,3)$ for the vertex roles. The predicted node is $E$. Its parents include the report $D$, the two classical sources and private randomness. The predictor is $F$. In the CHSH construction $F$ reports a pair $(S,O)$, recording the prediction $S=E$ alongside the measurement outcome $O$. The only prediction assumption is $H(E\mid F)=0$. The equality of the first field with $E$ realizes the prediction. The argument never needs $E$ to determine the full report at $F$.
+**Bell–CHSH in three panels.** In [Figure 1 of the illustrated proof](cardinality-aware-fritz/cardinality-aware-fritz.pdf), $X,Y$ are the Bell settings and $A,B$ the outcomes. The square $B,Y$ is **one vertex**. Write $(B,\widehat Y)$ for the joint report in equations. The second field predicts the separate node $Y$, so $\widehat Y=Y$ on every trial. The reverse prediction of the whole report from $Y$ is unnecessary.
 
-The source on $C,D,E$ supplies a fair setting bit to $C$ and $D$. The source on $E,F$ supplies the other, independent fair bit to $E$ and $F$. The laboratories $D,F$ measure their halves of an entangled pair with the usual CHSH measurements. The setting laboratory $E$ ignores $D$ and the source on $C,D,E$. The resulting data satisfy $E\perp(C,D)$ by independence of settings and no signalling. Reading $O$ from $F$ recovers a CHSH value of $2\sqrt 2$. A classical explanation is free to use *all* the parents of $E$, including $D$, so we must show why no such explanation can reproduce the observed violation.
+![Three graphs with a joint B,Y report. The extended graph adds a classical source between A and Y. The original graph loses X to Y and A to Y to give Bell with a copy.](cardinality-aware-fritz/three-panels.png)
 
-**What a binary parent forces.** Replace the sources by independent classical variables $L$ on $C,D,E$, $A$ on $E,F$ and $B$ on $D,F$. Include private random choices in the blocks that reach the corresponding laboratories, ignoring additional information elsewhere. For finite observations one may take finite sources, as justified below. Write lower-case letters for values and starred letters for response functions. The classical responses then take the form
+**Figure 1.** The dashed inputs are present in the graph shown and absent from the next. The binary restriction concerns the first transition. The second starts from the original KPC graph.
 
-```math
- C=c_\ast(L),\qquad D=d_\ast(B,L),\qquad E=e_\ast(A,D,L),\qquad F=f_\ast(A,B).
-```
+* **(a) Extended KPC.** Put the joint node at 0 and $(X,A,Y)=(1,2,3)$. Use `1→2, 1→3, 2→3; C{2,3}, C{0,3}, Q{0,2}`. The first row of [1.1](#11-the-census-over-quantum-classes) upgrades both classical sources to quantum. The older drawing with a single classical source on $X,A,Y$ is equivalent. A common source can distribute $X$ and independent randomness $R$ to $A,Y$. Conversely, given $X=x$, the recipients can use $R$ to sample the original common source conditional on $x$.
+* **(b) Original KPC.** Removing $\lambda_1\to Y$ leaves only a private input at $A$ from $\lambda_1$. The setting source $\lambda_2$ is already classical. The proof of [7.5](#75-worked-example-the-kpc-structure) applies to every alphabet of $A$.
+* **(c) Bell with a copy.** Removing $X\to Y$ and $A\to Y$ leaves the shared setting source as the only input of $Y$. Keep $Y$ and read the outcome $B$ from the joint node.
 
-Perfect prediction makes $E$ a function of $F$, hence $E=s(A,B)$ for a function $s$. Independence gives a product support. Thus for *every* supported $a,b,\ell$,
+Choose $X$ uniformly. Independently $\lambda_2$ sends a fair bit to $Y$ and the joint node. The receiver reports the bit, ignoring every other input. The two outcome laboratories run the [CHSH experiment](https://arxiv.org/html/2512.04058v1#S3.T1) on $\psi_1$ with settings $X,Y$. The full report at $A$ is binary. Independent settings and no signalling give $Y\perp(X,A)$. The correlators $R_{xy}=\mathbb E[(-1)^{A+B}\mid x,y]=(-1)^{xy}/\sqrt 2$ give CHSH value $2\sqrt2$.
 
-```math
- e_\ast(a,d_\ast(b,\ell),\ell)=s(a,b).
-```
-
-* If $s(a,b)$ is constant in $b$ for every $a$, then $E$ depends only on $A$. Conditioning on the predicted node $E$ restricts only $A$. Conditioning also on $C$ restricts $L$ separately. The shared variable $B$ remains independent of both settings and supplies a Bell-local explanation.
-* Otherwise fix **one** $a_\ast$ such that $U=s(a_\ast,B)$ varies. The auxiliary variable $U$ is the answer required at the chosen value of $A$. Knowing $U$ need not reveal $B$. For example, if $B$ is a pair of bits, $U$ might be just the first bit. Fixing $a_\ast$ selects a row of a response table. Conditioning the observed data on $E$ would generally select a mixture of rows and values of $B$. The sender $D$ has no access to $A$ and must transmit a message that works also at $a_\ast$. At fixed $\ell$, two different answers require disjoint, nonempty sets of possible messages. A binary $D$ has only two symbols. Each set therefore contains exactly one symbol.
-
-In the second case decoding and the support bound imply three **entropic constraints**
+**Why panel (a) needs a separate argument.** In a classical explanation write $L=\lambda_2$, $R=\lambda_1$ and $M$ for the source replacing $\psi_1$. The setting $X$ and the three sources are independent. Include private randomness in the sources. The parents of the predicted node give one expression for $Y$ and perfect prediction gives another.
 
 ```math
- H(U\mid D,L)=0,\qquad H(D\mid U,L)=0,\qquad I(D;B\mid U,L)=0.
+ A=\alpha(X,M,R),\quad (B,\widehat Y)=f(L,M),\quad Y=g(L,X,A,R)=s(L,M).
 ```
 
-The first equality follows from decoding. The second follows because the two required answers exhaust the message alphabet. No further information about $B$ can affect $D$ once $U,L$ are fixed. No assumption of a uniform bit or of one bit of Shannon entropy is needed.
+Conditioning on $A$ can associate $R$ with $M$. For example, for independent fair bits $M,R$ set $A=M\oplus R$, $Y=A\oplus R$ and $(B,\widehat Y)=(0,M)$. Then $Y\perp(X,A)$ yet $I(Y;M\mid X,A)=1$ bit. Hence the proof for (b) cannot start at (a).
 
-At $A=a_\ast$ and fixed $L$, the decoder is injective on the supported reports, so $H(D\mid E,L,A=a_\ast)=0$. Injectivity for **every** $a$ would be too strong. For example, let $B$ contain a fair bit $U$ and let $L$ contain a fair bit $T$ independent of $C$. Put $D=U\oplus T$ (addition modulo two). Let $A$ be another fair bit. When $A=1$ the prediction is $U$, decoded at $E$ from $D,T$. When $A=0$ the prediction is always zero. Even with $E\perp(C,D)$, the receiver can ignore $D$ on half of the trials. The information bottleneck concerns what the sender must be able to communicate, even on a trial when the receiver does not use the information.
-
-**A short contradiction for CHSH.** Label the two possible answers $U$ by bits. At a given $\ell$, the response either keeps or flips the bit. Let $\delta(\ell)$ be the report sent for answer zero. Then $D=U\oplus\delta(L)$. Since $(C,\delta(L))$ depends only on $L$ while $(U,E,O)$ depends only on $(A,B)$, the correlator factors as
+**The information bottleneck.** If each row $s(\ell,\cdot)$ is constant, $Y$ depends on $L$ alone and the Bell model follows immediately. Otherwise fix **one** supported row $\ell_\ast$ on which the answer varies. Define $U=s(\ell_\ast,M)$, the answer the predictor would give on the chosen row. For every fixed $x,r$ the sender must distinguish all possible values of $U$. Two different answers require disjoint nonempty sets of reports, since the receiver on row $\ell_\ast$ must recover the answer. Two reports exhaust the alphabet. Each answer thus has exactly one report.
 
 ```math
- R_{ce}=\mathbb E[(-1)^{D+O}\mid C=c,E=e]
-   =\mathbb E[(-1)^{\delta(L)}\mid C=c]\,
-     \mathbb E[(-1)^{U+O}\mid E=e].
+ \underbrace{H(U\mid A,X,R)=0}_{\text{decoding}},\qquad
+ \underbrace{H(A\mid U,X,R)=0}_{\text{two possible reports}}.
 ```
 
-The two rows are proportional to a single vector, so the matrix has rank at most one. The CHSH witness has rows $(1,1)/\sqrt2$ and $(1,-1)/\sqrt2$, so the second case is impossible as well. Matt Pusey's dot agent suggested the binary decoding argument for this extension of the KPC example.
+The sender never sees $L$, so the second equality holds even on rows where the predicted value is constant. Substitution in the receiver response gives $H(Y\mid L,U)=0$. Indeed at fixed $L,U$, the receiver now depends only on $X,R$ and the predictor only on $M$. The two answers are conditionally independent and agree, hence are constant. For example, let $M=(M_1,M_2)$ and take independent fair bits $M_1,M_2,L,R,X$. Set $A=M_1\oplus R$, $Y=L(A\oplus R)$ and $(B,\widehat Y)=(M_2,LM_1)$. Row one requires $U=M_1$. Row zero ignores the message. Neither row tells the receiver $M_2$.
 
-**The general binary certificate.** The same information bottleneck can justify a Fritz step without any particular Bell inequality. Let $Y=(C,D)$ collect the remaining visible records, allowing both $C$ and $D$ to be tuples. The records $C$ may depend on $D$. Assume that the independent blocks above give $C=c_\ast(D,L)$ and the same forms for $D,E,F$. Assume perfect prediction, $E\perp Y$ and at most two supported values of the entire message $D$. Then one can generate $E$ independently of $B,L$, keep the mechanisms producing $Y$, and generate $F$ from $E,B$ alone. In symbols, some conditional distribution $w$ satisfies
+**A short CHSH check.** In the nonconstant case, label the two answers by bits. At fixed $x,r$ the two messages differ, so $A=U\oplus j(X,R)$, where $j(x,r)$ is the message for $U=0$. Since $(X,R)$ is independent of $(U,B,Y)$, the classical correlator factors as
 
 ```math
- P(y,e,f)=P(e)\sum_b P(b)P(y\mid b)w(f\mid e,b).
+ R_{xy}=\mathbb E[(-1)^{j(X,R)}\mid X=x]\,\mathbb E[(-1)^{U+B}\mid Y=y].
 ```
 
-*Proof.* In the first case $E$ depends only on $A$. Conditioning on $E$ and $B$ leaves $L$ independent of $A$, so use $w(f\mid e,b)=P(f\mid e,b)$. In the second, $Y$ is a function of $U,L$. The report $F$ depends on $A,B$ alone, so $I(Y;F\mid U)=0$. Since $F$ predicts $E$, also $Y\perp(E,F)\mid U$. For binary $U$ the observed independence $I(Y;E)=0$ now gives the following disjunction.
+The two rows are proportional to one vector. The CHSH witness has two linearly independent rows. The following reconstruction also covers other witnesses.
+
+**The general binary certificate.** Let $W=(X,A)$ collect all records outside the predicted node and the joint report. In (a) combine $X,R$ into a block $N$. More generally, suppose independent blocks $L,M,N$ give the responses
 
 ```math
- I(U;E)=0\quad\text{or}\quad I(U;Y)=0.
+ A=\alpha(M,N),\qquad X=\xi(A,N),\qquad Y=g(L,A,N),\qquad (B,\widehat Y)=f(L,M).
 ```
 
-To see why, write $P_i(y)=P(y\mid U=i)$. Conditioning on the predicted node gives
+Here $X,A$ may be tuples. Under $H(Y\mid B,\widehat Y)=0$, $Y\perp W$ and $|\operatorname{supp}A|\le2$, one can keep the mechanisms for $X,A$, draw $Y$ independently of $M,N$ and generate the joint report from $Y,M$.
+
+*Proof.* Apply the prediction function to $f$ to obtain $s(L,M)$. When all rows are constant, sample the joint report conditional on $Y,M$. Otherwise the same counting argument at fixed $N$ yields $H(A\mid U,N)=0$. Consequently $W$ depends only on $U,N$, so $W\perp(B,\widehat Y,Y)\mid U$. Number the answers $0,1$ and write $P_i(w)=P(W=w\mid U=i)$. Conditioning on the predicted node gives
 
 ```math
- P(y\mid e)=P_0(y)+P(U=1\mid e)\,[P_1(y)-P_0(y)].
+ P(w)=P(w\mid y)=P_0(w)+P(U=1\mid y)\,[P_1(w)-P_0(w)].
 ```
 
-If $P_0,P_1$ differ at any $y$, the observed mixture fixes the weight $P(U=1\mid e)$ uniquely. Since $P(y\mid e)=P(y)$, the weight is the same for every supported $e$. Thus $U\perp E$. Use $w(f\mid e,b)=P(f\mid e,U=s(a_\ast,b))$, with the same bit labelling as above. If the two laws coincide, then $Y\perp(E,F)$ and $w(f\mid e,b)=P(f\mid e)$ suffices. In both cases summing over $B$ gives the displayed distribution. $\square$
+If $P_0,P_1$ differ at any $w$, the mixture fixes the weight uniquely, so $U\perp Y$. Draw $Y$ independently, compute $U$ from $M$ and sample the report given $Y,U$. The joint law of $W,U,Y$ is unchanged and the conditional independence above preserves the full visible distribution. If $P_0=P_1$, then $W\perp(B,\widehat Y,Y)$ and sampling the report given $Y$ alone suffices. $\square$
 
-**Using the certificate.** The classical reconstruction suffices whenever the familiar graph permits the resulting joint model of $B,Y$ and allows the last laboratory to use $B$ and the specified input. For Bell, $C=c_\ast(L)$, so $B\perp C$ and $P(d\mid c,b)$ is a legal response. Keep the setting $E$ and discard the prediction field at the childless $F$. For Instrumental and Evans the seed laboratory $O$ reads $D$. Temporarily supply a uniform independent $E$ instead. Stitch $E=D$ as in Section [5](#5-node-stitching-node_stitching) *after* reconstructing the independent setting. The last laboratory samples $F$ from $w(f\mid d,b)$ and reports only $O$. For Instrumental the instrument $C$ can have three values. For Evans the other endpoint uses $C=c_\ast(D,L)$ and the two sources $L,B$ remain independent. More generally, suppose a terminal laboratory normally receives an input $h(Y)$ with $n$ possible values. If a uniform independent $E$ can replace the input in the quantum construction, then selecting $E=h(Y)$ restores the original experiment. In particular,
+For Bell, $X$ depends on $N$ alone. Averaging over $N$ given $X$ and retaining $B$ gives the Bell factorization
 
 ```math
- P_{\rm familiar}(y,o)=n\,P_{\rm target}(Y=y,E=h(y),O=o).
+ p(a,b\mid x,y)=\sum_m p(m)p(a\mid x,m)p_{\rm new}(b\mid y,m).
 ```
 
-The selection is valid classically once the reconstruction provides an independent $E$ and the familiar graph permits the recovered responses.
+The CHSH bound of 2 contradicts the witness. The reconstruction gives **(c) directly**. Every model on (c) also works on (b), justifying the first deletion in Figure 1. The unrestricted argument for the second deletion starts at (b).
 
-**Limit of the certificate.** With three messages, the two answers at $a_\ast$ may occupy sets of sizes one and two. A choice within the second set can depend on additional information about $B$. The [three-symbol counterexample](cardinality-aware-fritz/cardinality-aware-fritz.pdf) exhibits a nonlocal Bell witness whose extension has a classical target model. The graph still admits the original binary witness. A support bound matters when transferring a particular witness. The extra deterministic relation above is a consequence of counting possible messages, beyond the prediction identity used by the Shannon LP.
+**Other seeds.** Suppose a terminal laboratory normally reads $h(W)$ with $n$ possible values. Temporarily supply an independent uniform setting $Y$ instead. The terminal measurement cannot signal to $W$. Selecting $Y=h(W)$ restores the original experiment.
 
-**Beyond two messages.** At a fixed $\ell$ the sender must distinguish any two values of $B$ requiring different answers on even one row. Collect all answers in a vector $V=(s(a,B))_{a}$. Distinct vectors must use disjoint sets of messages. If the number of vectors equals the number of available messages, $H(D\mid V,L)=0$. The remaining question is whether conditioning on $E$ changes the proportions of the different vectors. For $Y=(C,D)$, pool vectors with the same distribution $P(Y\mid V=v)$ into a group $W$. If the distinct distributions are affinely independent, each mixture has unique weights. Then $E\perp Y$ implies $E\perp W$. Since $Y\perp(E,F)\mid V$ and the law of $Y$ is the same within each group, $Y\perp(E,F)\mid W$. One can draw $E$ independently, compute $W$ from $B$, and draw $F$ from $P(F\mid E,W)$. For two messages, the distinct distributions are automatically affinely independent. For larger alphabets, both exhaustion of the alphabet and uniqueness of the weights require justification for **every** candidate classical model. The code does not assume either condition beyond the binary case.
+```math
+ P_{\rm familiar}(w,b)=n\,P_{\rm target}(W=w,Y=h(w),B=b).
+```
+
+The selection is valid classically once the reconstruction provides an independent $Y$ and the familiar graph permits the recovered responses. For Instrumental and Evans [stitch](#5-node-stitching-node_stitching) $Y=A$. For Instrumental the instrument $X$ can have three values. For Evans the other endpoint uses $X=\xi(A,N)$ and the two sources $N,M$ remain independent.
+
+**Limit of the certificate.** With three reports, two answers may occupy sets of sizes one and two. The sender can use the spare choice to correlate $A$ with $B$. The [three-symbol counterexample](cardinality-aware-fritz/cardinality-aware-fritz.pdf) exhibits a nonlocal Bell witness whose extension has a classical model on (a). The graph still admits the binary witness. The counting argument supplies a deterministic relation beyond the prediction identity used by the Shannon LP.
+
+**Beyond two messages.** Collect all answers in a vector $V=(s(\ell,M))_\ell$. At fixed $N$, distinct vectors require disjoint sets of messages. If the number of vectors equals the number of available messages, $H(A\mid V,N)=0$. Pool vectors with the same distribution $P(W\mid V=v)$ into a group $T$. If the distinct distributions are affinely independent, the mixture weights are unique. Then $Y\perp W$ implies $Y\perp T$. Since $W\perp(B,\widehat Y,Y)\mid V$ and the law of $W$ is the same within each group, $W\perp(B,\widehat Y,Y)\mid T$. One can draw $Y$ independently, compute $T$ from $M$ and sample the joint report given $Y,T$. For two messages the distinct distributions are automatically affinely independent. For larger alphabets both exhaustion and uniqueness require justification for **every** candidate classical model. The code assumes neither beyond the binary case.
 
 **A finite test in principle.** Suppose at most $N$ joint records are possible on a graph. First make each response deterministic by adding independent private randomness. Hold all but one source law fixed. The observed probability vector is an average of probability vectors obtained by fixing the remaining source. A finite-dimensional average lies in the convex hull of the range. By Carathéodory's theorem at most $N$ points suffice, since the simplex has dimension $N-1$. Replace the source by an independent draw among those values. Repeat for each source. In particular the product-support argument above can always use finite classical sources.
 
@@ -1296,7 +1293,7 @@ Two degenerate outcomes end the pair at once:
 
 Everything else is a **candidate**: $s$ restricted to $K,$ with $D$ gone.
 
-Three readings of the same rule follow, in the examples used below (Q{…} names the facet node of the effective DAG). The KPC structure of [7.5](#75-worked-example-the-kpc-structure) is written in the code's labels: its nodes $F,$ $C,$ $D,$ $E$ are the nodes 0, 1, 2, 3 (the letter $D$ of [7.5](#75-worked-example-the-kpc-structure) is node 2, not the deleted set).
+Three readings of the same rule follow, in the examples used below (Q{…} names the facet node of the effective DAG). The KPC example in [7.5](#75-worked-example-the-kpc-structure) has the joint node $B,Y$ at index 0 and $X,A,Y$ at indices 1, 2, 3 respectively.
 
 * **Tetrahedron**, no edges; Q{0,1,2}, Q{0,1,3}, Q{0,2,3}, Q{1,2,3}; target 1, predictor 0. $\mathrm{seen}(0)$ is 0 and its facets Q{0,1,2}, Q{0,1,3}, Q{0,2,3}. $\mathrm{Pa}(1)$ is Q{0,1,2}, Q{0,1,3}, Q{1,2,3} and the noise of 1. So $K$ = {Q{0,1,2}, Q{0,1,3}} and $D$ = {Q{1,2,3}, noise}.
 * **KPC** ([7.5](#75-worked-example-the-kpc-structure)), 1→2, 1→3, 2→3; Q{0,2}, Q{0,3}; target 3, predictor 0. $\mathrm{seen}(0)$ is 0, Q{0,2}, Q{0,3}. $\mathrm{Pa}(3)$ is the visible parents 1 and 2, the facet Q{0,3} and the noise. So $K$ = {Q{0,3}} and $D$ = {1→3, 2→3, noise}: two visible edges go, because 0 sees neither 1 nor 2.
@@ -1505,12 +1502,12 @@ From these it derives the `relabel` targets, Markov($G_1$) with 1 in the role of
 
 ### 8.11 Searching with witness cardinalities
 
-The census implements the binary certificate of [7.10](#710-cardinality-aware-fritz-prediction) in [`cardinality_fritz.py`](../cardinality_fritz.py). The search uses the three witness records in [0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks). A known gap on the same graph alone would supply no bound on $D$. Hence [`active_witnesses`](../cardinality_fritz.py#L39) checks the named seed and its vertex order, and [`cardinality_steps`](../cardinality_fritz.py#L87) checks the registered witness metadata and the bound on $D$. The published experiments supply the quantum violations.
+The census implements the binary certificate of [7.10](#710-cardinality-aware-fritz-prediction) in [`cardinality_fritz.py`](../cardinality_fritz.py). The search uses the three witness records in [0.7](#07-the-census-the-seeds-and-the-names-of-the-tricks). The saved keys `C,D,E,F,O` denote $X,A,Y$, the joint vertex $[B,Y]$ and the outcome $B$, respectively. The seed and target size arrays retain their recorded vertex orders.
 
-For each four-node structure reached by the test, the algorithm tries all 24 assignments of $(C,D,E,F)$. Each assignment has to pass two tests.
+A gap on the same graph alone supplies no bound on $A$. Hence [`active_witnesses`](../cardinality_fritz.py#L40) checks the named seed and its vertex order, and [`cardinality_steps`](../cardinality_fritz.py#L88) checks the registered witness and the size of the complete report at $A$. For each four-node structure the algorithm tries all 24 assignments of $(X,A,Y,[B,Y])$.
 
-1. **Can the target implement the experiment?** Require $D\to E$, a quantum source for $D,F$, a source for $E,F$ and no path from $D$ to $F$. For CHSH or Bonet require that $C$ is outside the descendants of $D$ and that $C$ can supply a setting to $D$ by a direct arrow or a shared source. For Evans require $D\to C$ and a quantum source for $D,C$. The experiment can ignore unused inputs. A shared quantum source can distribute a classical setting.
-2. **Can all classical influences be grouped as in the proof?** Temporarily remove the outgoing arrows of $D$ while tracing influence. For each independent root, including each private random choice, collect the visible descendants. The whole set must fit inside one of $\lbrace E,F\rbrace$, $\lbrace D,F\rbrace$ or $\lbrace C,D,E\rbrace$. Assign each root to one such group and call the resulting independent blocks $A,B,L$, respectively. Substituting the response functions along the remaining paths gives $D=d_\ast(B,L)$ and $F=f_\ast(A,B)$. Restoring the report of $D$ as an input gives $E=e_\ast(A,D,L)$ and $C=c_\ast(D,L)$, with $C=c_\ast(L)$ for CHSH and Bonet. All parents of the predicted node are accounted for, including those ignored in the quantum experiment.
+1. **Can the target implement the experiment?** Require $A\to Y$, a quantum source for $A$ and the joint node, a source for $Y$ and the joint node, and no path from $A$ to the joint node. For CHSH or Bonet require that $X$ is outside the descendants of $A$ and can supply a setting to $A$ by an arrow or a shared source. For Evans require $A\to X$ and a quantum source for $A,X$. A shared quantum source can distribute a classical setting.
+2. **Can the classical influences be grouped as in the proof?** Temporarily remove the outgoing arrows of $A$ while tracing influence. For each independent root, including each private random choice, collect the visible descendants. The entire set must fit inside one of $\lbrace Y,[B,Y]\rbrace$, $\lbrace A,[B,Y]\rbrace$ or $\lbrace X,A,Y\rbrace$. Assign each root to one such group and call the resulting independent blocks $L,M,N$, respectively. Substitution along the remaining paths gives $A=\alpha(M,N)$ and $(B,\widehat Y)=f(L,M)$. Restoring the report of $A$ as an input gives $Y=g(L,A,N)$ and $X=\xi(A,N)$, with $X=\xi(N)$ for CHSH and Bonet. The test accounts for every parent of the predicted node, including inputs ignored in the quantum experiment.
 
 Every accepted assignment yields a `cardinality_fritz` transition to the specified seed, recording the witness and its recovery operation. The alternative placements and seed choices remain in the record even when a single proof suffices. The code currently checks these placements only. The implication in [7.10](#710-cardinality-aware-fritz-prediction) allows other placements or seed experiments once their quantum constructions and classical reconstructions have been justified.
 
@@ -1595,7 +1592,7 @@ and the last four repeat the same modes with the semigraphoid closure of Section
 | Bonet | 30 | 28 | 9 | 5 |
 | Evans | 10 | 10 | 10 | 0 |
 
-A transition records one witness for one assignment. Two witnesses for the same target may use different support bounds. The CHSH construction takes $C$ binary, for example, whereas the Bonet construction uses three values of $C$.
+A transition records one witness for one assignment. Two witnesses for the same target may use different support bounds. The CHSH construction takes $X$ binary, for example, whereas the Bonet construction uses three values of $X$.
 
 **Why this order.** The final stage isolates the effect of adding the support bounds. The ordinary stages run in order of increasing cost.
 
@@ -1711,7 +1708,7 @@ The [`params`](../qc_gap_search.py#L70) read, trick by trick:
 * a degradation: `(('classical', (facet, ...)),)`;
 * the upward rule: `(('above', G), ('below', G'))`;
 * an ordinary Fritz step: `targets`, `target_mode`, `deleted` (the labels of the deleted set $D$ of [8.2](#82-what-a-predictor-sees-and-the-deletion-it-dictates-qmdagfritz_deletion): node indices, a prime for a copy, `Q{…}` or `C{…}` for a facet), `predictor`, `predictor_mode`, [`certificate`](../qc_gap_search.py#L572) (`parent`, `dsep`, `semigraphoid` or `entropic`) and, when several predictors are marginalized, [`order`](../known_QC_gaps.py#L123).
-* `cardinality_fritz` records `roles` (the target vertices in $C,D,E,F$ order), [`seed`](../known_QC_gaps.py#L121), `witness`, [`order`](../known_QC_gaps.py#L123) and [`sizes`](../known_QC_gaps.py#L124) for the seed experiment, `target_sizes` in role order and `recovery` (keep $E$ or stitch $E=D$). The size of $F=(S,O)$ is bounded by the product of the sizes of $E$ and $O$.
+* `cardinality_fritz` records `roles` (the target vertices in $X,A,Y,[B,Y]$ order), [`seed`](../known_QC_gaps.py#L121), `witness`, [`order`](../known_QC_gaps.py#L123) and [`sizes`](../known_QC_gaps.py#L124) for the seed experiment, `target_sizes` in role order and `recovery` (keep $Y$ or stitch $Y=A$). The size of the joint node is bounded by the product of the sizes of $B$ and $Y$.
 
 The order dependence of Section [3](#3-marginalization-naive-and-with-teleportation-naive_marginalization-teleportation_marginalization) is enumerated rather than fixed because different removal orders give different structures and none is canonical.
 
@@ -2126,11 +2123,11 @@ At depth one, 696 candidates lead to 688 LP solves. For the remaining eight cand
 
 ### B.5 The KPC example and the "decisive" diagnostic
 
-For the KPC structure of [7.5](#75-worked-example-the-kpc-structure) the LP reads: from Markov($G$), $H(E\mid F)=0$ and $E\perp CD,$ the `relabel` targets, Markov($G''$) with $E$ a root and a parent of $F,$ are implied, and the Farkas multipliers of the summed target row are the certificate.
+For the KPC structure of [7.5](#75-worked-example-the-kpc-structure), the LP uses Markov($G$), $H(Y\mid B,\widehat Y)=0$ and $Y\perp(X,A)$. The `relabel` targets are the Markov conditions with $Y$ a root and a parent of the joint node. The Farkas multipliers of the summed target row give the certificate.
 
 The independences marked "decisive" in the census examples of [7.8](#78-further-examples-from-the-census) were found with this engine, by re-solving with the prediction and one observable independence of the candidate at a time; the closure gives the same answers, as it must on these candidates ([7.9](#79-strength-agreement-with-the-lp-and-cost)).
 
-The model $E=A\oplus B,$ $D=C\oplus B,$ $F=(A,B)$ of [7.6](#76-why-relabel-is-justified) shows that a feasible LP for the `markov` targets is a true negative there.
+The model $Y=L\oplus M$, $A=X\oplus M$, $(B,\widehat Y)=(M,L\oplus M)$ of [7.6](#76-why-relabel-is-justified) shows that a feasible LP for the `markov` targets is a true negative there.
 
 ### B.6 Relation to the closure, and what is specific to the LP
 

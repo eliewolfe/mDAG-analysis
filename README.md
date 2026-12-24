@@ -1,6 +1,6 @@
 # mDAG-analysis
 
-For an illustrated introduction to proving quantum–classical gaps, see [Piggyback rules for quantum–classical gaps](manuscript/piggyback%20rules/piggyback_rules.pdf). The [short note on cardinality-aware Fritz prediction](manuscript/cardinality-aware-fritz/cardinality-aware-fritz.pdf) shows why a sender with two possible reports has no further choice once the receiver must distinguish two answers at fixed side information. See the [full census and proofs](manuscript/piggybacks.md) and the [remaining open classes](manuscript/open_classes.md).
+For an illustrated introduction to proving quantum–classical gaps, see [Piggyback rules for quantum–classical gaps](manuscript/piggyback%20rules/piggyback_rules.pdf). The [short note on cardinality-aware Fritz prediction](manuscript/cardinality-aware-fritz/cardinality-aware-fritz.pdf) compares the extended KPC graph, the original graph and Bell with a copy. A single node reports $B,Y$ and predicts the separate setting $Y$. The three panels show which deletion uses the binary bound on $A$. See the [full census and proofs](manuscript/piggybacks.md) and the [remaining open classes](manuscript/open_classes.md).
 
 ## Maintained branches
 
@@ -47,7 +47,7 @@ one Fritz step to grow a structure to six nodes. Its first run also builds a fiv
 later runs reuse. Pass `--no-cache` to recompute the search or `--depth-one` to run only the eleven-stage cascade.
 Use `--no-cardinality` to reproduce the earlier 380-class result.
 
-A seed is a graph with a known gap. [The seed catalogue](known_QC_gaps.py) records graphs in `SEEDS` and particular experiments in `SEED_WITNESSES`. For example, `SEED_WITNESSES['QG_Bell_Edge_Edge'].size('D')` returns `2` for the CHSH experiment. The [cardinality-aware rule](cardinality_fritz.py) checks the bound on the complete report at `D`, one of the parents of the predicted node. The ordinary rules can use a seed even when no witness bounds are recorded.
+A seed is a graph with a known gap. [The seed catalogue](known_QC_gaps.py) records graphs in `SEEDS` and particular experiments in `SEED_WITNESSES`. For example, `SEED_WITNESSES['QG_Bell_Edge_Edge'].size('D')` returns `2` for the CHSH experiment. The [cardinality-aware rule](cardinality_fritz.py) checks the bound on the complete report at $A$ (stored role `D`), one of the parents of $Y$. The ordinary rules can use a seed even when no witness bounds are recorded.
 
 Node stitching can identify a free setting (a visible node with no parents or shared sources)
 with any distinct visible node outside its directed descendants, including a node that already has children.

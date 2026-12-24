@@ -103,41 +103,41 @@ def replay(index, cache, case):
 
 
 def kpc_checks(g, child, use_mosek):
-    # F=0, C=1, D=2, E=3. The kept latent is shared by E,F; the other latent by D,F.
-    F, C, D, E = range(4)
-    kept, _ = g.fritz_deletion(E, {F})
-    alpha, = kept
+    # BY=0, X=1, A=2, Y=3. The kept latent is shared by Y,BY; the other latent by A,BY.
+    BY, X, A, Y = range(4)
+    kept, _ = g.fritz_deletion(Y, {BY})
+    L, = kept
     nodes, parents = g.lp_structure
-    beta, = parents[D] - {C}
-    assert parents[E] == {C, D, alpha} and parents[F] == {alpha, beta}
-    assert g.fritz_certificate(E, kept, {F}, use_lp=False) is None
+    M, = parents[A] - {X}
+    assert parents[Y] == {X, A, L} and parents[BY] == {L, M}
+    assert g.fritz_certificate(Y, kept, {BY}, use_lp=False) is None
     restricted = dict(parents)
-    restricted[E] = kept
-    assert g._semigraphoid_certificate(frozenset({F}), restricted, (E,), try_markov=False) == 'relabel'
-    assert g._restrict_targets({E: kept}).unique_id == child.unique_id
+    restricted[Y] = kept
+    assert g._semigraphoid_certificate(frozenset({BY}), restricted, (Y,), try_markov=False) == 'relabel'
+    assert g._restrict_targets({Y: kept}).unique_id == child.unique_id
 
     def holds(model, left, right, given=()):
         return sg.holds(model, sg.mask_of(left), sg.mask_of(right), sg.mask_of(given))
 
     source = g._semigraphoid_model()
-    assert holds(source, [E], [beta], [C, D])
-    assert holds(source, [F], [C, D], [beta])
-    assert holds(source, [beta], [C])
+    assert holds(source, [Y], [M], [X, A])
+    assert holds(source, [BY], [X, A], [M])
+    assert holds(source, [M], [X])
     observables = sg.dsep_all(len(nodes), sg.parents_to_masks(restricted, len(nodes)), m=4)
-    assert holds(observables, [E], [C, D])
+    assert holds(observables, [Y], [X, A])
 
     predicted = source.copy()
-    sg.add_functional_dependence(predicted, E, 1 << F)
+    sg.add_functional_dependence(predicted, Y, 1 << BY)
     sg.close(predicted)
-    assert not holds(predicted, [E], [beta, C, D])
+    assert not holds(predicted, [Y], [M, X, A])
     unconditional = source.copy()
     unconditional[:4, :4, :16] |= observables[:4, :4, :16]
     sg.close(unconditional)
-    assert not holds(unconditional, [F], [C, D], [beta, E])
-    sg.add_triplet(predicted, 1 << E, sg.mask_of([C, D]), 0)
+    assert not holds(unconditional, [BY], [X, A], [M, Y])
+    sg.add_triplet(predicted, 1 << Y, sg.mask_of([X, A]), 0)
     sg.close(predicted)
-    assert holds(predicted, [E], [beta, C, D])
-    assert holds(predicted, [F], [C, D], [beta, E])
+    assert holds(predicted, [Y], [M, X, A])
+    assert holds(predicted, [BY], [X, A], [M, Y])
 
     # Recreate the LP using the paper's nodes and Shannon rows. A nonnegative
     # sum of target CMIs vanishes iff every target vanishes. Homogeneity lets
@@ -145,7 +145,7 @@ def kpc_checks(g, child, use_mosek):
     shannon = entropy.elemental_inequalities(len(nodes))
     ncols = shannon.shape[1]
     hypotheses = [row for _, row in entropy.local_markov_rows(parents, nodes)]
-    hypotheses.extend(g._entropic_hypotheses(frozenset({F}), restricted, (E,)))
+    hypotheses.extend(g._entropic_hypotheses(frozenset({BY}), restricted, (Y,)))
     Aeq = entropy.rows_to_csr(hypotheses, ncols)
     def status(target_parents):
         rows = [row for _, row in entropy.local_markov_rows(target_parents, target_parents)]
@@ -155,64 +155,64 @@ def kpc_checks(g, child, use_mosek):
                        b_eq=np.zeros(Aeq.shape[0]), method='highs').status
 
     assert status(restricted) == 0              # A model with the old latent can violate the target.
-    fresh = {F: {beta, E}, C: set(), D: {C, beta}, E: set(), beta: set()}
+    fresh = {BY: {M, Y}, X: set(), A: {X, M}, Y: set(), M: set()}
     assert status(fresh) == 2                   # Positive target impossible for the fresh-source DAG.
     if use_mosek:
-        assert g._entropic_certificate(frozenset({F}), restricted, (E,), try_markov=False) == 'relabel'
-        assert g.fritz_certificate(E, kept, {F}, engine='lp') == 'entropic'
-        alternate = fritz_params(E, F, (C, D), 'entropic', predictor_mode='split')
+        assert g._entropic_certificate(frozenset({BY}), restricted, (Y,), try_markov=False) == 'relabel'
+        assert g.fritz_certificate(Y, kept, {BY}, engine='lp') == 'entropic'
+        alternate = fritz_params(Y, BY, (X, A), 'entropic', predictor_mode='split')
         result, = [out for p, out in g.fritz_steps(predictor_mode='split', engine='lp') if p == alternate]
         assert result.unique_id == child.unique_id
 
 
 def binary_sources():
     old, fresh = Counter(), Counter()
-    for a, b, c in product(range(2), repeat=3):
-        d = c ^ b
-        old[c, d, a ^ c ^ d, (a, b)] += 1
-        fresh[c, d, a, (a ^ b, b)] += 1
+    for l_bit, m, x in product(range(2), repeat=3):
+        a = x ^ m
+        old[x, a, l_bit ^ x ^ a, (m, l_bit ^ m)] += 1
+        fresh[x, a, l_bit, (m, l_bit)] += 1
     assert old == fresh
-    assert Counter((c, d, e) for c, d, e, _ in old) == Counter(product(range(2), repeat=3))
-    assert all(e == (a ^ b) for _, _, e, (a, b) in old)
-    for a in range(2):
-        assert {e for _, _, e, f in old if f[0] == a} == {0, 1}
+    assert Counter((x, a, y) for x, a, y, _ in old) == Counter(product(range(2), repeat=3))
+    assert all(y == y_hat for _, _, y, (_, y_hat) in old)
+    for l_bit in range(2):
+        assert {y for _, _, y, (b, _) in old if y ^ b == l_bit} == {0, 1}
 
 
 def bell_checks():
     """Compute the Bell witness and simulate the larger report in the Fritz V example."""
-    z = np.diag([1, -1])
-    x = np.array([[0, 1], [1, 0]])
+    sigma_z = np.diag([1, -1])
+    sigma_x = np.array([[0, 1], [1, 0]])
     state = np.array([1, 0, 0, 1]) / np.sqrt(2)
-    q = np.zeros((2,) * 4)  # q(d,o | c,e)
-    for c, e, d, o in product(range(2), repeat=4):
-        left = (z + (-1)**c * x) / np.sqrt(2)
-        right = (z, x)[e]
-        pd = (np.eye(2) + (-1)**d * left) / 2
-        po = (np.eye(2) + (-1)**o * right) / 2
-        q[c, e, d, o] = state @ np.kron(pd, po) @ state
-    np.testing.assert_allclose(q.sum(axis=3), 0.5)  # E independent of (C,D)
-    np.testing.assert_allclose(q.sum(axis=2), 0.5)  # O independent of C given E
+    q = np.zeros((2,) * 4)  # q(a,b | x,y)
+    for x, y, a, b in product(range(2), repeat=4):
+        left = (sigma_z + (-1)**x * sigma_x) / np.sqrt(2)
+        right = (sigma_z, sigma_x)[y]
+        pa = (np.eye(2) + (-1)**a * left) / 2
+        pb = (np.eye(2) + (-1)**b * right) / 2
+        q[x, y, a, b] = state @ np.kron(pa, pb) @ state
+    np.testing.assert_allclose(q.sum(axis=3), 0.5)  # Y independent of (X,A)
+    np.testing.assert_allclose(q.sum(axis=2), 0.5)  # B independent of X given Y
     correlators = (q * [[1, -1], [-1, 1]]).sum(axis=(2, 3))
     signs = np.array([[1, 1], [1, -1]])
     np.testing.assert_allclose(correlators, signs / np.sqrt(2))
     np.testing.assert_allclose((signs * correlators).sum(), 2 * np.sqrt(2))
 
-    # Compare the full visible laws on C,(d,t),E,(S,O), including the extra bit.
+    # Compare the full visible laws on X,(a,t),Y,(B,Y), including the extra bit.
     copied = np.zeros((2,) * 6)
     simulated = np.zeros_like(copied)
-    for c, e, d, o, t in product(range(2), repeat=5):
-        copied[c, d, t, e, e, o] = q[c, e, d, o] / 8  # fair C, E, T
-    for c, s, o, r, d in product(range(2), repeat=5):
-        p_o = q[0, s, :, o].sum()
-        p_d = q[c, s, d, o] / q[c, s, :, o].sum()
-        t = s ^ r
-        simulated[c, d, t, t ^ r, s, o] += p_o * p_d / 8  # fair C, S, R
+    for x, y, a, b, t in product(range(2), repeat=5):
+        copied[x, a, t, y, b, y] = q[x, y, a, b] / 8  # fair X, Y, T
+    for x, y, b, r, a in product(range(2), repeat=5):
+        p_b = q[0, y, :, b].sum()
+        p_a = q[x, y, a, b] / q[x, y, :, b].sum()
+        t = y ^ r
+        simulated[x, a, t, t ^ r, b, y] += p_b * p_a / 8  # fair X, Y, R
     np.testing.assert_allclose(simulated, copied)
 
 
 def cardinality_checks(index, cache):
     # Figure on the class that used to be open class 1. Its classical model
-    # has A on EF, B on DF, L on CDE. The same roles support two seed witnesses.
+    # has L shared by Y and BY, M by A and BY, and R by A and Y.
     # The cached shortest proof may use Instrumental. Independently check
     # that Bell and Instrumental each suffice for every newly resolved member.
     keys = {tuple(entry['id']) for entry in cache.entries.values() if TRICK in entry['versions']}
@@ -224,11 +224,36 @@ def cardinality_checks(index, cache):
             assert any(dict(params)['seed'] == name and seed.unique_id == SEEDS[name].unique_id
                        for params, seed in generate(member)), (name, member)
 
-    F, C, D, E = range(4)
-    target = graph(4, [(D, E)], quantum=[(D, F), (E, F), (C, D, E)])
-    assert index.key(target) == (4, 2, 0, 1627)
-    moves = [(dict(params), child) for params, child in cardinality_tricks(SEEDS)[TRICK](target)
-             if dict(params)['roles'] == (C, D, E, F)]
+    BY, X, A, Y = range(4)
+    edges = [(X, A), (X, Y), (A, Y)]
+    target = graph(4, edges, quantum=[(A, BY), (Y, BY), (A, Y)])
+    extended = graph(4, edges, classical=[(A, Y), (Y, BY)], quantum=[(A, BY)])
+    original = graph(4, edges, classical=[(Y, BY)], quantum=[(A, BY)])
+    key = index.key(target)
+    assert key == (4, 2, 0, 1627) and len(list(index.members(key))) == 12
+    # Table 3 in the short note. Bit 1 adds X->A, bit 2 adds X->Y.
+    rows = [
+        ([(X, A, Y)], (0, 1, 2, 3)),
+        ([(A, Y)], (3,)),
+        ([(A, Y), (X, A)], (2, 3)),
+        ([(A, Y), (X, Y)], (1, 3)),
+        ([(A, Y), (X, A), (X, Y)], (1, 2, 3)),
+    ]
+    ids = set()
+    for sources, masks in rows:
+        for mask in masks:
+            arrows = [(A, Y)] + [(X, v) for bit, v in [(1, A), (2, Y)] if bit & mask]
+            member = graph(4, arrows, quantum=[(A, BY), (Y, BY)] + sources)
+            assert index.key(member) == key, (sources, mask)
+            ids.add(member.unique_unlabelled_id)
+    assert len(ids) == 12
+
+    generate = cardinality_tricks(SEEDS)[TRICK]
+    moves = [(dict(params), child) for params, child in generate(target)
+             if dict(params)['roles'] == (X, A, Y, BY)]
+    for g in (extended, original):
+        assert any(dict(params)['roles'] == (X, A, Y, BY) and dict(params)['seed'] == 'QG_Bell_Edge_Edge'
+                   for params, _ in generate(g))
     (params, bell), = [(p, child) for p, child in moves if p['seed'] == 'QG_Bell_Edge_Edge']
     assert params['sizes'] == (2, 2, 2, 2) and params['order'] == 'CEDO'
     assert params['target_sizes'] == (2, 2, 2, 4) and params['recovery'] == 'keep E'
@@ -236,7 +261,7 @@ def cardinality_checks(index, cache):
     assert params['sizes'] == (3, 2, 2) and params['order'] == 'CDO'
     assert params['target_sizes'] == (3, 2, 2, 4) and params['recovery'] == 'stitch E=D'
     assert inst.unique_id == SEEDS['QG_Instrumental_Edge'].unique_id
-    return target, bell
+    return target, bell, extended, original
 
 
 def split_checks(g, child, endpoint):
@@ -296,6 +321,17 @@ def panel_graphs():
     """Read the visible arrows and every latent-to-visible incidence actually drawn."""
     src = (HERE / 'pictures.tex').read_text()
     calls = re.findall(r'\\Diagram\s*\{([\w-]+)\}\s*\{([^{}]*)\}\s*\{([^{}]*)\}\s*\{([^{}]*)\}', src)
+    shared = (HERE.parent / 'cardinality-aware-fritz' / 'panels.tex').read_text()
+    assert r'\input{../cardinality-aware-fritz/panels}' in src
+    assert r'\input{panels}' in (HERE.parent / 'cardinality-aware-fritz' / 'graphs.tex').read_text()
+    assert r'\def\panelLabelBY{\mathbf{B,\!Y}}' in shared and r'\censusLabelBY}{\mathbf{B,\!Y}}' in src
+    visible = re.search(r'\\foreach .*? in \{(X/[^}]+)\}', shared).group(1)
+    triptych = re.findall(r'\\FritzPanel\{(\w+)\}\{\d+\}\s*\{([^{}]*)\}\s*\{([^{}]*)\}\s*\{([^{}]*)\}', shared)
+    assert [(name, dashed) for name, _, _, dashed in triptych] == [
+        ('extended', 'C1/Y'), ('original', 'X/Y,A/Y'), ('bell', '')]
+    for name, sources, solid, dashed in triptych:
+        calls.append(('cardinality-' + name, visible, sources, solid + ',' + dashed))
+
     def fields(group):
         return [tuple(item.strip().split('/')) for item in group.strip().split(',') if item.strip()]
 
@@ -326,7 +362,7 @@ def check_figure_pairs():
     prefixes = {'degradation': 'deg', 'fixing': 'fix', 'naive': 'naive', 'teleportation': 'tele',
                 'stitching': 'stitch', 'postselection': 'post', 'splitting': 'split', 'parent': 'parent',
                 'dsep': 'dsep', 'semigraphoid': 'kpc', 'entropic': 'kpc',
-                'cardinality': 'cardinality', 'upward': 'up'}
+                'upward': 'up'}
     # Read the first four arguments of each call, allowing nested braces in panel titles.
     src = (HERE / 'pictures.tex').read_text()
     found = {}
@@ -352,7 +388,7 @@ def check_figure_pairs():
     main = (HERE / 'piggyback_rules.tex').read_text()
     body = main + ''.join((HERE / (name + '.tex')).read_text()
                           for name in re.findall(r'\\input\{([^}]+)\}', main))
-    assert Counter(re.findall(r'\\censusfigure\{([a-z]+)\}', body)) == Counter(prefixes.keys())
+    assert Counter(re.findall(r'\\censusfigure\{([a-z]+)\}', body)) == Counter([*prefixes, 'cardinality'])
 
 
 def labelled(g, names):
@@ -410,7 +446,7 @@ def main(use_mosek):
     kpc_checks(*paths['kpc'], use_mosek)
     binary_sources()
     bell_checks()
-    bottleneck, bell = cardinality_checks(index, cache)
+    bottleneck, bell, extended, original = cardinality_checks(index, cache)
     upper, triangle, _ = paths['up']
     lower = upward_checks(index, upper, triangle)
 
@@ -432,8 +468,11 @@ def main(use_mosek):
     copy_labels = ('A', 'B', 'C', 'D', 'Bp')
     pair('split', before, 'ABCD', split, copy_labels)
     pair('parent', restricted, copy_labels, child, copy_labels[1:])
-    pair('kpc', paths['kpc'][0], 'FCDE', paths['kpc'][1], 'FCDE')
-    pair('cardinality', bottleneck, 'FCDE', bell, 'CEDO')
+    labels = ('BY', 'X', 'A', 'Y')
+    pair('kpc', paths['kpc'][0], labels, paths['kpc'][1], labels)
+    expected['cardinality-extended'] = labelled(extended, labels)
+    expected['cardinality-original'] = labelled(original, labels)
+    expected['cardinality-bell'] = labelled(paths['kpc'][1], labels)
     pair('up', upper, 'CSAB', lower, 'CSAB')
     for rule, before, after in [
         ('degradation', triangle, hybrid),

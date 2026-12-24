@@ -1,10 +1,11 @@
 """Fritz prediction with a binary message. See manuscript/cardinality-aware-fritz.
 
-F predicts E. In a classical model E=s(A,B)=e(A,D,L), D=d(B,L), C=c(D,L).
-At a fixed a* where s varies, D must distinguish the values of U=s(a*,B)
-for every L. Two possible reports imply H(D|U,L)=0. The witness also has
-E independent of (C,D), which permits an independent setting at the last
-laboratory. No assumption that E predicts all of F is used.
+The saved roles C, D, E, F, O denote X, A, Y, the joint node (B,Y), and B.
+In the notation of the paper, Y=s(L,M)=g(L,A,N), A=alpha(M,N), X=xi(A,N).
+At a fixed row l* where s varies, A must distinguish the answers U=s(l*,M)
+for every N. Two possible reports imply H(A|U,N)=0. The witness also has
+Y independent of (X,A), which permits an independent setting at the last
+laboratory. The second field predicts Y. The converse is unnecessary.
 
 The general theorem allows a tuple of reports. The matcher here implements
 three verified four-vertex placements. The transition consumes a specified

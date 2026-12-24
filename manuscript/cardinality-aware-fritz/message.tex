@@ -1,45 +1,30 @@
-\notehead{The information bottleneck}{One distinguishing row is enough}{message}
-Replace the quantum source by classical randomness \(B\). Write \(L\) for the source on \(C,D,E\) and \(A\) for the source on \(E,F\). The blocks \(A,B,L\) are mutually independent. Include private randomness in the blocks, with unused inputs ignored. For finite visible alphabets we can take finite sources. Replace each source in turn by a finite convex combination of conditional visible laws with the same average.
-\smallskip
-\pic{\begin{tikzpicture}[graph]
-\V{C}{0}{40}\LS{L}{25}{40}{1}\V{D}{2}{20}\V{E}{48}{20}
-\LS{B}{2}{0}{3}\V{F}{25}{0}\LS{A}{48}{0}{2}
-\cw{L}{C}\cw{L}{D}\cw{L}{E}\cw{A}{E}\cw{A}{F}\cw{B}{D}\cw{B}{F}\vw{D}{E}
-\node[anno,anchor=west] at (31,40) {\(L\)};
-\node[anno,anchor=west] at (54,0) {\(A\)};
-\node[anno,anchor=east] at (-4,0) {\(B\)};
-\draw[hair] (67,-4.5)--(67,44.5);
-\node[annob,anchor=west] at (75,40) {Permitted classical responses};
-\node[anchor=west,inner sep=0pt] at (76,17) {\(\begin{aligned}
- C&=c_*(L), & D&=d_*(B,L),\\
- E&=e_*(A,D,L),\\
- F&=f_*(A,B), & S&=s(A,B).
-\end{aligned}\)};
-\end{tikzpicture}}
-\fignote{The parents of \(E\) supply \(A,D,L\). The predictor \(F\) uses \(A,B\). Information from \(B\) can reach \(E\) only through \(D\). Here \(s\) reads the prediction from \(f_*\).}
+\notehead{From (b) to (c)}{Which inputs can the original graph lose?}{message}
+\lede{Panel (b) allows \(Y\) to read \(X,A\). Perfect prediction and \(Y\ind(X,A)\) suffice to remove both arrows, whatever the size of \(A\).}
 
-Perfect prediction means \(E\) is a function of \(F\). Consequently, for every supported combination of \(a,b,\ell\),
+In a finite classical model, call the source shared by the two outcome laboratories \(M\) and write \(L=\lambda_2\). Include local randomness in the independent sources, with extra inputs ignored. The setting \(X\) is independent of \(L,M\). In panel (b) the responses have the form
 \[
-     e_*\big(a,d_*(b,\ell),\ell\big)=s(a,b).
+ A=\alpha(X,M),\qquad Y=g(L,X,A),\qquad (B,\widehat Y)=f(L,M).
 \]
-If each row \(s(a,\cdot)\) is constant, \(E\) depends on \(A\) alone. Otherwise choose \emph{one} row \(a_*\) with at least two answers. Define \(U=s(a_*,B)\), the answer the predictor would give on that row. The hypothetical answer \(U\) depends only on the hidden source \(B\). Only \(S,O\) are fields of \(F\). The sender at \(D\) never sees \(A\), so the same message must work on every row.
+\sect{The two descriptions of \(Y\)}
+\strong{At the receiver.} Given \(X,A\), the only remaining input at \(Y\) is \(L\), independent of \(X,A,M\). Thus \(I(Y;M\mid X,A)=0\). The chain rule for mutual information gives
+\[
+ I(Y;X,A,M)=\underbrace{I(Y;X,A)}_{\text{observed}}+
+             \underbrace{I(Y;M\mid X,A)}_{\text{from panel (b)}}=0.
+\]
+\strong{At the predictor.} The second field of \(f(L,M)\) predicts \(Y\). Write \(Y=s(L,M)\) for that field. At fixed \(M\), the pair \((B,Y)\) depends only on \(L\), independently of \((X,A)\). Hence
+\[
+ p(x,a,y,b)=p(x)p(y)\sum_m p(m)\,p(a\mid x,m)\,p(b\mid y,m).
+\]
+The factorization gives a model on (c). A fresh source can distribute \(Y\) itself. The joint node samples \(B\) using \(Y,M\), then reports \(B,Y\). Only the visible distribution must be preserved.
 
-\pic{\begin{tikzpicture}[graph]
-\foreach \x/\pair/\entry in {28/00/0,42/01/0,56/10/1,70/11/1}{
-\node[anno] at (\x,28) {\pair};
-\node[annob] at (\x,16) {\entry};
-\node[anno] at (\x,4) {0};}
-\node[annob] at (6,28) {\(B=(u,v)\)};
-\node[annob] at (6,16) {\(a_*=1\)};
-\node[anno] at (6,4) {\(a=0\)};
-\draw[blue,rounded corners=1mm] (-5,11) rectangle (78,21);
-\node[anno,anchor=west] at (84,28) {The hidden source supplies two bits.};
-\node[anno,anchor=west] at (84,16) {Row one asks for \(U=u\).};
-\node[anno,anchor=west] at (84,4) {Row zero always asks for 0.};
-\end{tikzpicture}}
-\fignote{A decoding example. Let \(L\) include a fair bit \(T\) independent of \(C\). Send \(D=u\oplus T\) (addition modulo two). On row one the receiver recovers \(u\) using \(T\). Row zero ignores \(D\). Both leave the independent bit \(v\) hidden. The random flip ensures \(E\ind(C,D)\).}
-\sect{What is actually injective?}
-Fix \(L=\ell\). If two values of \(B\) gave different answers \(U\) but sent the same \(D\), the receiver on row \(a_*\) would have identical inputs and would need to give two answers. Hence distinct answers require disjoint nonempty sets of messages. With only two messages, each set is a singleton. Hence \(d\mapsto e_*(a_*,d,\ell)\) is injective on the supported messages. Other rows can be constant, as in Figure~3.
+For predetermined local signs \(a_x,b_y\in\{-1,1\}\), the CHSH combination is \(a_0(b_0+b_1)+a_1(b_0-b_1)=\pm2\). Averaging gives the classical bound \(2\), contradicting page~1.
+\sect{What changes in panel (a)?}
+Write \(R=\lambda_1\) for the extra independent source. The two responses that change are
+\[
+ A=\alpha(X,M,R),\qquad Y=g(L,X,A,R).
+\]
+Conditioning on \(A\) can now associate \(M\) with \(R\). For independent fair bits \(M,R\), set \(A=M\oplus R\), \(Y=A\oplus R=M\) and \((B,\widehat Y)=(0,M)\), with \(\oplus\) denoting addition modulo two. Then \(Y\ind(X,A)\) yet \(I(Y;M\mid X,A)=1\) bit. The original argument fails even for binary \(A\).
+
 \begin{aside}
-\strong{The information bottleneck.} Decoding gives \(H(U\mid D,L)=0\). Counting the two reports gives \(H(D\mid U,L)=0\). No further detail of \(B\) can affect \(D\) at fixed \(U,L\).
+\strong{Why draw \(X\) separately?} A single classical source on \(X,A,Y\) can distribute \((X,R)\). Conversely, sample \(X\) first. Given \(X=x\), both recipients can use the same independent random number \(R\) to sample the original source conditionally on \(x\). The two drawings have the same classical and quantum models. The separate source makes the extra input \(R\to Y\) visible.
 \end{aside}

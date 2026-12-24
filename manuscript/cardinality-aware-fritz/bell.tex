@@ -1,23 +1,19 @@
-\pdfbookmark[1]{The Bell example}{bell}\phantomsection\label{bell}
+\pdfbookmark[1]{The three graphs}{bell}\phantomsection\label{bell}
 {\sffamily\fontsize{25.8}{30}\selectfont\bfseries\color{navy}Cardinality-aware Fritz prediction\par}
 \medskip
-\lede{\strong{The predictor is \(F\). The predicted node is \(E\).} The report \(F=(S,O)\) contains a prediction \(S\) and a measurement outcome \(O\). Reading \(S\) tells us the value of \(E\) on every trial. Reading \(E\) need not tell us the value of \(O\).}
+\lede{The Bell settings are \(X,Y\) and the outcomes are \(A,B\). The square \strong{\(B,Y\)} is one node reporting both outcome and setting. The second field predicts the separate node \(Y\) on every trial. Knowing \(Y\) alone need not reveal \(B\).}
 
-The question is whether a classical explanation can exploit the extra parents of \(E\) in the graph on the left. The key is how many values the parent \(D\) actually reports in the chosen experiment.
-\[
- 2\to3\qquad \mathsf C\{1,2,3\}\qquad\mathsf C\{0,3\}\qquad\mathsf Q\{0,2\}
- \qquad (0,1,2,3)=(F,C,D,E).
-\]
+Which parents of \(Y\) can a classical explanation dispense with? The original graph of Khanna, Pusey and Colbeck (KPC) is in the middle. The extended graph on the left adds a common cause of \(A,Y\). The extra source can help \(Y\) interpret the message from \(A\).
 \input{graphs}
-\sect{Why the quantum experiment fits}
-The source \(\lambda_1\) supplies a fair bit \(c\) to \(C,D\). Independently, \(\lambda_2\) supplies a fair bit \(e\) to \(E,F\). Laboratory \(E\) simply reports \(e\), ignoring \(D\) and \(\lambda_1\). The two halves of the entangled state \(\psi_1=(\ket{00}+\ket{11})/\sqrt2\) go to \(D,F\).
+\sect{The experiment common to all three panels}
+Choose \(X\) uniformly. Independently, \(\lambda_2\) distributes a fair bit to \(Y\) and to the laboratory reporting \(B,Y\). The node \(Y\) simply reports that bit, ignoring every other input. The state \(\psi_1=(\ket{00}+\ket{11})/\sqrt2\) supplies one qubit to each measurement laboratory.
 
-At \(D\) measure \((Z+X)/\sqrt2\) or \((Z-X)/\sqrt2\) according to \(c=0,1\). At \(F\) measure \(Z\) or \(X\) according to \(e=0,1\). Here \(Z,X\) are Pauli matrices. Record the signs as \((-1)^d,(-1)^o\) and report \(F=(e,o)\). The CHSH correlations of \paper\ are
+For \(x=0,1\) measure \((\sigma_z+\sigma_x)/\sqrt2,(\sigma_z-\sigma_x)/\sqrt2\) respectively at \(A\). For \(y=0,1\) measure \(\sigma_z,\sigma_x\) respectively at \(B,Y\). With Pauli observables and signs \((-1)^a,(-1)^b\), the correlators of \paper\ give
 \[
- R_{ce}=\mathbb E[(-1)^{D+O}\mid C=c,E=e],
- \qquad R=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}.
+ R_{xy}=\mathbb E[(-1)^{A+B}\mid X=x,Y=y]=(-1)^{xy}/\sqrt2,\qquad
+ R_{00}+R_{01}+R_{10}-R_{11}=2\sqrt2.
 \]
 \begin{aside}
-\strong{Three facts about the data.} Perfect prediction gives \(H(E\mid F)=0\), where \(H\) denotes conditional entropy. Independent settings and no signalling give \(E\ind(C,D)\), where \(\ind\) denotes independence. The \emph{whole} report at \(D\) has only two values of positive probability, written \(\suppD=2\).
+\strong{Three facts about the data.} Write \(\widehat Y\) for the second field when distinguishing the two reports. Perfect prediction gives \(\widehat Y=Y\). Independent settings and no signalling give \(Y\ind(X,A)\). Finally, the \emph{whole} report at \(A\) takes only two values.
 \end{aside}
-A classical explanation may use all three parents of \(E\). Why do the three facts force the Bell bound? Pages 2--3 give the proof. Page~5 shows why three reports can defeat the transfer even though the graph still has the binary witness.
+A classical explanation may use all four parents of \(Y\) in (a). We first show why (b) reduces to (c) without a size bound. We then show exactly where the binary bound enters for (a).

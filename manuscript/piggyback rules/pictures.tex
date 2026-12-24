@@ -210,45 +210,49 @@
    \(A\) leaves both \(\psi_3\) and \(\psi_4\) on \(CD\). Panel (b) draws
    the tensor product as \(\psi_3\).}
 
+\newcommand{\censusLabelBY}{\mathbf{B,\!Y}}
 \Diagram{kpc-before}
-  {C/9/37,D/9/9,E/50/37,F/50/9}
-  {Q1/57/23,Q2/30/5}
-  {C/D,C/E,D/E,Q1/E,Q1/F,Q2/D,Q2/F}
+  {X/9/37,A/9/9,Y/50/37,BY/50/9}
+  {Q2/57/23,Q1/30/5}
+  {X/A,X/Y,A/Y,Q2/Y,Q2/BY,Q1/A,Q1/BY}
 \Diagram{kpc-after}
-  {C/9/37,D/9/9,E/50/37,F/50/9}
-  {C1/57/23,Q2/30/5}
-  {C/D,C1/E,C1/F,Q2/D,Q2/F}
-\censusPair{semigraphoid}{kpc-before}{\(F\) predicts \(E\)}
-  {kpc-after}{Restrict the inputs of \(E\)}
-  {When \(F\) predicts \(E\), the semigraphoid certificate allows
-   deletion of \(C\to E\) and \(D\to E\). In the Bell graph, \(\lambda_1\)
-   supplies the setting at \(E,F\), and \(\psi_2\) supplies the state
-   measured at \(D,F\). The proof constructs a fresh source on \(EF\)
-   in the classical model.}
-\censusPair{entropic}{kpc-before}{Prediction constraint \(H(E\mid F)=0\)}
+  {X/9/37,A/9/9,Y/50/37,BY/50/9}
+  {C2/57/23,Q1/30/5}
+  {X/A,C2/Y,C2/BY,Q1/A,Q1/BY}
+\censusPair{semigraphoid}{kpc-before}{The joint report predicts \(Y\)}
+  {kpc-after}{Restrict the inputs of \(Y\)}
+  {The square \(B,Y\) reports an outcome and a copy of the setting \(Y\).
+   The semigraphoid certificate allows deletion of \(X\to Y\) and \(A\to Y\).
+   In the Bell experiment \(\lambda_2\) distributes the setting and
+   \(\psi_1\) supplies the state measured by the two outcome laboratories.}
+\censusPair{entropic}{kpc-before}{Perfect prediction of \(Y\)}
   {kpc-after}{Bell experiment}
-  {The entropy program certifies the deletion of \(C\to E\) and
-   \(D\to E\), the same census move as Figure~\ref{fig:semigraphoid}.
-   The proof uses \(H(E\mid F)=0\) and the observable independence
-   \(I(E;CD)=0\) to justify a fresh classical source on \(EF\). The
-   census records the semigraphoid certificate for the move.}
+  {The entropy program certifies the deletion of \(X\to Y\) and
+   \(A\to Y\), the same census move as Figure~\ref{fig:semigraphoid}.
+   Perfect prediction and \(I(Y;X,A)=0\) justify a fresh classical
+   source \(\lambda_2\) shared by \(Y\) and the joint node \(B,Y\).
+   The census records the semigraphoid certificate for the move.}
 
-\Diagram{cardinality-before}
-  {C/6/42,D/6/21,E/54/21,F/30/0}
-  {Q1/6/0,Q2/54/0,Q3/30/42}
-  {D/E,Q1/D,Q1/F,Q2/E,Q2/F,Q3/C,Q3/D,Q3/E}
-\Diagram{cardinality-after}
-  {C/6/42,D/6/0,E/54/42,O/54/0}
-  {Q1/30/21}
-  {C/D,E/O,Q1/D,Q1/O}
-\censusPair{cardinality}{cardinality-before}{\(F\) predicts \(E\), \(D\) is binary}
-  {cardinality-after}{Independent Bell settings}
-  {In the quantum construction, \(\psi_3\) distributes the setting \(C\)
-   to \(C,D\), while \(\psi_2\) distributes \(E\) to \(E,F\). Laboratory
-   \(F\) measures its share of \(\psi_1\) and reports both the prediction
-   and the outcome \(O\). A classical explanation may also use the
-   input from \(\psi_3\) and the bit from \(D\) at \(E\).
-   The cardinality argument recovers the Bell model in panel~(b).}
+\newcommand{\censusFigurecardinality}{%
+  \begin{figure}[htbp]
+  \centering
+  \colorlet{hair}{articleblue!30}
+  \tikzset{graph/.style={x=1mm,y=1mm},
+    visible/.style={census visible}, classical/.style={census C}, quantum/.style={census Q},
+    cedge/.style={census edge,draw=censusRedLine}, qedge/.style={census edge,draw=censusGreenLine},
+    vedge/.style={census edge,draw=censusInk}, flow/.style={census edge,draw=articleblue},
+    anno/.style={font=\sffamily\small,text=articleblue,inner sep=1pt},
+    annob/.style={anno,font=\sffamily\small\bfseries}}
+  \makebox[\linewidth][c]{\input{../cardinality-aware-fritz/panels}}
+  \caption{Parents of \(Y\) in three versions of the Bell experiment.
+    The square \(B,Y\) is a single predictor. Dashed arrows are present
+    in each panel and absent from the next. A binary report at \(A\)
+    suffices to dispense with \(\lambda_1\to Y\) in (a). Starting from (b),
+    perfect prediction and \(Y\ind(X,A)\) suffice to remove \(X\to Y\)
+    and \(A\to Y\) for any size of \(A\). In (c) the joint node receives
+    the setting from \(\lambda_2\).}
+  \label{fig:cardinality}
+  \end{figure}}
 
 \Diagram{up-before}
   {A/30/28,B/30/7,C/9/38,S/51/38}

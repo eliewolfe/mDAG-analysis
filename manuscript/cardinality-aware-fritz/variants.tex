@@ -1,0 +1,46 @@
+\notehead{Appendix \enspace / \enspace Equivalence}{Why use the representative in panel (a)?}{families}
+\lede{Keep \(A\to Y\) and both sources reaching the joint node. The remaining choices concern how \(X\) reaches \(A,Y\) and how the two recipients share randomness.}
+
+\pic{\begin{tikzpicture}[graph]
+\foreach \j/\pos/\heading in {0/0/{(a) One common cause},1/56/{(b) A redundant arrow},2/112/{(c) A shared setting}}{
+\begin{scope}[xshift=\pos mm]
+\node[annob] at (19,67) {\heading};
+\V{A}{0}{20}\V{Y}{38}{20}\node[visible] (BY) at (19,0) {$\mathbf{B,\!Y}$};
+\QS{M}{0}{0}{1}\LS{L}{38}{0}{2}
+\qw{M}{A}\qw{M}{BY}\cw{L}{Y}\cw{L}{BY}\vw{A}{Y}
+\ifnum\j<2
+\V{X}{38}{54}\LS{R}{12}{54}{1}
+\cw{R}{X}\cw{R}{A}\cw{R}{Y}
+\ifnum\j=1\draw[vedge,dash pattern=on 1.5mm off .9mm,line width=.98pt] (X)--(Y);\fi
+\else
+\V{X}{0}{54}\LS{T}{38}{54}{3}\LS{R}{19}{34}{1}
+\cw{T}{X}\cw{T}{Y}\cw{R}{A}\cw{R}{Y}\vw{X}{A}
+\fi
+\end{scope}}
+\foreach \x in {47,103}{\draw[hair] (\x,70)--(\x,-5);}
+\end{tikzpicture}}
+\fignote{In (a) a common cause supplies \(X,A,Y\). In (b) the extra arrow \(X\to Y\) can be removed without prediction. In (c) the source \(\lambda_3\) can tell \(Y\) the setting even though \(X\to Y\) is absent.}
+
+\sect{Two reasons an arrow can disappear}
+In Figure~3(b), \(\lambda_1\) can sample \(X\) in advance and send the result directly to \(Y\). In Figure~1(a), \(X\) is independent of \(\lambda_1\). Removing the arrow there can deprive \(Y\) of information needed to decode \(A\).
+
+In Figure~3(c), \(\lambda_3\) replaces the arrow \(X\to Y\) of Figure~1(a). The source can generate the setting. Conversely, given \(X\), the receiver can sample \(\lambda_3\) from its conditional distribution. Both drawings preserve access to the setting.
+
+\sect{Enumeration up to relabelling}
+The drawings keep only \(\psi_1\) quantum. Table~3 groups the all-quantum versions.\par\smallskip
+\begingroup\renewcommand{\arraystretch}{1.10}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+\keylab{Sources among \(X,A,Y\)} & \keylab{Arrows out of \(X\)} & \keylab{Count}\\
+\midrule
+\(XAY\) & Either, both or neither & 4\\
+\(AY\) & Both & 1\\
+\(AY,XA\) & To \(Y\), optionally to \(A\) & 2\\
+\(AY,XY\) & To \(A\), optionally to \(Y\) & 2\\
+\(AY,XA,XY\) & Either or both & 3\\
+\bottomrule
+\end{tabular*}\endgroup
+\tabnote{All 12 members of the all-quantum census class \((4,2,0,1627)\), up to relabelling. Keep \(A\to Y\) and the two sources reaching the joint node as drawn. Each listed source has exactly the indicated children.}
+
+\sect{Why the hybrid drawings agree}
+A single classical source can sample all classical sources among \(X,A,Y\) and the randomness at \(X\). Conversely, every row can supply \(X\) to both recipients and separate shared randomness to \(A,Y\). The direct argument also covers Figures~1(a) and~3(a), which have separate hybrid keys in the code.

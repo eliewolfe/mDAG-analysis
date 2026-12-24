@@ -264,59 +264,56 @@ predictor removal then gives a classical model of the witness on
 \end{proof}
 
 \paragraph{The Khanna--Pusey--Colbeck example.}
-In Figure~\ref{fig:semigraphoid}, the independent sources reach \(E,F\)
-and \(D,F\). In a classical explanation, let \(L\) be the hidden variable
-on \(EF\) and \(M\) the hidden variable on \(DF\). Let \(F\) denote the full predictor
-announcement, including the added field that predicts \(E\).
-The path \(F\leftarrow M\to D\) stays open given \(L\), so the
-d-separation test cannot remove \(D\to E\). After the restriction,
-\(E\) receives only the classical register shared with \(F\).
-The restricted graph therefore gives \(E\ind U\), where \(U=(C,D)\).
-The observable independence is an instance of P3 \cite{KPC}.
-The census records a single transition to Bell. Among the 380 classes
-established before the cardinality stage, only the KPC class loses its
-proof when the search stops after d-separation.
-Section~\ref{sec:cardinality} supplies another route to Bell when the
-witness has a binary outcome. The authors' separate
-draft represents the predictor's setting field as a vertex and shows
-intermediate steps (draft Figure~4, discussed in Ref.~\cite{KPCdraft}).
+The Bell settings are \(X,Y\) and the outcomes are \(A,B\).
+In Figure~\ref{fig:semigraphoid} the square labelled \(B,Y\) is a single
+vertex. Write \((B,\widehat Y)\) for the report when distinguishing
+the two copies of the setting. Reading the second field predicts the
+separate vertex \(Y\) perfectly, so \(\widehat Y=Y\) almost surely.
+Knowing \(Y\) alone need not determine \(B\).
+
+In a classical explanation let \(L,M\) replace \(\psi_2,\psi_1\), respectively.
+The path from the joint node through \(M\) to \(A\) stays open given \(L\),
+so the d-separation test cannot remove \(A\to Y\). In the restricted
+graph \(Y\) receives only the classical register shared with the predictor.
+Hence \(Y\ind W\), where \(W=(X,A)\). The observable independence
+is an instance of P3 \cite{KPC}.
 \censusfigure{semigraphoid}
 
-By P1 the original classical DAG gives \(E\ind M\mid U\) because, given \(C,D\), the remaining
-inputs at \(E\) are independent of \(M\). Contraction with \(E\ind U\) gives
-\(E\ind(M,U)\). The original DAG also gives \(F\ind U\mid M\), and P2
-gives \(E\ind U\mid M,F\). By symmetry and contraction,
-\((F,E)\ind U\mid M\). Weak union now gives \(F\ind U\mid M,E\).
-Finally \(M\ind C\), since \(C\) is an independent root. The derived
-independences give the factorization
+By P1, \(Y\ind M\mid W\) because, given \(X,A\), the remaining inputs
+at \(Y\) are independent of \(M\). Contraction with \(Y\ind W\) gives
+\(Y\ind(M,W)\). The original DAG also gives \((B,\widehat Y)\ind W\mid M\),
+and P2 gives \(Y\ind W\mid M,B,\widehat Y\). By symmetry and contraction,
+\((B,\widehat Y,Y)\ind W\mid M\). Weak union gives
+\((B,\widehat Y)\ind W\mid M,Y\). Finally \(M\ind X\), since \(X\) is
+an independent root. The derived independences give the factorization
 \begin{equation}
- p(m,c,d,e,f)
- =p(m)\,p(c)\,p(d\mid m,c)\,p(e)\,p(f\mid m,e).
+ p(m,x,a,y,b,\hat y)
+ =p(m)\,p(x)\,p(a\mid m,x)\,p(y)\,p(b,\hat y\mid m,y).
  \label{eq:kpc-factor}
 \end{equation}
-A fresh independent source with law \(p(e)\) supplies \(E\) and the
-setting at \(F\). The variable \(M\) supplies the common cause of the
-measurement outcomes \(D,F\). Discarding the extra field of \(F\) in
-\eqref{eq:kpc-factor} gives a classical Bell model. The contradiction
-with a Bell witness requires only a classical model of the observed
-law. The fresh source avoids requiring the original \(L\) to determine
-\(E\).
+A fresh source with law \(p(y)\) supplies the setting at \(Y\) and at
+the joint node. Discarding the copy \(\widehat Y\) gives the classical
+Bell factorization. No bound on the alphabet of \(A\) was needed.
 
 \paragraph{Why a fresh source can be necessary.}
-On the graph in Figure~\ref{fig:semigraphoid}(a), take \(L,M,C\) to be independent fair bits and set
+Take independent fair bits \(L,M,X\) and set
 \[
-   D=C\oplus M,\qquad E=L\oplus C\oplus D=L\oplus M,\qquad F=(L,M).
+   A=X\oplus M,\qquad Y=L\oplus X\oplus A=L\oplus M,\qquad
+   (B,\widehat Y)=(M,L\oplus M).
 \]
-Here \(\oplus\) denotes addition modulo two. The displayed responses use only
-the old graph's inputs. The full \(F\) predicts \(E\), and \(E\ind(C,D)\)
-because the independent fair bit \(L\) makes \(E\) uniform conditional on
-\(C,D\). At either fixed value of \(L\), observing \(M\) determines \(E\). A response at \(E\) driven only by the old \(L\) and new
-private noise cannot reproduce the original joint law of \(E,M\)
-given \(L\). Instead, sample \(L',M,C\) as independent fair bits, set
-\(E=L'\) and \(D=C\oplus M\), and give \(F\) the pair \((L'\oplus M,M)\).
-For each \(M\), the substitution \(L'=L\oplus M\) bijectively matches
-the equally likely source assignments and preserves all four observed
-outputs.
+Here \(\oplus\) denotes addition modulo two. The fair bit \(L\) makes
+\(Y\) uniform given \(X,A\), yet at fixed \(L\) the value of \(Y\)
+varies with \(M\). The original response at \(Y\) cannot be written
+as a function of \(L\) alone. Instead sample independent fair bits
+\(L',M,X\), set \(Y=L'\), keep \(A=X\oplus M\) and report \((M,L')\).
+For each \(M\), the substitution \(L'=L\oplus M\) preserves the visible law.
+
+The census records a single transition to Bell. Among the 380 classes
+established before the cardinality stage, only the KPC class loses its
+proof when the search stops after d-separation. Section~\ref{sec:cardinality}
+supplies another route for a binary outcome. The authors' separate
+draft represents the predictor's setting field as a vertex and shows
+intermediate steps (draft Figure~4, discussed in Ref.~\cite{KPCdraft}).
 
 \subsection{Fritz IV. The entropic certificate}\label{sec:entropic}
 \begin{piggyback}{Fritz IV. The entropic certificate}
@@ -349,19 +346,19 @@ Predictor removal would then give a classical model of the original
 witness on \(\Gfamiliar\), a contradiction.
 \end{proof}
 
-For the same deletion of \(C\to E\) and \(D\to E\) in
-Figure~\ref{fig:entropic}, the graph and observable separations give
+For the deletion of \(X\to Y\) and \(A\to Y\) in Figure~\ref{fig:entropic},
+the graph and observable separations give, with \(W=(X,A)\),
 \[
- I(E;M\mid U)=0,\qquad I(F;U\mid M)=0,\qquad I(E;U)=0,\qquad I(M;C)=0.
+ I(Y;M\mid W)=0,\quad I(B,\widehat Y;W\mid M)=0,\quad I(Y;W)=0,\quad I(M;X)=0.
 \]
-The chain rule first yields \(I(E;U,M)=0\). From full prediction,
-\(0\le I(E;U\mid M,F)\le H(E\mid M,F)\le H(E\mid F)=0\).
-A second application of the chain rule, in its two orders, gives
-\begin{align}
- I(F;U\mid M)+I(E;U\mid M,F)
- &= I(E;U\mid M)+I(F;U\mid M,E)=0 . \label{eq:kpc-entropy}
-\end{align}
-Both terms on the right are nonnegative. In particular \(I(F;U\mid M,E)=0\).
+The chain rule first yields \(I(Y;W,M)=0\). Perfect prediction gives
+\(0\le I(Y;W\mid M,B,\widehat Y)\le H(Y\mid B,\widehat Y)=0\).
+Applying the chain rule in both orders gives
+\begin{equation}
+ I(B,\widehat Y;W\mid M)+I(Y;W\mid M,B,\widehat Y)
+ = I(Y;W\mid M)+I(B,\widehat Y;W\mid M,Y)=0 . \label{eq:kpc-entropy}
+\end{equation}
+Both terms on the right are nonnegative. In particular \(I(B,\widehat Y;W\mid M,Y)=0\).
 The entropy equalities establish all factors in \eqref{eq:kpc-factor}.
 More generally, the chain rule and nonnegativity justify every
 semigraphoid inference, so a semigraphoid proof also gives an entropic

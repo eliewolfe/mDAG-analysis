@@ -32,7 +32,7 @@
 \definecolor{rose}{HTML}{FCEBE9}
 \hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue,
  pdftitle={Cardinality-aware Fritz prediction},
- pdfsubject={Why a binary parent of the predicted node suffices. A Bell experiment and a general criterion.},
+ pdfsubject={Why a binary parent of the predicted node suffices. The extended KPC graph, original KPC graph and Bell experiment.},
  pdfauthor={mDAG-analysis | Research note},pdfdisplaydoctitle=true,
  pdfstartview=FitH,bookmarksopen=true}
 \urlstyle{same}
@@ -75,8 +75,6 @@
 \newtcolorbox{aside}{enhanced,colback=glaze,frame hidden,sharp corners,
  borderline west={1.2pt}{0pt}{blue},left=3mm,right=3mm,top=1.7mm,bottom=1.7mm,
  before skip=7pt,after skip=3pt,coltext=ink}
-\newcommand{\Bell}{G_{\mathrm{Bell}}}
-\newcommand{\Gt}{G_{\mathrm{target}}}
 \newcommand{\ind}{\mathrel{\perp\!\!\!\perp}}
 \newcommand{\supp}{\operatorname{supp}}
 \newcommand{\ket}[1]{\lvert #1\rangle}
@@ -106,7 +104,7 @@
 \newcommand{\bottomref}[1]{\vfill\sourceref{#1}}
 \newtheorem{prop}{Proposition}
 \newcommand{\paper}{\href{https://arxiv.org/html/2512.04058v1\#S3.T1}{Khanna, Pusey and Colbeck, Table~1}}
-\newcommand{\suppD}{\lvert\supp D\rvert}
+
 \begin{document}
 \color{ink}
 \input{bell}
@@ -114,4 +112,6 @@
 \input{proof}
 \input{criterion}
 \input{ternary}
+\input{limits}
+\input{variants}
 \end{document}
