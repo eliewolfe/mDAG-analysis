@@ -151,6 +151,17 @@ def test_deeper_census_proofs_and_hierarchy(proving_QC_Gaps, tmp_path):
         (1, 2): 6}
     assert warm.proven == report.proven
     assert all((reached[k] & numbers.keys()) == {k} for k in numbers)
+    # Filtering restricts open roots. It must not delete any intermediate paths.
+    from district_census import DistrictCensus
+    from conftest import load_special_application
+    analysis = load_special_application("open_classes_analysis")
+    districts = DistrictCensus(report)
+    filtered = analysis.recorded_graph(report, districts=districts)
+    assert sorted(numbers[k] for k in districts.recovered) == [1, 9, 33, 37]
+    assert len(filtered.open_keys) == 37 and len(districts.full_proven) == 389
+    assert all(filtered.reachable_from(k) == reached[k] for k in filtered.open_keys)
+    assert analysis.part_1(filtered) == {}
+    assert all(sum(x in reached[k] for k in filtered.open_keys) <= 1 for x in candidates)
     goal = next(k for k in numbers if numbers[k] == 1)
     hypothesis = S.build_report(report.explorer, report.inputs, report.seeds, {}, known={'class 1': goal})
     assert {numbers[k] for k in hypothesis.proven.keys() - report.proven.keys()} == {1}

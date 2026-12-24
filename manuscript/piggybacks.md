@@ -1,5 +1,7 @@
 # Piggybacks for quantum-classical gaps
 
+> These tables describe the full proof search (`--all-structures`). See the [district-irreducible census](district_census.md) for the 37 remaining classes, both numbering systems, and the effect of factorization.
+
 > The [branch guide](../BRANCHES.md) describes the maintained branches. The census here includes cardinality-aware Fritz prediction ([7.10](#710-cardinality-aware-fritz-prediction)).
 
 *What each structural transformation in this repository proves, why it is sound, what it contributes to the four-node census, and where it lives in the code.*

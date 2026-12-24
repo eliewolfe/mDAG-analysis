@@ -9,8 +9,8 @@ dominance, face splitting for the families of facets whose parts C_i no other fa
 a -> b, either a has one source whose members all see a's visible parents, or every member of a's facets except
 a and b is premeasurable.
 Each strongly connected component is a proven quantum equivalence class. The classical metagraph uses strong face
-splitting and the unrestricted HLP rule. ALL COUNTS ARE OVER CLASSES; the report also gives the number
-of structures and of classical classes they comprise.
+splitting and the unrestricted HLP rule. The default census counts only district-irreducible members and the
+classes they meet. The proof search uses every member. --all-structures prints the historical search report.
 
 The seeds (known_QC_gaps.SEEDS, three- and four-node) are classes too: a seed whose classical facets each have
 at most one member that is not premeasurable (QmDAG.lift) is the class of its all-quantum version, so the nine Bell seeds
@@ -48,6 +48,7 @@ from typing import Dict, List, Optional, Tuple
 from quantum_mDAG import ENGINES, ENTROPIC_STATS, ENGINE_DISAGREEMENTS
 import semigraphoid
 from equivalence_classes import ClassIndex
+from district_census import DistrictCensus
 from known_QC_gaps import SEEDS
 from qc_gap_search import prove_gaps, default_stages, GapReport, FRITZ_TRICKS_ALL, ladder
 from gap_cache import GapCache, CACHE_PATH
@@ -99,7 +100,7 @@ def run_search(index: Optional[ClassIndex] = None, max_visible=None, verbose=Tru
     if index is None:
         index = build_index(verbose=verbose)
     inputs = census_inputs(index)
-    print(f"Census inputs: {len(inputs)} quantum equivalence classes "
+    print(f"Proof search inputs: {len(inputs)} quantum equivalence classes "
           f"({index.all_quantum_structures(index.input_keys(4))} structures up to relabelling)")
     t0 = time.time()
     cache = GapCache.load(cache_path, seeds=SEEDS, keyed_by='class', with_cardinality=with_cardinality) if use_cache else None
@@ -149,7 +150,27 @@ def proven_through_fritz(report: GapReport, tricks=FRITZ_TRICKS_ALL) -> List:
     return found
 
 
+def print_district_report(report: GapReport) -> None:
+    """Report the filtered census and account for proofs on the original denominator."""
+    census = DistrictCensus(report)
+    index = report.explorer.index
+    print(census.summary())
+    print(f"On the original denominator, {len(census.recovered)} additional classes have a proven factor. "
+          f"Including these recoveries gives {len(census.full_proven)} of {len(report.input_ids)} classes, "
+          f"{index.all_quantum_structures(census.full_proven)} of "
+          f"{index.all_quantum_structures(report.input_ids)} structures.")
+    for r in census.removed:
+        if r.parent_key in census.recovered:
+            for district, factor in r.factors:
+                if factor in census.factor_proofs:
+                    print(f"    {r.parent_key} via district {district} of {r.structure.as_mDAG} -> {factor}")
+    print("Open district-irreducible classes (one retained member each):")
+    for i, key in enumerate(census.remaining, 1):
+        print(f"    {i:>2} [{len(census.members[key])}] {key}  {census.members[key][0].as_mDAG}")
+
+
 def print_report(report: GapReport, certificates_for=()) -> None:
+    """Full proof search, including reducible inputs and per-stage statistics."""
     counts = report.counts
     print("=" * 20, "The census over quantum equivalence classes", "=" * 20)
     print(f"Input classes: {counts['inputs']} ({counts.get('structures', counts['inputs'])} structures up to relabelling, "
@@ -220,8 +241,14 @@ if __name__ == '__main__':
     parser.add_argument('--no-cache', dest='use_cache', action='store_false')
     parser.add_argument('--descendants', dest='allow_descendants', action='store_true')
     parser.add_argument('--no-early-exit', dest='early_exit', action='store_false')
+    parser.add_argument('--all-structures', action='store_true',
+                        help='show the full proof search including reducible graphs, stages and certificates')
     args = parser.parse_args()
     if args.deep and args.max_visible is not None and not 4 <= args.max_visible <= 6:
         parser.error("--max-visible must be between 4 and 6 for the deeper census")
+    all_structures = vars(args).pop('all_structures')
     report, cache = run_search(**vars(args))
-    print_report(report, certificates_for=proven_through_fritz(report))
+    if all_structures:
+        print_report(report, certificates_for=proven_through_fritz(report))
+    else:
+        print_district_report(report)

@@ -21,6 +21,10 @@ separately and is not to be merged into `main`.
 
 ## Results belong to their branch
 
+The table compares full proof searches. On `main` pass `--all-structures` to reproduce it.
+The [default district-irreducible census](manuscript/district_census.md) counts 355 proven
+classes out of 392, with 37 open. It keeps every member available for proof search.
+
 The two HLP rules group the four-node structures into different proven quantum
 equivalence classes. The forward search in [PR #27](https://github.com/eliewolfe/mDAG-analysis/pull/27) also uses the cardinality-aware Fritz rule.
 The new rule resolves five further classes covering 16 structures. Disabling the rule
@@ -49,7 +53,7 @@ From the repository root, after installing the dependencies described in the
 
 ```sh
 git switch main
-python "Special Applications/proving_QC_Gaps.py" --no-cache
+python "Special Applications/proving_QC_Gaps.py" --no-cache --all-structures
 pytest
 pytest -m slow -k test_search_counts
 
