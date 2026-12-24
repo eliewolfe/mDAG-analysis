@@ -75,9 +75,10 @@ spaces it as a relation). `python manuscript/check_math.py --attach-punctuation 
 Every proof that one structure inherits a quantum-classical gap from another has two halves. Name them in full and
 say what they mean where they first appear; do not write "lift" or "pull-back".
 
-* **The quantum direction**: a quantum model of the first structure can produce every quantum distribution of the
-  structure with the known gap, in a form that has the extra observable properties the step relies on (for
-  instance, one node perfectly predicts another).
+* **The quantum direction** explains how the first structure can reproduce the experiment witnessing the known gap,
+  with any extra observable properties the step requires (for instance, one node perfectly predicts another).
+  Specify whether the construction works for every quantum distribution of the familiar structure or requires
+  a particular witness, for example one with a binary outcome.
 * **The classical direction**: if a distribution with those properties were classical in the first structure, the
   corresponding distribution would be classical in the structure with the known gap.
 

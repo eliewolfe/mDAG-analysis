@@ -76,7 +76,7 @@ def replay_gap_witnesses(report):
     from functools import lru_cache
     import qc_gap_search as S
     explorer = report.explorer
-    elementary = S.elementary_tricks()
+    elementary = {**S.elementary_tricks(), **S.CF.cardinality_tricks(report.seeds)}
     routes = report.bounded.to_goals(report.seed_keys)
 
     @lru_cache(None)
@@ -117,10 +117,10 @@ def test_deeper_census_proofs_and_hierarchy(proving_QC_Gaps, tmp_path):
     index = proving_QC_Gaps.build_index(verbose=False)
     path = tmp_path / 'known.json'
     report, _ = proving_QC_Gaps.run_search(index, cache_path=str(path), verbose=False)
-    assert len(report.proven) == 380
-    assert len(report.remaining) == 46
+    assert len(report.proven) == 385
+    assert len(report.remaining) == 41
     assert report.expanded_states[6, 'MUST_REDUCE'] > 0 and report.expanded_states[5, 'SPENT'] > 0
-    assert len(report.proven_structure_ids()) == 477
+    assert len(report.proven_structure_ids()) == 570
     assert replay_gap_witnesses(report) >= 370
     legacy, _ = proving_QC_Gaps.run_search(index, deep=False, use_cache=False, verbose=False)
     assert set(report.proven) == set(legacy.proven)
@@ -140,21 +140,20 @@ def test_deeper_census_proofs_and_hierarchy(proving_QC_Gaps, tmp_path):
     reached = {k: report.bounded.forward(k) for k in numbers}
     assert {k: warm.bounded.forward(k) for k in numbers} == reached
     targets = set().union(*reached.values())
-    assert len(targets) == 15619
+    assert len(targets) == 14246
     candidates = {key for key in targets
                   if not report.screening.verdict(report.explorer.representatives[key]).startswith('gap-free')}
-    assert len(candidates) == 1608
+    assert len(candidates) == 824
     from collections import Counter
     payoff = Counter(tuple(sorted(numbers[k] for k in numbers if target in reached[k]))
                      for target in candidates)
     assert {group: count for group, count in payoff.items() if len(group) > 1} == {
-        (1, 2): 321, (1, 2, 3): 11, (1, 2, 6): 8, (1, 2, 7): 44, (1, 2, 3, 6, 7): 219, (4, 5): 6}
+        (1, 2): 6}
     assert warm.proven == report.proven
-    assert {(numbers[k], numbers[t]) for k in numbers for t in (reached[k] & numbers.keys()) - {k}} == {
-        (2, 1), (3, 1), (6, 1), (7, 1)}
+    assert all((reached[k] & numbers.keys()) == {k} for k in numbers)
     goal = next(k for k in numbers if numbers[k] == 1)
     hypothesis = S.build_report(report.explorer, report.inputs, report.seeds, {}, known={'class 1': goal})
-    assert {numbers[k] for k in hypothesis.proven.keys() - report.proven.keys()} == {1, 2, 3, 6, 7}
+    assert {numbers[k] for k in hypothesis.proven.keys() - report.proven.keys()} == {1}
 
 
 def test_shared_source_saturation_against_classical_metagraphs():

@@ -1,0 +1,28 @@
+\notehead{Appendix \enspace / \enspace Individual arrows}{Can we remove just one arrow from (a)?}{limits}
+\lede{The size restriction matters even if the goal is to delete just one of the three arrows dashed in Figure~1. The fourth input, \(\lambda_2\), can be essential even for binary \(A\).}
+
+\sect{Deleting \(\lambda_1\to Y\) or \(A\to Y\)}
+Table~1 rules out either deletion separately. Removing \(\lambda_1\to Y\) leaves panel (b), so page~2 would give a Bell model. Removing \(A\to Y\) leaves \(Y=g(L,X,R)=s(L,M)\). At fixed \(L\), the two expressions are independent and equal, hence constant almost surely. Again \(Y\) depends only on \(L\) and the data would be Bell local.
+
+\sect{Deleting \(X\to Y\)}
+The decoder on page~5 actually ignores \(X\). To see why \(X\) can matter, add three settings \(x=2,3,4\). On the new settings let \(A\) be uniform on \(\{0,1\},\{1,2\},\{2,0\}\), respectively, independently of \(B,Y\). The quantum laboratory can toss a coin. In the classical model, include a fair bit \(T\) in \(R\) and use \(y\oplus T\) to select the first or second symbol of the indicated pair. The receiver knows the pair from \(X\) and recovers \(y\) using \(T\).
+
+Without \(X\to Y\), a classical model must still have a distinguishing row \(\ell_*\), since constant rows would give a Bell model on the original settings. Fix \(\ell_*,r\). Both answers must occur at \emph{each} new setting, by independence of \(M\) from \(X,L,R\). A single decoder must therefore assign different answers to the two symbols in each of the three pairs. Three symbols cannot all differ pairwise with only two answers.
+
+\sect{A test with just two settings}
+One can also test the classical implication alone. Let \(M=(b,y)\) be independent fair bits, reported together. Let \(R\) be a fair bit and \(X\) an independent fair setting. Use \(y\oplus R\) to select an entry in Table~2. Given \(x,R\), the receiver can tell \(y\) from the position of \(A\) within the pair.
+\par\smallskip\begingroup\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+\keylab{Ordered pair at \(A\)} &\((b,y)=00\)& \(01\)& \(10\)& \(11\)\\
+\midrule
+\(x=0\) & \((0,1)\) & \((0,1)\) & \((2,3)\) & \((2,3)\)\\
+\(x=1\) & \((0,2)\) & \((1,2)\) & \((1,2)\) & \((0,2)\)\\
+\bottomrule
+\end{tabular*}\endgroup
+\tabnote{Averaging over \(b\) gives the same distribution of \(A\) at both \(y\), for each \(x\). Thus \(Y\ind(X,A)\).}
+
+In any classical model, choose in each column a trial with \(x=1\) and \(A\ne2\). Hold \(m,r\) fixed. Varying \(\ell\) cannot change the column. The response at \(x=0\) fixes \(b\), and the response at \(x=1\) fixes \(b\oplus y\). The joint report depends only on \(\ell,m\), so the chosen \(m\) forces the column for every \(r\). At fixed \(\ell,r\), each pair occurs in columns forcing opposite \(y\). A decoder without \(X\) again faces the impossible three pairs.
+
+\sect{Keeping \(\lambda_2\to Y\)}
+Take independent fair \(X,Y,A\) and set \(B=A\) in (c). Without \(\lambda_2\to Y\) in (a), prediction forces \(Y\) to depend on \(M\) alone, since \(L\) is independent of \(M,X,R\). At fixed \(X,R\), binary \(A\) must encode \(Y\) exactly. Then \(A\) depends only on \(X,R,Y\), implying \(A\ind B\mid X,Y\), contrary to \(B=A\).

@@ -13,15 +13,15 @@ HAVE_MOSEK = importlib.util.find_spec("mosek") is not None
 # Section 1). The lookups (degradation, upward) are part of every group.
 EXPECTED_COUNTS = {
     'inputs': 426,
-    'proven': 380,
-    'remaining': 46,
+    'proven': 385,
+    'remaining': 41,
     'labelled_inputs': 426,
     'structures': 996,
-    'structures proven': 935,
-    'structures remaining': 61,
+    'structures proven': 951,
+    'structures remaining': 45,
     'classical classes of inputs': 376,
-    'classical classes of proven': 330,
-    'classical classes of remaining': 46,
+    'classical classes of proven': 335,
+    'classical classes of remaining': 41,
     'classical classes with proven and unproven': 0,
     'with identity': 2,
     'with PD': 349,
@@ -40,7 +40,7 @@ EXPECTED_COUNTS = {
 }
 
 # The cascade: the elementary stage (identity included), the parent piggyback, four d-separation Fritz stages and
-# four closure Fritz stages. The cumulative stage counts (by the stage in which each transition was recorded) must
+# four closure Fritz stages, followed by the cardinality certificate. The cumulative stage counts (by the stage in which each transition was recorded) must
 # agree with the rungs of the ladder (by the recorded parameters).
 EXPECTED_STAGES = [
     ('elementary', 374),
@@ -53,6 +53,7 @@ EXPECTED_STAGES = [
     ('Fritz, unsplit target, split predictor, semigraphoid closure', 380),
     ('Fritz, split target, unsplit predictor, semigraphoid closure', 380),
     ('Fritz, split target, split predictor, semigraphoid closure', 380),
+    ('Fritz, cardinality', 385),
 ]
 EXPECTED_LADDER = [count for _, count in EXPECTED_STAGES]
 
@@ -112,15 +113,14 @@ def test_search_counts_with_both_engines_agree(proving_QC_Gaps):
 @pytest.mark.slow
 def test_open_class_hierarchy(proving_QC_Gaps):
     """manuscript/open_classes.md, 1.2: with each open class declared a known gap in turn, the open classes that
-    become proven. Only class 1 (the numbering of manuscript Section 10, the order of report.remaining) has any:
-    classes 2, 3, 6 and 7. The census records every transition out of an unproven class, so this is reachability."""
+    become proven. No surviving class entails another. The census records every transition out of an unproven class, so this is reachability."""
     report, _ = proving_QC_Gaps.run_search(deep=False, verbose=False, with_entropic=True, use_cache=False, engine='semigraphoid')
     open_keys = [report.key(g) for g in report.remaining]
-    assert len(open_keys) == 46
+    assert len(open_keys) == 41
     reach = {key: report.explorer.reachable(key) for key in open_keys}
     follows = {i + 1: sorted(j + 1 for j, other in enumerate(open_keys) if other != key and key in reach[other])
                for i, key in enumerate(open_keys)}
-    assert {i: lower for i, lower in follows.items() if lower} == {1: [2, 3, 6, 7]}
+    assert {i: lower for i, lower in follows.items() if lower} == {}
 
 
 @pytest.mark.slow
@@ -140,8 +140,8 @@ def test_census_is_closed_and_the_equality_adds_nothing(proving_QC_Gaps):
                          max_visible=5, verbose=False, known=known, index=index)
     assert {again.key(g) for g in again.remaining} == set(open_keys)
     checks = load_special_application("kpc_figure4_checks")
-    (tally,) = checks.part_4(index, (("the 46 open classes", open_keys),)).values()
-    assert (tally['pairs'], tally['the census step certifies'], tally['both directions certify (either candidate)']) == (504, 184, 184)
+    (tally,) = checks.part_4(index, (("the 41 open classes", open_keys),)).values()
+    assert (tally['pairs'], tally['the census step certifies'], tally['both directions certify (either candidate)']) == (344, 98, 98)
     assert tally['both directions and the census step disagree'] == 0
 
 
@@ -161,6 +161,14 @@ def test_census_experiments():
         'naive_marginalization': (0, 0, 0), 'teleportation_marginalization': (9, 4, 5),
         'marginalization (either kind)': (11, 4, 7)}
 
+    direct = experiments.experiment_cardinality(index, baseline)
+    bell = direct['QG_Bell_Edge_Edge']
+    assert bell == direct['QG_Instrumental_Edge']
+    assert len(bell['new classes']) == 5
+    assert (bell['assignments'], bell['structures'], bell['classes'], bell['new structures']) == (30, 28, 9, 16)
+    assert direct['QG_Evans'] == {'assignments': 10, 'structures': 10, 'classes': 10,
+                                  'new structures': 0, 'new classes': []}
+
     cost = experiments.experiment_closure_cost(index)
     assert (cost['closure calls'], cost['relabel applicable']) == (696, 688)
     assert cost['seconds in the closure'] < 5            # 0.8 on the reference machine
@@ -176,7 +184,7 @@ def test_census_experiments():
     exit_off = experiments.experiment_early_exit(index, baseline)
     assert (exit_off['checks with the exit'], exit_off['checks without']) == (696, 706)
     assert (exit_off['certified with the exit'], exit_off['certified without']) == (37, 46)
-    assert exit_off['same proven classes'] and exit_off['same database'] and exit_off['database keys'] == 401
+    assert exit_off['same proven classes'] and exit_off['same database'] and exit_off['database keys'] == 429
 
     assert experiments.experiment_markov_target_set(index)['certified by markov'] == 0
 

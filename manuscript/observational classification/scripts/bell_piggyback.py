@@ -65,7 +65,7 @@ def main():
                                 with_entropic=True, with_split_predictors=True, allow_descendants=False,
                                 engine=None, verbose=False)
         results = {}
-        for depth, report in [('ten stages', baseline), ('bounded follow-up', bounded)]:
+        for depth, report in [('eleven stages', baseline), ('bounded follow-up', bounded)]:
             reached = [i for i, g in enumerate(graphs, 1) if report.key(g) in report.proven]
             assert reached == expected, (label, depth, reached)
             results[depth] = reached

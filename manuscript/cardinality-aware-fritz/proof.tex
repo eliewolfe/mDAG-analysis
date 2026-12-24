@@ -1,0 +1,40 @@
+\notehead{From (a) to (c)}{One distinguishing row is enough}{proof}
+In panel (a), the sender at \(A\) never sees \(L\). The message must work for every value of \(L\), because the receiver and the predictor must give the same answer. For all supported inputs,
+\[
+ g\bigl(\ell,x,\alpha(x,m,r),r\bigr)=s(\ell,m).
+\]
+If each row \(s(\ell,\cdot)\) is constant, \(Y\) depends only on \(L\) and the Bell factorization on page~2 follows immediately. Otherwise choose one row \(\ell_*\) on which the answer varies. Write
+\[
+ U=s(\ell_*,M).
+\]
+The variable \(U\) is the answer the predictor would give on that row. The observed answer on the actual row can be different.
+\pic{\begin{tikzpicture}[graph]
+\foreach \x/\pair/\entry in {28/00/0,42/01/0,56/10/1,70/11/1}{
+\node[anno] at (\x,25) {\pair};
+\node[annob] at (\x,14) {\entry};
+\node[anno] at (\x,3) {0};}
+\node[annob] at (6,25) {\(M=(u,v)\)};
+\node[annob] at (6,14) {\(\ell_*=1\)};
+\node[anno] at (6,3) {\(\ell=0\)};
+\draw[blue,rounded corners=1mm] (-5,9.5) rectangle (78,18.5);
+\node[anno,anchor=west] at (84,25) {The hidden source supplies two bits.};
+\node[anno,anchor=west] at (84,14) {Row one asks for \(U=u\).};
+\node[anno,anchor=west] at (84,3) {Row zero always asks for 0.};
+\end{tikzpicture}}
+\fignote{An example with independent fair bits. Set \(A=u\oplus R\) and report \((B,\widehat Y)=(v,Lu)\). On row one the receiver uses \(R\) to decode \(u\). Row zero ignores \(A\). Neither row reveals \(v\) to the receiver. The fair flip ensures \(Y\ind(X,A)\).}
+\sect{Where the alphabet bound enters}
+Fix \(x,r\). Two different answers \(U\) cannot share a message, since the receiver on row \(\ell_*\) would see identical inputs. With two possible reports, each answer has exactly one message.
+\[
+ \underbrace{H(U\mid A,X,R)=0}_{\text{perfect decoding}}\qquad
+ \underbrace{H(A\mid U,X,R)=0}_{\text{two available reports}}.
+\]
+Thus the decoder is injective on the chosen row at fixed \(x,r\). The second equality holds on \emph{every} trial, since the sender never sees \(L\). Even on other rows, \(H(Y\mid L,U)=0\). Indeed at fixed \(L,U\), the receiver now uses only \(X,R\) and the predictor only \(M\). Two independent answers that agree must be constant.
+\sect{Conditioning on the predicted node}
+Let \(W=(X,A)\). At fixed \(U\), the pair \(W\) uses only \(X,R\), independently of \(B,Y\). Put \(P_i(w)=P(W=w\mid U=i)\), numbering the two answers \(0,1\). By \(Y\ind W\),
+\[
+ P(w)=P(w\mid y)=P_0(w)+P(U=1\mid y)\,[P_1(w)-P_0(w)].
+\]
+If \(P_0\ne P_1\), the mixing weight is constant in \(y\), so \(U\ind Y\). Since \(X\ind(U,B,Y)\), use \(U\) as the shared randomness in the Bell factorization. If \(P_0=P_1\), then \(W\ind(B,Y)\) and the two outcome laboratories need no shared randomness.
+\begin{aside}
+\strong{Read Figure~1 in order.} The binary proof gives (c) directly. Every model on (c) also works on (b), so the extra deletion can be displayed as \(\lambda_1\to Y\) first. The unrestricted proof then removes \(X\to Y\) and \(A\to Y\). The unrestricted proof starts at (b).
+\end{aside}

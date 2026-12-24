@@ -501,7 +501,7 @@ def census_parts():
     inputs = list(dict.fromkeys(report.input_ids))
     gap_free = [key for key, members in index._members.items()
                 if members and members[0].number_of_visible == 4 and index.is_latent_free_equivalent(key)]
-    part_4(index, (("the 46 open classes", open_keys), (f"all {len(inputs)} classes of the census", inputs)))
+    part_4(index, ((f"the {len(open_keys)} open classes", open_keys), (f"all {len(inputs)} classes of the census", inputs)))
     part_5(index, explorer, set(report.seed_keys), gap_free, open_keys)
 
 

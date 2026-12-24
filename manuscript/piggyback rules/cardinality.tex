@@ -1,0 +1,141 @@
+\subsection{Fritz V. Cardinality-aware prediction}\label{sec:cardinality}
+\begin{piggyback}{Fritz V. Cardinality-aware prediction}
+Run a familiar witness on the target with a joint report predicting
+\(Y\). Require \(Y\) to be independent of all remaining records apart
+from the predictor. If a parent \(A\) of \(Y\) has at most two possible
+reports, Proposition~\ref{prop:cardinality} gives conditions under which
+a classical explanation can use an independent setting \(Y\).
+The gap transfers whenever the recovered responses are allowed on the
+familiar graph.
+\end{piggyback}
+
+\paragraph{Which inputs at \(Y\) can a classical explanation dispense with?}
+Read Figure~\ref{fig:cardinality} from the middle first. Panel~(b)
+is the Khanna--Pusey--Colbeck example, with the setting source already
+classical. Equation~\eqref{eq:kpc-factor} allows us to remove both
+\(X\to Y\) and \(A\to Y\), giving panel~(c). In panel~(a) an extra
+independent source \(\lambda_1\) can help \(Y\) decode the message from
+\(A\). Conditioning on \(A\) can now associate \(\lambda_1\) with
+the classical source \(M\) shared by the two outcome laboratories.
+The step \(Y\ind M\mid X,A\) in the previous proof therefore needs
+a replacement.\footnote{Matt Pusey's dot agent proposed the binary
+support argument for the extended Khanna--Pusey--Colbeck graph.}
+\censusfigure{cardinality}
+
+\paragraph{The same quantum experiment on all three graphs.}
+Choose \(X\) uniformly. Independently, \(\lambda_2\) supplies a fair bit
+to \(Y\) and the joint node \(B,Y\). The receiver \(Y\) ignores all
+other inputs. The joint node reports outcome \(B\) and the bit
+\(\widehat Y=Y\). The source \(\psi_1\) distributes
+\((\lvert00\rangle+\lvert11\rangle)/\sqrt2\) to the outcome laboratories.
+For \(x=0,1\) measure \((\sigma_z+\sigma_x)/\sqrt2,(\sigma_z-\sigma_x)/\sqrt2\)
+respectively at \(A\). For \(y=0,1\) measure \(\sigma_z,\sigma_x\)
+respectively at the joint node \cite[Table~1]{KPC}. With Pauli observables
+and outcomes denoting signs \((-1)^a,(-1)^b\), we have \(Y\ind(X,A)\) and
+\[
+ R_{xy}=\mathbb E[(-1)^{A+B}\mid X=x,Y=y]=(-1)^{xy}/\sqrt2,\qquad
+ R_{00}+R_{01}+R_{10}-R_{11}=2\sqrt2.
+\]
+A classical Bell model gives at most \(2\) \cite{CHSH}. The challenge
+is to obtain a Bell model from a classical explanation on panel~(a).
+
+\paragraph{The parents of the predicted vertex.}
+Write \(L=\lambda_2\) and \(R=\lambda_1\). In a classical model
+\(A\) reads \(X,M,R\), whereas \(Y\) reads \(L,X,A,R\).
+Group \(X,R\) into a single independent source \(N\), including local
+randomness in the sources. More generally \(X\) can collect several
+visible records, including descendants of \(A\).
+
+\begin{proposition}[Recovery of an independent setting]\label{prop:cardinality}
+Suppose a classical model with independent finite sources \(L,M,N\) has responses
+\[
+ A=\alpha(M,N),\quad X=\xi(A,N),\quad Y=g(L,A,N),\quad
+ (B,\widehat Y)=f(L,M).
+\]
+If \(H(Y\mid B,\widehat Y)=0\), \(Y\ind(X,A)\) and
+\(\lvert\operatorname{supp}A\rvert\le2\), one can preserve the visible
+distribution by keeping the mechanisms for \(X,A\), drawing \(Y\)
+independently of \(M,N\) and generating the joint report from \(Y,M\).
+\end{proposition}
+\begin{proof}
+Compose the prediction with \(f\) to obtain \(Y=s(L,M)\).
+Independence makes every combination of supported inputs possible, so
+\begin{equation}
+ g(\ell,\alpha(m,n),n)=s(\ell,m)
+ \quad\text{for all supported }\ell,m,n .
+ \label{eq:cardinality-response}
+\end{equation}
+If every row \(s(\ell,\cdot)\) is constant, \(Y\) depends only on
+\(L\). Draw \(Y\) independently and sample the report conditional on
+\(Y,M\). Independence of \(L\) from \(M,N\) preserves the distribution.
+
+Otherwise fix one row \(\ell_*\) on which the answer varies. Define
+\(U=s(\ell_*,M)\), the answer the predictor would give on the chosen row.
+At fixed \(n\), distinct answers require disjoint nonempty sets of
+reports at \(A\), since the receiver must distinguish the answers
+on row \(\ell_*\). Only two reports are available. Each of the two
+answers therefore has exactly one report. Perfect decoding gives
+the first equality below and the alphabet bound gives the second.
+\begin{equation}
+ H(U\mid A,N)=0,\qquad H(A\mid U,N)=0 .
+ \label{eq:cardinality-bottleneck}
+\end{equation}
+The sender never sees \(L\), so the second equality holds on every trial.
+For instance take independent fair bits \(L,M_1,M_2,X,R\),
+\(M=(M_1,M_2)\) and \(N=(X,R)\). Set \(A=M_1\oplus R\),
+\(Y=L(A\oplus R)\) and \((B,\widehat Y)=(M_2,LM_1)\).
+The choice \(\ell_*=1\) forces \(U=M_1\). The other row is constant,
+and neither row reveals \(M_2\) to the receiver.
+
+By \eqref{eq:cardinality-bottleneck}, \(W=(X,A)\) depends only on
+\(U,N\). Hence \(W\ind(B,\widehat Y,Y)\mid U\). Number the answers
+\(0,1\) and put \(P_i(w)=P(W=w\mid U=i)\). Conditioning on the
+predicted node gives
+\[
+ P(w)=P(w\mid y)
+     =P_0(w)+P(U=1\mid y)\bigl[P_1(w)-P_0(w)\bigr].
+\]
+If \(P_0\ne P_1\), the weight must be independent of \(y\), so
+\(U\ind Y\). Draw \(Y\) independently and sample the joint report
+given \(Y,U\), computing \(U\) from \(M\). The distribution of
+\(W,U,Y\) is unchanged and the conditional independence above
+preserves the full law. If \(P_0=P_1\), then \(W\ind(B,\widehat Y,Y)\).
+Sampling the joint report conditional on \(Y\) alone suffices.
+\end{proof}
+
+\paragraph{Reading the two deletions in order.}
+In panel~(a), \(X\) depends on \(N\) alone. Averaging over \(N\) at
+fixed \(X\) and reading \(B\) from the joint report now gives
+\[
+ P(a,b\mid x,y)=\sum_m P(m)P(a\mid x,m)P_{\rm new}(b\mid y,m),
+\]
+contradicting CHSH. The binary proof constructs panel~(c) directly.
+Every model on (c) also works on (b), justifying the first deletion
+\(\lambda_1\to Y\). The remaining share of \(\lambda_1\) becomes
+private randomness at \(A\). Starting from (b), we use
+the unrestricted argument to delete \(X\to Y\) and \(A\to Y\).
+The same witness works when the two classical sources are upgraded to
+quantum sources, as in the all-quantum census. Equivalently, one classical source on
+\(X,A,Y\) can distribute \((X,R)\). Conversely the recipients can use
+\(R\) to sample a common source conditionally on the observed \(X\).
+
+\paragraph{Why the bound concerns the whole report.}
+Append an independent fair bit to the CHSH outcome \(a\).
+The familiar experiment still violates CHSH after discarding the bit.
+Yet panel~(a) can reproduce the enlarged experiment classically.
+Write \(q(a,b\mid x,y)\) for the Bell probabilities. Let \(M\)
+draw a fair \(y\), then \(b\) from \(q(b\mid y)\).
+The joint node reports \((b,y)\). Independently draw \(X\) and a fair
+bit \(R\). The sender samples \(a\) from \(q(a\mid x,y,b)\) and
+reports \((a,y\oplus R)\). The receiver knows \(R\) and recovers
+\(y\). The second bit is fair even conditional on \(x,a,y,b\).
+Discarding the extra bit after the experiment cannot undo its use at \(Y\).
+
+\paragraph{Other seeds.}
+If a terminal laboratory normally reads \(A\), supply an independent
+uniform setting \(Y\) instead. After Proposition~\ref{prop:cardinality},
+stitch \(Y\) onto \(A\) as in Proposition~\ref{prop:stitching}.
+For Instrumental, \(X\) is the instrument and \(A\) the binary treatment.
+For Evans, \(A\) is the binary central outcome and \(X\) the other
+endpoint, still reading \(A\). Prediction holds on every trial.
+The additional equality \(Y=A\) selects the trials used for stitching.

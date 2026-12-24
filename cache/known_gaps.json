@@ -3081,6 +3081,552 @@
    },
    "via_cache": null
   },
+  "4,2,0,1627": {
+   "certificate": "cardinality_fritz(('roles', (1, 2, 3, 0)), ('seed', 'QG_Instrumental_Edge'), ('witness', 'Bonet'), ('order', 'CDO'), ('sizes', (3, 2, 2)), ('target_sizes', (3, 2, 2, 4)), ('recovery', 'stitch E=D')):\n    Children  : {0:[],1:[2,3],2:[3],3:[]}\n    Classical : []\n    Quantum   : [(0,2),(0,3),(2,3)]\n== known gap QG_Instrumental_Edge:\n    Children  : {1:[2],2:[3],3:[]}\n    Classical : []\n    Quantum   : [(2,3)]\n    (quantum-equivalent to the class representative)\n    Children  : {0:[],1:[2],2:[]}\n    Classical : []\n    Quantum   : [(0,1),(1,2)]",
+   "chain": [
+    {
+     "params": [
+      [
+       "roles",
+       [
+        1,
+        2,
+        3,
+        0
+       ]
+      ],
+      [
+       "seed",
+       "QG_Instrumental_Edge"
+      ],
+      [
+       "witness",
+       "Bonet"
+      ],
+      [
+       "order",
+       "CDO"
+      ],
+      [
+       "sizes",
+       [
+        3,
+        2,
+        2
+       ]
+      ],
+      [
+       "target_sizes",
+       [
+        3,
+        2,
+        2,
+        4
+       ]
+      ],
+      [
+       "recovery",
+       "stitch E=D"
+      ]
+     ],
+     "produced": [
+      3,
+      12,
+      0,
+      5
+     ],
+     "source": [
+      4,
+      2,
+      0,
+      1627
+     ],
+     "target": [
+      3,
+      2,
+      0,
+      43
+     ],
+     "trick": "cardinality_fritz",
+     "via": [
+      4,
+      70,
+      0,
+      3238
+     ]
+    }
+   ],
+   "class_members": [
+    {
+     "classical_facets": [],
+     "edges": [
+      [
+       1,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     "nodes": [
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "quantum_facets": [
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       2,
+       3
+      ]
+     ]
+    },
+    {
+     "classical_facets": [],
+     "edges": [
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     "nodes": [
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "quantum_facets": [
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ]
+    },
+    {
+     "classical_facets": [],
+     "edges": [
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     "nodes": [
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "quantum_facets": [
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ]
+    },
+    {
+     "classical_facets": [],
+     "edges": [
+      [
+       1,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     "nodes": [
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "quantum_facets": [
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       2,
+       3
+      ]
+     ]
+    },
+    {
+     "classical_facets": [],
+     "edges": [
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     "nodes": [
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "quantum_facets": [
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ]
+     ]
+    },
+    {
+     "classical_facets": [],
+     "edges": [
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     "nodes": [
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "quantum_facets": [
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ]
+     ]
+    },
+    {
+     "classical_facets": [],
+     "edges": [
+      [
+       1,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     "nodes": [
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "quantum_facets": [
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ]
+     ]
+    },
+    {
+     "classical_facets": [],
+     "edges": [
+      [
+       1,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     "nodes": [
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "quantum_facets": [
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ]
+     ]
+    },
+    {
+     "classical_facets": [],
+     "edges": [
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     "nodes": [
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "quantum_facets": [
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ]
+     ]
+    },
+    {
+     "classical_facets": [],
+     "edges": [
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     "nodes": [
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "quantum_facets": [
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ]
+     ]
+    },
+    {
+     "classical_facets": [],
+     "edges": [
+      [
+       1,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     "nodes": [
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "quantum_facets": [
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       3
+      ]
+     ]
+    }
+   ],
+   "id": [
+    4,
+    2,
+    0,
+    1627
+   ],
+   "seed": "QG_Instrumental_Edge",
+   "structure": {
+    "classical_facets": [],
+    "edges": [
+     [
+      2,
+      3
+     ]
+    ],
+    "nodes": [
+     "0",
+     "1",
+     "2",
+     "3"
+    ],
+    "quantum_facets": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      2,
+      3
+     ]
+    ]
+   },
+   "versions": {
+    "cardinality_fritz": 1,
+    "metagraph": 4
+   },
+   "via_cache": null
+  },
   "4,2,0,1683": {
    "certificate": "PD(('drop', 0),):\n    Children  : {0:[3],1:[2],2:[3],3:[]}\n    Classical : []\n    Quantum   : [(2,3)]\n== known gap QG_Instrumental_C+QG_Instrumental_Edge+QG_Instrumental_EdgeC:\n    Children  : {1:[2],2:[3],3:[]}\n    Classical : []\n    Quantum   : [(2,3)]\n    (quantum-equivalent to the class representative)\n    Children  : {0:[],1:[2],2:[]}\n    Classical : []\n    Quantum   : [(0,1),(1,2)]",
    "chain": [
@@ -8447,6 +8993,132 @@
    "versions": {
     "PD": 1,
     "degradation": 1,
+    "metagraph": 4
+   },
+   "via_cache": null
+  },
+  "4,2,0,682323": {
+   "certificate": "cardinality_fritz(('roles', (0, 2, 3, 1)), ('seed', 'QG_Instrumental_Edge'), ('witness', 'Bonet'), ('order', 'CDO'), ('sizes', (3, 2, 2)), ('target_sizes', (3, 2, 2, 4)), ('recovery', 'stitch E=D')):\n    Children  : {0:[],1:[],2:[3],3:[]}\n    Classical : []\n    Quantum   : [(0,2),(0,3),(1,2),(1,3),(2,3)]\n== known gap QG_Instrumental_Edge:\n    Children  : {1:[2],2:[3],3:[]}\n    Classical : []\n    Quantum   : [(2,3)]\n    (quantum-equivalent to the class representative)\n    Children  : {0:[],1:[2],2:[]}\n    Classical : []\n    Quantum   : [(0,1),(1,2)]",
+   "chain": [
+    {
+     "params": [
+      [
+       "roles",
+       [
+        0,
+        2,
+        3,
+        1
+       ]
+      ],
+      [
+       "seed",
+       "QG_Instrumental_Edge"
+      ],
+      [
+       "witness",
+       "Bonet"
+      ],
+      [
+       "order",
+       "CDO"
+      ],
+      [
+       "sizes",
+       [
+        3,
+        2,
+        2
+       ]
+      ],
+      [
+       "target_sizes",
+       [
+        3,
+        2,
+        2,
+        4
+       ]
+      ],
+      [
+       "recovery",
+       "stitch E=D"
+      ]
+     ],
+     "produced": [
+      3,
+      12,
+      0,
+      5
+     ],
+     "source": [
+      4,
+      2,
+      0,
+      682323
+     ],
+     "target": [
+      3,
+      2,
+      0,
+      43
+     ],
+     "trick": "cardinality_fritz",
+     "via": [
+      4,
+      2,
+      0,
+      682323
+     ]
+    }
+   ],
+   "class_members": [],
+   "id": [
+    4,
+    2,
+    0,
+    682323
+   ],
+   "seed": "QG_Instrumental_Edge",
+   "structure": {
+    "classical_facets": [],
+    "edges": [
+     [
+      2,
+      3
+     ]
+    ],
+    "nodes": [
+     "0",
+     "1",
+     "2",
+     "3"
+    ],
+    "quantum_facets": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   },
+   "versions": {
+    "cardinality_fritz": 1,
     "metagraph": 4
    },
    "via_cache": null
@@ -17075,6 +17747,132 @@
    "versions": {
     "PD": 1,
     "degradation": 1,
+    "metagraph": 4
+   },
+   "via_cache": null
+  },
+  "4,20,0,50835": {
+   "certificate": "cardinality_fritz(('roles', (1, 2, 3, 0)), ('seed', 'QG_Instrumental_Edge'), ('witness', 'Bonet'), ('order', 'CDO'), ('sizes', (3, 2, 2)), ('target_sizes', (3, 2, 2, 4)), ('recovery', 'stitch E=D')):\n    Children  : {0:[],1:[2],2:[3],3:[]}\n    Classical : []\n    Quantum   : [(0,2),(0,3),(1,2),(1,3)]\n== known gap QG_Instrumental_Edge:\n    Children  : {1:[2],2:[3],3:[]}\n    Classical : []\n    Quantum   : [(2,3)]\n    (quantum-equivalent to the class representative)\n    Children  : {0:[],1:[2],2:[]}\n    Classical : []\n    Quantum   : [(0,1),(1,2)]",
+   "chain": [
+    {
+     "params": [
+      [
+       "roles",
+       [
+        1,
+        2,
+        3,
+        0
+       ]
+      ],
+      [
+       "seed",
+       "QG_Instrumental_Edge"
+      ],
+      [
+       "witness",
+       "Bonet"
+      ],
+      [
+       "order",
+       "CDO"
+      ],
+      [
+       "sizes",
+       [
+        3,
+        2,
+        2
+       ]
+      ],
+      [
+       "target_sizes",
+       [
+        3,
+        2,
+        2,
+        4
+       ]
+      ],
+      [
+       "recovery",
+       "stitch E=D"
+      ]
+     ],
+     "produced": [
+      3,
+      12,
+      0,
+      5
+     ],
+     "source": [
+      4,
+      20,
+      0,
+      50835
+     ],
+     "target": [
+      3,
+      2,
+      0,
+      43
+     ],
+     "trick": "cardinality_fritz",
+     "via": [
+      4,
+      20,
+      0,
+      50835
+     ]
+    }
+   ],
+   "class_members": [],
+   "id": [
+    4,
+    20,
+    0,
+    50835
+   ],
+   "seed": "QG_Instrumental_Edge",
+   "structure": {
+    "classical_facets": [],
+    "edges": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "nodes": [
+     "0",
+     "1",
+     "2",
+     "3"
+    ],
+    "quantum_facets": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   },
+   "versions": {
+    "cardinality_fritz": 1,
     "metagraph": 4
    },
    "via_cache": null
@@ -40075,6 +40873,132 @@
    },
    "via_cache": null
   },
+  "4,68,0,50835": {
+   "certificate": "cardinality_fritz(('roles', (2, 1, 3, 0)), ('seed', 'QG_Instrumental_Edge'), ('witness', 'Bonet'), ('order', 'CDO'), ('sizes', (3, 2, 2)), ('target_sizes', (3, 2, 2, 4)), ('recovery', 'stitch E=D')):\n    Children  : {0:[],1:[3],2:[3],3:[]}\n    Classical : []\n    Quantum   : [(0,1),(0,3),(1,2),(2,3)]\n== known gap QG_Instrumental_Edge:\n    Children  : {1:[2],2:[3],3:[]}\n    Classical : []\n    Quantum   : [(2,3)]\n    (quantum-equivalent to the class representative)\n    Children  : {0:[],1:[2],2:[]}\n    Classical : []\n    Quantum   : [(0,1),(1,2)]",
+   "chain": [
+    {
+     "params": [
+      [
+       "roles",
+       [
+        2,
+        1,
+        3,
+        0
+       ]
+      ],
+      [
+       "seed",
+       "QG_Instrumental_Edge"
+      ],
+      [
+       "witness",
+       "Bonet"
+      ],
+      [
+       "order",
+       "CDO"
+      ],
+      [
+       "sizes",
+       [
+        3,
+        2,
+        2
+       ]
+      ],
+      [
+       "target_sizes",
+       [
+        3,
+        2,
+        2,
+        4
+       ]
+      ],
+      [
+       "recovery",
+       "stitch E=D"
+      ]
+     ],
+     "produced": [
+      3,
+      12,
+      0,
+      5
+     ],
+     "source": [
+      4,
+      68,
+      0,
+      50835
+     ],
+     "target": [
+      3,
+      2,
+      0,
+      43
+     ],
+     "trick": "cardinality_fritz",
+     "via": [
+      4,
+      68,
+      0,
+      50835
+     ]
+    }
+   ],
+   "class_members": [],
+   "id": [
+    4,
+    68,
+    0,
+    50835
+   ],
+   "seed": "QG_Instrumental_Edge",
+   "structure": {
+    "classical_facets": [],
+    "edges": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "nodes": [
+     "0",
+     "1",
+     "2",
+     "3"
+    ],
+    "quantum_facets": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   },
+   "versions": {
+    "cardinality_fritz": 1,
+    "metagraph": 4
+   },
+   "via_cache": null
+  },
   "4,68,0,51859": {
    "certificate": "PD(('drop', 3),):\n    Children  : {0:[],1:[3],2:[3],3:[]}\n    Classical : []\n    Quantum   : [(0,1),(0,2),(0,3),(1,2)]\ndegradation(('classical', ((0, 1), (0, 2))),):\n    Children  : {1:[],2:[],3:[]}\n    Classical : []\n    Quantum   : [(1,3),(2,3),(1,2)]\n== known gap QG_Triangle:\n    Children  : {0:[],1:[],2:[]}\n    Classical : [(0,1),(0,2)]\n    Quantum   : [(1,2)]",
    "chain": [
@@ -49051,6 +49975,136 @@
    },
    "versions": {
     "PD": 1,
+    "metagraph": 4
+   },
+   "via_cache": null
+  },
+  "4,70,0,51795": {
+   "certificate": "cardinality_fritz(('roles', (1, 2, 3, 0)), ('seed', 'QG_Instrumental_Edge'), ('witness', 'Bonet'), ('order', 'CDO'), ('sizes', (3, 2, 2)), ('target_sizes', (3, 2, 2, 4)), ('recovery', 'stitch E=D')):\n    Children  : {0:[],1:[2,3],2:[3],3:[]}\n    Classical : []\n    Quantum   : [(0,2),(0,3),(1,2),(1,3)]\n== known gap QG_Instrumental_Edge:\n    Children  : {1:[2],2:[3],3:[]}\n    Classical : []\n    Quantum   : [(2,3)]\n    (quantum-equivalent to the class representative)\n    Children  : {0:[],1:[2],2:[]}\n    Classical : []\n    Quantum   : [(0,1),(1,2)]",
+   "chain": [
+    {
+     "params": [
+      [
+       "roles",
+       [
+        1,
+        2,
+        3,
+        0
+       ]
+      ],
+      [
+       "seed",
+       "QG_Instrumental_Edge"
+      ],
+      [
+       "witness",
+       "Bonet"
+      ],
+      [
+       "order",
+       "CDO"
+      ],
+      [
+       "sizes",
+       [
+        3,
+        2,
+        2
+       ]
+      ],
+      [
+       "target_sizes",
+       [
+        3,
+        2,
+        2,
+        4
+       ]
+      ],
+      [
+       "recovery",
+       "stitch E=D"
+      ]
+     ],
+     "produced": [
+      3,
+      12,
+      0,
+      5
+     ],
+     "source": [
+      4,
+      70,
+      0,
+      51795
+     ],
+     "target": [
+      3,
+      2,
+      0,
+      43
+     ],
+     "trick": "cardinality_fritz",
+     "via": [
+      4,
+      70,
+      0,
+      51795
+     ]
+    }
+   ],
+   "class_members": [],
+   "id": [
+    4,
+    70,
+    0,
+    51795
+   ],
+   "seed": "QG_Instrumental_Edge",
+   "structure": {
+    "classical_facets": [],
+    "edges": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "nodes": [
+     "0",
+     "1",
+     "2",
+     "3"
+    ],
+    "quantum_facets": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   },
+   "versions": {
+    "cardinality_fritz": 1,
     "metagraph": 4
    },
    "via_cache": null
@@ -58883,6 +59937,7 @@
  "piggyback_versions": {
   "Fritz": 8,
   "PD": 1,
+  "cardinality_fritz": 1,
   "conditioning": 4,
   "degradation": 1,
   "metagraph": 4,

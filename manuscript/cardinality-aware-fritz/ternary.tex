@@ -1,0 +1,35 @@
+\notehead{Appendix \enspace / \enspace Sharpness}{Three reports already break the guarantee}{ternary}
+\lede{A quantum Bell experiment can use all three reports \(A=0,1,2\), violate a Bell inequality, and admit a classical model for the joint report \(B,Y\) in Figure~1(a).}
+\sect{A quantum experiment with two settings on each side}
+Use independent fair settings and the state \((3\ket{00}+\ket{11})/\sqrt{10}\) in the order \(A,B\). Write \(q\) for the Bell probabilities given \(x,y\). Define
+\[
+  \ket{v_x}=\frac{\ket0+(-1)^x3\ket1}{\sqrt{10}},
+  \qquad N_x=\frac{50}{63}\ket{v_x}\!\bra{v_x}.
+\]
+The three measurement effects at \(A\) are \(N_x,(I-N_x)/2,(I-N_x)/2\), in order. All are positive semidefinite because \(\ket{v_x}\) has unit norm and \(50/63<1\). For \(B=1\), project onto \(\ket1\) at \(y=0\) and onto \((\ket0+\ket1)/\sqrt2\) at \(y=1\). For example, projecting the first qubit onto \(\ket{v_x}\) gives the unnormalized vector \(3(\ket0+(-1)^x\ket1)/10\). Multiplying the squared norm by \(50/63\) gives \mbox{\(q(A=0\mid x,y)=1/7\)}.
+\par\smallskip
+\begingroup\renewcommand{\arraystretch}{1.17}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+\keylab{Conditional probability} &\((x,y)=(0,0)\)&\((0,1)\)&\((1,0)\)&\((1,1)\)\\
+\midrule
+\(q(B=1\mid x,y)\)& \(1/10\)& \(1/2\)& \(1/10\)& \(1/2\)\\
+\(q(A=0\mid x,y)\)& \(1/7\)& \(1/7\)& \(1/7\)& \(1/7\)\\
+\(q(A=0,B=1\mid x,y)\)& \(1/14\)& \(1/7\)& \(1/14\)& \(0\)\\
+\bottomrule
+\end{tabular*}
+\endgroup
+\tabnote{The three rows determine all 24 conditional probabilities. For each \(b,x,y\), the remaining mass after subtracting \(q(0,b\mid x,y)\) from \(q(b\mid y)\) is split equally between \(A=1\) and \(A=2\).}
+\sect{Why the Bell data are nonlocal}
+In any Bell-local model, preassign one outcome per setting on each side. Write \(I_x=\mathbf 1\{A_x=0\}\) and \(B_y\) for the right outcome. The columns with \(y=1\) force \(I_0=1\Rightarrow B_1=1\) and \(I_1=1\Rightarrow B_1=0\). Hence the events \(I_0=1,B_0=1\) and \(I_1=1,B_0=1\) are disjoint subsets of \(B_0=1\). Their probabilities add to \(1/14+1/14=1/7\), exceeding \(1/10\) by \(3/70\).
+\sect{An exact classical model in panel (a)}
+Draw \(X\) independently. Let \(M\) supply a fair \(y\), then \(b\) from the first row of Table~1. The joint node reports \((b,y)\). Ignore \(L\). Let \(R\) supply independent draws \(\tau,\rho\), with \(\Pr(\tau=0)=5/7\) and \(\rho\) uniform on \(\{1,2\}\).
+\begin{itemize}
+\item If \(y\ne\tau\), send \(A=3-\rho\). If \(y=\tau\), send either \(0\) or \(\rho\). The probability of sending \(0\) in the latter case is \(1\) for \((b,y)=(1,0)\), \(1/9\) for \((0,0)\), and \(\mathbf 1\{b\ne x\}\) for \(y=1\).
+\item The receiver reports \(Y=1-\tau\) if \(A=3-\rho\), and \(Y=\tau\) otherwise. Thus \(\widehat Y=Y\) always.
+\end{itemize}
+For \(y=0\), the probability of zero is \(\tfrac57(\tfrac1{10}+\tfrac9{10}\tfrac19)=\tfrac17\), including \(\tfrac1{14}\) with \(b=1\). For \(y=1\), the probability is \(\tfrac27\tfrac12=\tfrac17\), with \(b=1\) exactly when \(x=0\) on those trials. Uniform \(\rho\) splits the other reports equally.
+
+\begin{aside}
+\strong{The spare symbol.} At fixed \(\tau,\rho\), both \(0\) and \(\rho\) encode \(y=\tau\). The sender can use the choice to correlate \(A\) with \(B\). For larger alphabets, split one nonzero symbol randomly and merge the new labels before decoding. The Bell violation survives the same merging.
+\end{aside}

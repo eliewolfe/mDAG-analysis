@@ -45,7 +45,7 @@ def test_edge_example_certificate_is_a_single_fritz_step_to_bell():
     assert 'Fritz' in text and '== known gap' in text
     # The cheapest stage that proves it is unsplit target, split predictor by d-separation (stage 4 of the cascade,
     # after the elementary and the parent-predictor stages).
-    assert [count for _, count in report.stage_counts] == [0, 0, 0, 1, 1, 1, 1, 1, 1, 1]
+    assert [count for _, count in report.stage_counts] == [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1]
 
 
 def test_lost_graph_needs_fritz_and_marginalization():

@@ -2,7 +2,7 @@
 Which four-node structures have a QC gap that the piggybacks reach only through quantum observational equivalence?
 
 The census of the repository proves a gap for a quantum equivalence class as soon as one member reaches a seed, and
-every member then has the gap. Here the same ten-stage search (qc_gap_search.default_stages; the elementary
+every member then has the gap. Here the same eleven-stage search (qc_gap_search.default_stages; the elementary
 reductions, then the Fritz stages) is run on every structure of the input classes separately, so that no step may
 replace a structure by an equivalent one, and the result is compared with the census over classes.
 
@@ -17,9 +17,9 @@ A structure is reported when its class is proven by the census over classes with
 is not proven in the baseline.
 
 With every seed, the two baselines are run a second time with the deeper search that is the repository's default
-(growth_census: after the ten stages, one Fritz step that may grow the structure up to six nodes, then reductions),
+(growth_census: after the eleven stages, one Fritz step that may grow the structure up to six nodes, then reductions),
 to check that the extra depth does not reach the reported structures either. Use --depth-one for just the
-ten-stage comparison; its output is saved separately in only_via_equivalence_depth_one.json.
+eleven-stage comparison; its output is saved separately in only_via_equivalence_depth_one.json.
 """
 import sys
 import time

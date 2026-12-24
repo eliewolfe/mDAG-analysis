@@ -1,0 +1,25 @@
+\notehead{General criterion}{Using a different seed}{criterion}
+\begin{rulebox}{Cardinality-aware Fritz prediction}
+A seed is a graph with a known gap. Its witness is a quantum distribution with no classical model there. Implement the witness on the target with perfect prediction and specify how to recover the witness. Prove that every classical target model obeying the prediction, the observed constraints and the support bounds would yield a classical model of the recovered data.
+\end{rulebox}
+\sect{A sufficient test independent of the Bell inequality}
+Let \(X\) collect the records outside \(A,Y\) and the joint report \(B,Y\). The report \(A\) may itself be a tuple. In Figure~1(a) combine \(X,R\) into a block \(N\). More generally, temporarily remove the outgoing arrows of \(A\). Group independent sources, including private randomness, according to where their information can go. The block \(L\) may reach \(Y\) and the joint node. The block \(M\) may reach \(A\) and the joint node. The block \(N\) may reach \(X,A,Y\). Each source must fit wholly within one group. In the full graph \(A\) must have no directed path to the joint node.
+\begin{prop}
+Suppose a classical model has independent finite blocks \(L,M,N\) and responses
+\[
+ A=\alpha(M,N),\quad X=\xi(A,N),\quad Y=g(L,A,N),\quad
+ (B,\widehat Y)=f(L,M).
+\]
+If \(Y\) is perfectly predicted by the joint report, \(Y\ind(X,A)\) and \(\lvert\supp A\rvert\le2\), one can reproduce the visible law by keeping the mechanisms for \(X,A\), drawing \(Y\) independently of \(M,N\) and generating the joint report from \(Y,M\).
+\end{prop}
+\begin{proof}
+Compose the prediction with \(f\) to obtain \(Y=s(L,M)\). If every row is constant, use the conditional law of the joint report given \(Y,M\). Otherwise page~3 gives \(U=s(\ell_*,M)\). Even when \(X\) reads \(A\), \(W=(X,A)\) depends only on \(U,N\). Hence the same mixture calculation applies. If \(U\ind Y\), sample the joint report given \(Y,U\), computing \(U\) from \(M\). If \(W\) is independent of the joint report, condition only on \(Y\).
+\end{proof}
+For a larger alphabet, group two values of \(M\) together if every row gives the same answer for both values. Distinct groups require disjoint messages at each fixed \(N\). If the number of groups exhausts the alphabet of \(A\), the group determines \(A\) at fixed \(N\). The argument on page~3 still works when the distributions of \(W\) given the groups determine the mixture weights uniquely.
+\sect{Returning to the seed}
+Check that the recovered responses and the required source independences hold on the seed. For Bell keep the free setting \(Y\) and read \(B\) from \(B,Y\). If a terminal laboratory normally reads \(h(W)\), temporarily supply a fresh uniform \(Y\) with \(n\) possible values instead. The terminal measurement cannot signal to \(W\). The event \(Y=h(W)\) has probability \(1/n\), giving
+\[
+ P_{\rm familiar}(w,b)=n\,P_{\rm target}(W=w,Y=h(w),B=b).
+\]
+The independent draw in the proposition makes the same substitution valid classically. For Instrumental and Evans the selected trials have \(Y=A\). The prediction holds on all trials.
+\bottomref{Matt Pusey's dot agent suggested the binary support argument for the extended KPC graph. For the Bell experiment see \paper. The census checks three specific seed experiments.}

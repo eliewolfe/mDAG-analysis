@@ -1,0 +1,30 @@
+\notehead{From (b) to (c)}{Which inputs can the original graph lose?}{message}
+\lede{Panel (b) allows \(Y\) to read \(X,A\). Perfect prediction and \(Y\ind(X,A)\) suffice to remove both arrows, whatever the size of \(A\).}
+
+In a finite classical model, call the source shared by the two outcome laboratories \(M\) and write \(L=\lambda_2\). Include local randomness in the independent sources, with extra inputs ignored. The setting \(X\) is independent of \(L,M\). In panel (b) the responses have the form
+\[
+ A=\alpha(X,M),\qquad Y=g(L,X,A),\qquad (B,\widehat Y)=f(L,M).
+\]
+\sect{The two descriptions of \(Y\)}
+\strong{At the receiver.} Given \(X,A\), the only remaining input at \(Y\) is \(L\), independent of \(X,A,M\). Thus \(I(Y;M\mid X,A)=0\). The chain rule for mutual information gives
+\[
+ I(Y;X,A,M)=\underbrace{I(Y;X,A)}_{\text{observed}}+
+             \underbrace{I(Y;M\mid X,A)}_{\text{from panel (b)}}=0.
+\]
+\strong{At the predictor.} The second field of \(f(L,M)\) predicts \(Y\). Write \(Y=s(L,M)\) for that field. At fixed \(M\), the pair \((B,Y)\) depends only on \(L\), independently of \((X,A)\). Hence
+\[
+ p(x,a,y,b)=p(x)p(y)\sum_m p(m)\,p(a\mid x,m)\,p(b\mid y,m).
+\]
+The factorization gives a model on (c). A fresh source can distribute \(Y\) itself. The joint node samples \(B\) using \(Y,M\), then reports \(B,Y\). Only the visible distribution must be preserved.
+
+For predetermined local signs \(a_x,b_y\in\{-1,1\}\), the CHSH combination is \(a_0(b_0+b_1)+a_1(b_0-b_1)=\pm2\). Averaging gives the classical bound \(2\), contradicting page~1.
+\sect{What changes in panel (a)?}
+Write \(R=\lambda_1\) for the extra independent source. The two responses that change are
+\[
+ A=\alpha(X,M,R),\qquad Y=g(L,X,A,R).
+\]
+Conditioning on \(A\) can now associate \(M\) with \(R\). For independent fair bits \(M,R\), set \(A=M\oplus R\), \(Y=A\oplus R=M\) and \((B,\widehat Y)=(0,M)\), with \(\oplus\) denoting addition modulo two. Then \(Y\ind(X,A)\) yet \(I(Y;M\mid X,A)=1\) bit. The original argument fails even for binary \(A\).
+
+\begin{aside}
+\strong{Why draw \(X\) separately?} A single classical source on \(X,A,Y\) can distribute \((X,R)\). Conversely, sample \(X\) first. Given \(X=x\), both recipients can use the same independent random number \(R\) to sample the original source conditionally on \(x\). The two drawings have the same classical and quantum models. The separate source makes the extra input \(R\to Y\) visible.
+\end{aside}

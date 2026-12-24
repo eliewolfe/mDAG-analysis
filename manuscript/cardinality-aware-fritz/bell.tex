@@ -1,0 +1,19 @@
+\pdfbookmark[1]{The three graphs}{bell}\phantomsection\label{bell}
+{\sffamily\fontsize{25.8}{30}\selectfont\bfseries\color{navy}Cardinality-aware Fritz prediction\par}
+\medskip
+\lede{The Bell settings are \(X,Y\) and the outcomes are \(A,B\). The square \strong{\(B,Y\)} is one node reporting both outcome and setting. The second field predicts the separate node \(Y\) on every trial. Knowing \(Y\) alone need not reveal \(B\).}
+
+Which parents of \(Y\) can a classical explanation dispense with? The original graph of Khanna, Pusey and Colbeck (KPC) is in the middle. The extended graph on the left adds a common cause of \(A,Y\). The extra source can help \(Y\) interpret the message from \(A\).
+\input{graphs}
+\sect{The experiment common to all three panels}
+Choose \(X\) uniformly. Independently, \(\lambda_2\) distributes a fair bit to \(Y\) and to the laboratory reporting \(B,Y\). The node \(Y\) simply reports that bit, ignoring every other input. The state \(\psi_1=(\ket{00}+\ket{11})/\sqrt2\) supplies one qubit to each measurement laboratory.
+
+For \(x=0,1\) measure \((\sigma_z+\sigma_x)/\sqrt2,(\sigma_z-\sigma_x)/\sqrt2\) respectively at \(A\). For \(y=0,1\) measure \(\sigma_z,\sigma_x\) respectively at \(B,Y\). With Pauli observables and signs \((-1)^a,(-1)^b\), the correlators of \paper\ give
+\[
+ R_{xy}=\mathbb E[(-1)^{A+B}\mid X=x,Y=y]=(-1)^{xy}/\sqrt2,\qquad
+ R_{00}+R_{01}+R_{10}-R_{11}=2\sqrt2.
+\]
+\begin{aside}
+\strong{Three facts about the data.} Write \(\widehat Y\) for the second field when distinguishing the two reports. Perfect prediction gives \(\widehat Y=Y\). Independent settings and no signalling give \(Y\ind(X,A)\). Finally, the \emph{whole} report at \(A\) takes only two values.
+\end{aside}
+A classical explanation may use all four parents of \(Y\) in (a). We first show why (b) reduces to (c) without a size bound. We then show exactly where the binary bound enters for (a).

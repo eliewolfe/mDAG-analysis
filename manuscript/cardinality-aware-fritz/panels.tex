@@ -1,0 +1,51 @@
+% The short note and the article use these same three labelled graphs.
+% Arguments: name, horizontal offset, sources, solid arrows, dashed arrows.
+\begin{tikzpicture}[graph]
+\def\panelLabelBY{\mathbf{B,\!Y}}
+\def\panelTypeC{classical}\def\panelTypeQ{quantum}
+\def\panelSymbolC{\lambda}\def\panelSymbolQ{\psi}
+\def\panelSource#1#2\relax#3#4{%
+  \edef\sourceStyle{\csname panelType#1\endcsname}%
+  \node[\sourceStyle] (#1#2) at (#3,#4) {$\csname panelSymbol#1\endcsname_{#2}$};}
+\def\panelWire#1#2\relax#3#4{%
+  \def\edgeStyle{vedge}%
+  \if C#1\def\edgeStyle{cedge}\fi
+  \if Q#1\def\edgeStyle{qedge}\fi
+  \draw[\edgeStyle,#4] (#1#2)--(#3);}
+\tikzset{removed/.style={dash pattern=on 1.45mm off .9mm,line width=.95pt}}
+\newcommand{\FritzPanel}[5]{%
+  \begin{scope}[xshift=#2mm,name prefix=#1-]
+  \foreach \v/\xx/\yy in {X/18/52,A/0/20,Y/36/20,BY/18/0}{
+    \node[visible] (\v) at (\xx,\yy)
+      {$\ifcsname panelLabel\v\endcsname\csname panelLabel\v\endcsname\else\mathbf{\v}\fi$};}
+  \foreach \v/\xx/\yy in {#3}{\expandafter\panelSource\v\relax{\xx}{\yy}}
+  \foreach \from/\dest in {#4}{\expandafter\panelWire\from\relax{\dest}{}}
+  \if\relax\detokenize{#5}\relax\else
+    \foreach \from/\dest in {#5}{\expandafter\panelWire\from\relax{\dest}{removed}}
+  \fi
+  \end{scope}}
+\FritzPanel{extended}{0}
+  {Q1/0/0,C2/36/0,C1/18/31}
+  {X/A,X/Y,A/Y,Q1/A,Q1/BY,C2/Y,C2/BY,C1/A}
+  {C1/Y}
+\FritzPanel{original}{51}
+  {Q1/0/0,C2/36/0}
+  {X/A,Q1/A,Q1/BY,C2/Y,C2/BY}
+  {X/Y,A/Y}
+\FritzPanel{bell}{102}
+  {Q1/0/0,C2/36/0}
+  {X/A,Q1/A,Q1/BY,C2/Y,C2/BY}
+  {}
+\foreach \xx/\titletext in {18/{(a) Extended KPC},69/{(b) Original KPC},120/{(c) Bell with a copy}}{
+  \node[annob] at (\xx,63) {\titletext};}
+\foreach \xx in {43.5,94.5}{
+  \draw[hair] (\xx,66)--(\xx,32);
+  \draw[flow] (\xx-3.6,26)--(\xx+3.6,26);
+  \draw[hair] (\xx,20)--(\xx,-18);}
+\node[annob] at (18,-10) {Remove \(\lambda_1\to Y\)};
+\node[anno] at (18,-16) {Binary \(A\) suffices};
+\node[annob] at (69,-10) {Remove \(X\to Y,\ A\to Y\)};
+\node[anno] at (69,-16) {Any size of \(A\)};
+\node[annob] at (120,-10) {Keep \(\lambda_2\to Y\)};
+\node[anno] at (120,-16) {Read \(B\) from \(B,Y\)};
+\end{tikzpicture}
