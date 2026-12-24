@@ -48,7 +48,7 @@ from typing import Dict, List, Optional, Tuple
 from quantum_mDAG import ENGINES, ENTROPIC_STATS, ENGINE_DISAGREEMENTS
 import semigraphoid
 from equivalence_classes import ClassIndex
-from district_census import DistrictCensus
+from district_counting import DistrictCensus
 from known_QC_gaps import SEEDS
 from qc_gap_search import prove_gaps, default_stages, GapReport, FRITZ_TRICKS_ALL, ladder
 from gap_cache import GapCache, CACHE_PATH

@@ -78,7 +78,7 @@ Intersect each full class with the fundamental structures and count a nonempty i
 | 38 | 33 | 1 | The original Khanna–Pusey–Colbeck graph |
 | 42 | 37 | 1 | The extended graph resolved by #27, formerly class 1 |
 
-The original 46-class hierarchy had four links. A proof for class 1 implied proofs for 2, 3, 6 and 7. PR #27 resolves all five. No implication between distinct open inputs survives the full search, even after composing recorded paths. The only shared unsolved targets were six hybrids common to post-#27 classes 1 and 2. Class 1 now drops out. Among the 37 retained inputs there is no shared candidate under the same screen. This concerns the recorded proof system. A stronger rule could relate them.
+The original 46-class hierarchy had four links. A proof for class 1 implied proofs for 2, 3, 6 and 7. PR #27 resolves all five. No implication between distinct open inputs survives the full search, even after composing recorded paths. The only shared unsolved targets were six hybrids common to post-#27 classes 1 and 2. Class 1 now drops out. The 37 retained inputs reach 12,710 keys. Of these, 717 survive the screen, down from 824 before filtering. No surviving candidate is shared between two open inputs, including when recorded paths are composed. This concerns the recorded proof system. A stronger rule could relate them.
 
 ### Open classes with both historical numbers
 
@@ -147,4 +147,4 @@ python -m pytest -q tests/test_district_counting.py
 python -m pytest -q -m slow tests/test_district_counting.py tests/test_growth_census.py
 ```
 
-The [counting code](../district_census.py) takes a full search report. It records each excluded member and its district keys. The [primary CLI](../Special%20Applications/proving_QC_Gaps.py) prints the extra recoveries on the original denominator separately. No factorization edges are added to the search or its cache. The [full proof tables](piggybacks.md) and [full open-class analysis](open_classes.md) retain the original search denominator and post-#27 numbering. Use `--all-structures` to compare with those tables.
+The [counting code](../district_counting.py) takes a full search report. It records each excluded member and its district keys. The [primary CLI](../Special%20Applications/proving_QC_Gaps.py) prints the extra recoveries on the original denominator separately. No factorization edges are added to the search or its cache. The [full proof tables](piggybacks.md) and [full open-class analysis](open_classes.md) retain the original search denominator and post-#27 numbering. Use `--all-structures` to compare with those tables.

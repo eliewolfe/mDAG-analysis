@@ -4,7 +4,7 @@ from collections import Counter
 import pytest
 
 from directed_structures import DirectedStructure
-from district_census import DistrictCensus, district_factors
+from district_counting import DistrictCensus, district_factors
 from equivalence_classes import ClassIndex
 from hypergraphs import Hypergraph
 from known_QC_gaps import SEEDS
