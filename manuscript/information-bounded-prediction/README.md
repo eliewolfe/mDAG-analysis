@@ -1,10 +1,22 @@
-# Information-bounded prediction on a four-vertex graph
+# Generalized Fritz prediction
 
-**Draft for independent verification.** We propose a quantum–classical gap on graph $G_g$ of [Blaschke's manuscript](https://github.com/chrisblaschke/causal-latent-hyperedges/blob/3b6526044958ab91d786fd90dc9aba69a610e5c4/paper/causal-latent-hyperedges.tex#L165-L184). This is open class **33** in the [district census](../district_census.md#open-classes-with-both-historical-numbers). The search and its accepted results are unchanged.
+[**Read the illustrated guide**](generalized-fritz-prediction.pdf) · [Graph placements and counts](census.md) · [Extensions and finite examples](extensions.md) · [Verification checklist](REVIEW.md)
 
-The challenge is selection. A selector can read an upstream report and share hidden randomness with a receiver. Even when the selector looks independent of the report, the receiver can learn something about it from the chosen branch. We give an explicit [one-pair simulation](#why-one-pair-is-inconclusive) below. Our proposed experiment uses **one selector for 40 entangled pairs**. The cost of selection stays fixed while the amount of information required by the observed correlations grows.
+In a Fritz experiment one report predicts another perfectly. Can the extra communication or shared randomness on the target graph explain that agreement classically? We give **three sufficient certificates** for ruling out a classical explanation of a specified quantum experiment. Each needs both a quantum construction on the target and a classical argument. A gap on a related graph alone need not transfer.
 
-[Review questions](REVIEW.md) · [Other graphs and class numbers](census.md) · [Alternative last step and generalizations](extensions.md)
+| Certificate | What to check | What follows in the example |
+|---|---|---|
+| [Cardinality](../cardinality-aware-fritz/cardinality-aware-fritz.pdf) | At most two values for the **whole** message $A,$ exact prediction and $Y\perp(X,A)$ under the source assumptions of the [binary proposition](../piggyback%20rules/cardinality.tex) | A new classical representation with an independent setting. Two active settings suffice on the extended Khanna–Pusey–Colbeck graph. |
+| [Reference settings](census.md#when-one-pair-suffices) | Freeze the message on a reference branch. Prove overlap of decoder inputs and check that selecting an active branch preserves the response sources. | An independent response table. One pair suffices on Blaschke's $G_d.$ |
+| [Information bounds](#the-classical-direction) | Control how much dependence selection can create in a **joint** table of responses. | Even on $G_g,$ with a source shared by the selector and responder, one choice for a long block leaks at most $\log_2 25$ bits. |
+
+## Information-bounded prediction
+
+This note proves a quantum–classical gap on graph $G_g$ of [Chris Blaschke's manuscript](https://github.com/chrisblaschke/causal-latent-hyperedges/blob/3b6526044958ab91d786fd90dc9aba69a610e5c4/paper/causal-latent-hyperedges.tex#L165-L184). It is class **33** in the [district census](../district_census.md#open-classes-with-both-historical-numbers). The two newer certificates cover 13 classes directly, in addition to the results of the automated search. The search itself is unchanged.
+
+The challenge is selection. A selector can read an upstream report and share hidden randomness with a receiver. Even when the selector looks independent of the report, the receiver can learn something about it from the chosen branch. We give an explicit [one-pair simulation](#why-one-pair-is-inconclusive) below. The experiment uses **one selector for 40 entangled pairs**. The cost of selection stays fixed while the amount of information required by the observed correlations grows.
+
+The proof below keeps the 40 pairs of the [independently reviewed experiment](https://github.com/eliewolfe/mDAG-analysis/pull/29#pullrequestreview-6499128698). The same entropy inequality works with 37 pairs. A [direct count of errors](extensions.md#counting-errors-at-27-pairs) after review reduces this to **27** at the same probabilities. This is sufficient. The minimum is unknown.
 
 ## Claim and graph
 
@@ -56,7 +68,7 @@ Assume an explanation of this distribution. We will derive a joint law that two 
 
 ### 1. From observable branch rates to the hidden variables
 
-Take deterministic responses by including private random seeds in the independent sources. For instance put the coins of $F$ in $U$ and the other coins in $W,$ with the other sites ignoring the extra components. The most general responses have the form
+Take deterministic responses by including private random seeds in the independent sources. For instance put the coins of $F$ in $U$ and the other coins in $W,$ letting $A$ see the coin of $F$ and letting $X,A,E$ see one another's coins. This only enlarges the classical model. Every original strategy therefore has the form
 
 ```math
 F=(Y,B)=\phi(U,L),\qquad X=g(F,W),\qquad
@@ -73,7 +85,7 @@ Indeed $W$ is independent of $F.$ At fixed $u,\ell$ the selector uses the same s
 
 ### 2. The reference branch identifies the label
 
-Fix $\ell.$ For almost every $u,$ the set $S_\star(\phi(u,\ell))$ has mass $3/5.$ On that set the data force $A=0^n$ and the decoder must return the entire label $Y(u,\ell).$ Consequently
+This uses [Blaschke's singleton-row argument](https://github.com/chrisblaschke/causal-latent-hyperedges/blob/3b6526044958ab91d786fd90dc9aba69a610e5c4/paper/causal-latent-hyperedges.tex#L667-L675) for the field $Y$ of a larger report. Fix $\ell.$ For almost every $u,$ the set $S_\star(\phi(u,\ell))$ has mass $3/5.$ On that set the data force $A=0^n$ and the decoder must return the entire label $Y(u,\ell).$ Consequently
 
 ```math
 \mu_W\{w:e(\star,0^n,\ell,w)=Y(u,\ell)\}\ \geq\ 3/5.
@@ -111,7 +123,7 @@ This identity uses both the observed rates and the graph. No independence betwee
 
 ### 4. The table can carry at most 4.644 bits
 
-Compare $P$ on $(U,L,W_0,W_1)$ to $R=\mu_U\otimes\mu_L\otimes\mu_W\otimes\mu_W.$ Use the same deterministic maps for the derived variables under both laws. The likelihood ratio is
+Compare $P$ on $(U,L,W_0,W_1)$ to $R=\mu_U\otimes\mu_L\otimes\mu_W\otimes\mu_W.$ Use the same deterministic maps for the derived variables under both laws. Multiplying [Blaschke's one-branch density bound](https://github.com/chrisblaschke/causal-latent-hyperedges/blob/3b6526044958ab91d786fd90dc9aba69a610e5c4/paper/causal-latent-hyperedges.tex#L800-L811) on our conditionally independent draws gives the exact likelihood ratio
 
 ```math
 \frac{dP}{dR}
@@ -125,7 +137,7 @@ This equals 25 almost surely under $P.$ It follows that $D(P\Vert R)=\log_2 25.$
  = I_P(Y;T)+D(P_T\Vert R_T)\ \geq\ I_P(Y;T).
 ```
 
-There are two selection events for the whole block. There is no factor of $n$ in this bound.
+There are two selection events for the whole block. There is no factor of $n$ in this bound. The [twenty-label construction](extensions.md#why-both-selection-factors-matter) rules out replacing both factors by a single factor of five. The same section explains why separate bounds on the two rows lose the contradiction.
 
 ### 5. The data require more than 5.102 bits
 
@@ -135,7 +147,7 @@ For each coordinate guess $\widehat Y_i=A_{0i}\oplus A_{1i}.$ If both parity tes
 P(\widehat Y_i\ne Y_i)\le 2(1-s)=1-1/\sqrt 2=\epsilon.
 ```
 
-Given $T,$ a single error indicator determines $Y_i.$ Thus $H_P(Y_i\mid T)\le h_2(\epsilon),$ where $h_2$ is binary entropy. The labels are independent fair bits under $P$ because the draw of $F$ is unchanged. Conditional subadditivity gives
+Given $T,$ a single error indicator determines $Y_i.$ Since the error rate is at most $\epsilon\lt 1/2$ and binary entropy increases up to $1/2,$ we have $H_P(Y_i\mid T)\le h_2(\epsilon),$ where $h_2$ is binary entropy. The labels are independent fair bits under $P$ because the draw of $F$ is unchanged. Conditional subadditivity gives
 
 ```math
 I_P(Y;T)=n-H_P(Y\mid T)
@@ -151,7 +163,9 @@ This contradicts $\log_2 25=4.643856\ldots.$ No independence of classical errors
 3^{12}7^{28}>25\cdot5^{40}.
 ```
 
-The [alternative derivation](extensions.md#an-independent-check-of-the-last-step) reaches this same inequality by counting errors. The witness has finite, potentially large alphabets. We make no minimality claim.
+The [alternative derivation](extensions.md#an-independent-check-of-the-last-step) reaches this same inequality by counting errors. For 37 pairs, use $\epsilon\lt293/1000$ since $2\cdot707^2\lt10^6.$ The [integer check](check_witness.py) verifies
+$2^{37000}293^{10841}707^{26159}\gt25^{1000}1000^{37000}.$
+This is the exponentiated entropy comparison. The witness uses finite, potentially large alphabets. We assume exact reference decoding, an exactly fixed message there and exact branch probabilities at each full report. We give no tolerance for errors in those assumptions.
 
 ## Why one pair is inconclusive
 
@@ -165,6 +179,12 @@ For $n=1$ the very same three-branch experiment has a classical simulation on $G
 
 On active trials flip the response with independent probability $1-s.$ At each $F$ the two active rates are $1/5$ and $(2/5)(1/2)=1/5.$ On branch 1 the receiver's guess is correct. This reproduces the complete single-pair distribution. The [small checker](check_witness.py) compares all 48 cells, including zeros, separately for each value of the noise bit.
 
+In fact, [five pairs still have a classical simulation](extensions.md#five-pairs-still-have-a-classical-model) on this graph at these rates.
+
 ## Attribution
 
-[Chris Blaschke's switch](https://github.com/chrisblaschke/causal-latent-hyperedges/blob/3b6526044958ab91d786fd90dc9aba69a610e5c4/paper/causal-latent-hyperedges.tex#L249-L263) motivates the frozen trial. His [decoder argument](https://github.com/chrisblaschke/causal-latent-hyperedges/blob/3b6526044958ab91d786fd90dc9aba69a610e5c4/paper/causal-latent-hyperedges.tex#L599-L634) and [information bound for one branch](https://github.com/chrisblaschke/causal-latent-hyperedges/blob/3b6526044958ab91d786fd90dc9aba69a610e5c4/paper/causal-latent-hyperedges.tex#L771-L821) supply the key selection ideas. The proposed extension uses a field of the upstream report, several jointly coupled responses and a repeated quantum parity experiment with a single selector. The [general formulation](extensions.md) explains what this recovers from the ordinary switch.
+[Chris Blaschke's switch](https://github.com/chrisblaschke/causal-latent-hyperedges/blob/3b6526044958ab91d786fd90dc9aba69a610e5c4/paper/causal-latent-hyperedges.tex#L249-L263) motivates the frozen trial. His [decoder argument](https://github.com/chrisblaschke/causal-latent-hyperedges/blob/3b6526044958ab91d786fd90dc9aba69a610e5c4/paper/causal-latent-hyperedges.tex#L599-L634) and [information bound for one branch](https://github.com/chrisblaschke/causal-latent-hyperedges/blob/3b6526044958ab91d786fd90dc9aba69a610e5c4/paper/causal-latent-hyperedges.tex#L771-L821) supply the key selection ideas. The extension uses a field of the upstream report, several jointly coupled responses and a repeated quantum parity experiment with a single selector. The [general formulation](extensions.md) explains what this recovers from the ordinary switch.
+
+## Rebuilding the guide
+
+Run `python build_guide.py` in this directory with Python 3.10+, ReportLab 4 and pdfLaTeX from TeX Live (including the recommended fonts and LaTeX extras). The script draws the vector figures and typesets [the guide](generalized-fritz-prediction.tex) in a temporary directory, then replaces the PDF after compilation succeeds. The proof checks are separate and listed in [the checklist](REVIEW.md#reproduction-and-requested-report).

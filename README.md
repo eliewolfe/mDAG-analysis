@@ -1,5 +1,7 @@
 # mDAG-analysis
 
+The [illustrated guide to generalized Fritz prediction](manuscript/information-bounded-prediction/generalized-fritz-prediction.pdf) presents three sufficient certificates. It compares a bound on the cardinality of a message, a fixed response at a reference setting, and an information bound on a joint table of responses. See also the [proof and examples](manuscript/information-bounded-prediction/README.md).
+
 For an illustrated introduction to proving quantum–classical gaps, see [Piggyback rules for quantum–classical gaps](manuscript/piggyback%20rules/piggyback_rules.pdf). The [short note on cardinality-aware Fritz prediction](manuscript/cardinality-aware-fritz/cardinality-aware-fritz.pdf) compares the extended KPC graph, the original graph and Bell with a copy. A single node reports $B,Y$ and predicts the separate setting $Y$. The three panels show which deletion uses the binary bound on $A$. See the [full census and proofs](manuscript/piggybacks.md) and the [remaining open classes](manuscript/open_classes.md).
 
 ## Maintained branches
@@ -40,7 +42,9 @@ Two optional dependencies are available.
 
 ## Four-node census
 
-The [district-irreducible census](manuscript/district_census.md) has **355 of 392 classes with a gap** (843 of 880 structures). The 37 remaining classes each contain one structure. Counts use the fundamental members of each class. All members remain available to the search. Reconstructing the original catalogue from certified factors gives **389 of 426 classes** (959 of 996 structures).
+The automated [district-irreducible census](manuscript/district_census.md) has **355 of 392 classes with a gap** (843 of 880 structures). The 37 classes left by the search each contain one retained structure. Counts use the fundamental members of each class. All members remain available to the search. Reconstructing the original catalogue from these certified factors gives **389 of 426 classes** (959 of 996 structures).
+
+[Direct proofs using reference settings and information bounds](manuscript/information-bounded-prediction/census.md) cover 13 more classes. Counting these alongside the automated results gives **368 of 392 district-irreducible classes** with a gap and **24 left** before further propagation. The scripts still report the automated results.
 
 The underlying forward search proves a quantum–classical gap for **385 of 426 candidate classes** (951 of 996 structures up to relabelling). The remaining 41 classes contain 45 structures. Five classes covering 16 structures are resolved by combining perfect prediction with a bound on the number of values a visible node can report. The Bell and Instrumental witnesses each suffice for those five classes.
 

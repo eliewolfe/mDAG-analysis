@@ -1,6 +1,8 @@
 # Counting district-irreducible causal structures
 
-There are **880 district-irreducible structures in 392 proven quantum equivalence classes** among the four-observable candidates. We have a quantum–classical (QC) gap for **843 structures in 355 classes**. The remaining **37** classes are singletons. Open means the search is inconclusive.
+There are **880 district-irreducible structures in 392 proven quantum equivalence classes** among the four-observable candidates. The automated search proves a quantum–classical (QC) gap for **843 structures in 355 classes**. The remaining **37** classes are singletons. Open means the search is inconclusive. The numbering below records that baseline.
+
+[Three sufficient certificates for generalized Fritz prediction](information-bounded-prediction/generalized-fritz-prediction.pdf) compares the cardinality argument already used in this search with two further results. Applied directly to the table below, [reference settings resolve five classes and information bounds resolve eight more](information-bounded-prediction/census.md). Counting both the search and the additional proofs gives **368 of 392 classes** and **856 of 880 structures** with a gap, leaving **24** before further propagation. The search output and class numbers are unchanged.
 
 ## Separate the two changes
 

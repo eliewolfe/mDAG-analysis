@@ -1,4 +1,8 @@
-# Request for independent mathematical review
+# Verification checklist for generalized Fritz prediction
+
+[Independent review of the 40-pair argument](https://github.com/eliewolfe/mDAG-analysis/pull/29#pullrequestreview-6499128698) · [Main proof](README.md) · [Illustrated guide](generalized-fritz-prediction.pdf)
+
+The original review addressed commit `0ea8780`. It found no blocking issue. The questions below retain that scope. The guide also gives a [subsequent 27-pair calculation](extensions.md#counting-errors-at-27-pairs). To check this refinement, fix any table under the product law, count strings at each Hamming distance, multiply by the density cap of 25 and bound the expected shortfall below nine. The checker independently fills the allowed masses from the smallest distance upward. The external verdict covers the common coupling and the reviewed 40-pair theorem. The 27-pair calculation came later.
 
 **Main question.** Does the [specified quantum distribution](README.md#the-quantum-direction) exclude every classical realization on the four-vertex graph drawn in the [main note](README.md)? A counterexample on this graph would outweigh any numerical or census check.
 
@@ -23,7 +27,7 @@ Please return a separate verdict for each item. Use the numbered steps in the [c
 
 ## Reproduction and requested report
 
-From the repository root, the first check requires only Python 3. The second uses the project environment and rebuilds the baseline without adding new seeds.
+From the repository root, the first check requires only Python 3.10 or later. The second uses the project environment and rebuilds the baseline without adding new seeds.
 
 ```sh
 python manuscript/information-bounded-prediction/check_witness.py
@@ -32,4 +36,4 @@ poetry run python manuscript/information-bounded-prediction/check_census.py
 
 Please identify the reviewed commit. Lead with any blocking issue and the earliest affected equation or inference. For each item give a verdict of **valid**, **invalid**, or **unresolved**, and a short justification. Where possible include a concrete countermodel or a minimal correction. State which claims survive any flaw and distinguish mathematical derivations from checks you ran. Include the verdict on the 40-pair example even if the optional extensions remain unresolved.
 
-This draft requests a review only. Leave edits, census integration and merge decisions to a later step.
+The scripts check finite calculations and graph placements. The general classical impossibility argument is mathematical. These additional proofs are outside the automated search.
