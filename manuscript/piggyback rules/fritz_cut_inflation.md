@@ -26,13 +26,13 @@ flowchart LR
 
 The diagram suppresses the independent private source copies at the two endpoints. Each full $C$ copy has the same kinds of inputs as the original $C$, but no source copy supplies both $C$ copies. Thus this is a non-fan-out inflation.
 
-The middle pair $\{A,B\}$ is injectable, as are $\{C_L,A\}$ and $\{B,C_R\}$. The latter two injectable marginals enforce $\hat x_L=x$ and $\hat y_R=y$ almost surely. Consequently,
+The middle pair $`\{A,B\}`$ is injectable, as are $`\{C_L,A\}`$ and $`\{B,C_R\}`$. The latter two injectable marginals enforce $\hat x_L=x$ and $\hat y_R=y$ almost surely. Consequently,
 
-$$
+```math
 p_{\mathrm{inf}}(x,a,y,b,\hat x_L,\hat y_R)
 =
 p(x,a,y,b)\,\mathbf{1}_{\hat x_L=x}\,\mathbf{1}_{\hat y_R=y}.
-$$
+```
 
 This is exactly the original triangle distribution on the relevant fields, after identifying the two retained $C$ fields with $x,y$ and marginalizing the other fields.
 
@@ -54,16 +54,16 @@ For the Fritz reduction, retain the sources in $K_i$ at $S_i$ and remove the con
 **Construction and proof.**
 
 1. Let $V_0$ be all the nonpredicted visible vertices, including every predictor. Make $V_0$ an injectable central set using one common copy of the original sources incident on it.
-2. For each predicted vertex $S_i$, attach a copy $S_i^*$ that takes the original central source copy for each source in $K_i$, and a fresh independent source copy for each source in $D_i$. Each such fresh copy feeds only $S_i^*$ in the inflation; use distinct fresh copies for distinct discarded incidences.
-3. The set $\{S_i^*\}\cup\mathbf X_i$ is injectable: every source shared between $S_i$ and any predictor has the matching central copy, while none of the discarded sources is incident on a predictor in $\mathbf X_i$. There is no directed visible ancestry to match. There is no inflationary fan-out: the central set and peripheral copies together have at most one visible vertex of each type.
-4. A classical model of the target can be lifted to these independent source copies using the original response kernels. Injectability fixes its central marginal to the original $p(v_0)$, and fixes $S_i^*=f_i(\mathbf X_i)$ almost surely for every $i$. Hence the entire visible distribution is fixed:
+2. For each predicted vertex $S_i$, attach a copy $`S_i^*`$ that takes the original central source copy for each source in $K_i$, and a fresh independent source copy for each source in $D_i$. Each such fresh copy feeds only $`S_i^*`$ in the inflation; use distinct fresh copies for distinct discarded incidences.
+3. The set $`\{S_i^*\}\cup\mathbf X_i`$ is injectable: every source shared between $S_i$ and any predictor has the matching central copy, while none of the discarded sources is incident on a predictor in $\mathbf X_i$. There is no directed visible ancestry to match. There is no inflationary fan-out: the central set and peripheral copies together have at most one visible vertex of each type.
+4. A classical model of the target can be lifted to these independent source copies using the original response kernels. Injectability fixes its central marginal to the original $p(v_0)$, and fixes $`S_i^*=f_i(\mathbf X_i)`$ almost surely for every $i$. Hence the entire visible distribution is fixed:
 
-$$
+```math
 p_{\mathrm{inf}}(v_0,s_1^*,\ldots,s_m^*)
 =p(v_0)\prod_{i=1}^m
 \mathbf{1}_{s_i^*=f_i(\mathbf x_i)}
 =p(v_0,s_1,\ldots,s_m).
-$$
+```
 
 5. The independent fresh sources are private randomness at their respective predicted vertices and can be absorbed into their response kernels. The resulting classical graph is exactly the ordinary Fritz-restricted graph $G_1$ (with the predictors still present). Apply the manuscript's predictor-marginalization step to reach the familiar graph.
 
@@ -91,10 +91,10 @@ flowchart TD
 
 Red marks the edge to be removed. Here
 
-$$
+```math
 K_S=\{K,L\},\qquad D_S=\{D,N_S\},\qquad
 X\perp_d D_S\mid K_S,
-$$
+```
 
 where $N_S$ is the private seed of $S$. The shared source $L$ also meets the Fritz seed-sharing requirement.
 
@@ -109,7 +109,7 @@ flowchart TD
     L --> X
 ```
 
-Now attempt to reproduce this by keeping a central injectable set $\{D,K,X\}$ and attaching $S^*$ with a fresh copy $D^*$ of the unwanted input, while preserving the central $K,L$.
+Now attempt to reproduce this by keeping a central injectable set $`\{D,K,X\}`$ and attaching $`S^*`$ with a fresh copy $`D^*`$ of the unwanted input, while preserving the central $K,L$.
 
 ```mermaid
 flowchart TD
@@ -124,9 +124,9 @@ flowchart TD
     linkStyle 3 stroke:#d62728,stroke-width:3px
 ```
 
-This is **not a valid injectable extension**. In the ancestral subgraph of $\{S,X\}$, $D$ occurs once: it is both a parent of $S$ and an ancestor of $K$. In the attempted ancestral subgraph of $\{S^*,X\}$, both $D$ and $D^*$ occur, projecting to the same original vertex. The two ancestral subgraphs are not isomorphic. Indeed the singleton $\{S^*\}$ is already noninjectable in that diagram.
+This is **not a valid injectable extension**. In the ancestral subgraph of $`\{S,X\}`$, $D$ occurs once: it is both a parent of $S$ and an ancestor of $K$. In the attempted ancestral subgraph of $`\{S^*,X\}`$, both $D$ and $`D^*`$ occur, projecting to the same original vertex. The two ancestral subgraphs are not isomorphic. Indeed the singleton $`\{S^*\}`$ is already noninjectable in that diagram.
 
-To restore injectability with the central $K$, the incoming $D$ at $S^*$ must be the original ancestor $D$, not a fresh copy. But that restores the arrow we wanted to cut.
+To restore injectability with the central $K$, the incoming $D$ at $`S^*`$ must be the original ancestor $D$, not a fresh copy. But that restores the arrow we wanted to cut.
 
 This is a counterexample to the direct construction of Section 2 with directed edges. It is not a claim that this small graph admits no other proof: for example, here $X$ itself has only the retained inputs and can sometimes be used as a proxy for $S$.
 
@@ -136,10 +136,10 @@ The distinction is structural: d-separation permits dependence between a discard
 
 There is also a useful symmetric example where the retained inputs are latent roots. Take independent latent sources $R,L,U,V$ with recipients
 
-$$
+```math
 R:\{D,S,X\},\quad L:\{E,S,X\},\quad
 U:\{D,Z\},\quad V:\{E,W\},
-$$
+```
 
 and visible arrows $D\to S$, $E\to X$. Let $X$ predict $S$ perfectly.
 
@@ -160,10 +160,10 @@ flowchart TD
     linkStyle 10 stroke:#d62728,stroke-width:3px
 ```
 
-Fritz II applies: $K_S=\{R,L\}$ and $X\perp_d\{D,N_S\}\mid R,L$. After deleting $D\to S$ and removing the childless predictor $X$, the reduced graph implies $S\perp Z$ and $S\perp W$.
+Fritz II applies: $`K_S=\{R,L\}`$ and $`X\perp_d\{D,N_S\}\mid R,L`$. After deleting $D\to S$ and removing the childless predictor $X$, the reduced graph implies $S\perp Z$ and $S\perp W$.
 
-- If the central injectable set contains $D,E,Z,W,X$, any peripheral $S^*$ injectable with $X$ must use the same $R,L$ copies as $X$. Its $D$ parent must also receive that same $R$ copy (ancestral injectability of the prediction pair). Giving that $R$ copy to a new $D^*$ alongside the central $D$ would be inflationary fan-out. Hence $D^*=D$ and the unwanted path $Z\leftarrow U\to D\to S^*$ persists. The inflated graph alone permits $Z$ and $S^*$ to be correlated.
-- Reversing the prediction equality in the natural proxy construction does not fix matters: if the central set contains $D,E,Z,W,S$, an injectable $X^*$ must share $L$ with $S$ and its ancestor $E$. Non-fan-out forces that ancestor to be the central $E$. Using the field $f(X^*)$ as the new setting leaves the path $W\leftarrow V\to E\to X^*$. The graph alone permits this field and $W$ to be correlated.
+- If the central injectable set contains $D,E,Z,W,X$, any peripheral $`S^*`$ injectable with $X$ must use the same $R,L$ copies as $X$. Its $D$ parent must also receive that same $R$ copy (ancestral injectability of the prediction pair). Giving that $R$ copy to a new $`D^*`$ alongside the central $D$ would be inflationary fan-out. Hence $`D^*=D`$ and the unwanted path $`Z\leftarrow U\to D\to S^*`$ persists. The inflated graph alone permits $Z$ and $`S^*`$ to be correlated.
+- Reversing the prediction equality in the natural proxy construction does not fix matters: if the central set contains $D,E,Z,W,S$, an injectable $`X^*`$ must share $L$ with $S$ and its ancestor $E$. Non-fan-out forces that ancestor to be the central $E$. Using the field $`f(X^*)`$ as the new setting leaves the path $`W\leftarrow V\to E\to X^*`$. The graph alone permits this field and $W$ to be correlated.
 
 For the second assertion take the prediction to be equality of a field of $X$ with $S$; in isolation that field may carry the value of $E$. Both incompatibilities are with equality of the **unconstrained classical graph models**, not with a particular distribution after imposing the perfect-prediction constraints. Those additional constraints may force the unwanted correlations to vanish, exactly as the Fritz argument does.
 
@@ -185,7 +185,7 @@ flowchart TD
     linkStyle 3 stroke:#d62728,stroke-width:3px
 ```
 
-Again $K_S=\{L\}$, $D_S=\{D,N_S\}$, and $X\perp_d D_S\mid L$. A quantum witness is obtained by ignoring $D\to S$, sampling independent settings $R,S$, perfectly copying $S$ at $X$ using $L$, and performing a Bell experiment at $D,T$ using $Q$.
+Again $`K_S=\{L\}`$, $`D_S=\{D,N_S\}`$, and $X\perp_d D_S\mid L$. A quantum witness is obtained by ignoring $D\to S$, sampling independent settings $R,S$, perfectly copying $S$ at $X$ using $L$, and performing a Bell experiment at $D,T$ using $Q$.
 
 The classical Fritz II argument lets us remove $D\to S$ while preserving that witness. Marginalizing $X$ makes $L$ private to $S$. The familiar graph is Bell:
 

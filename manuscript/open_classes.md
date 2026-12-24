@@ -1,6 +1,6 @@
 # The 41 open classes and their common targets
 
-> These tables describe the full proof search (`--all-structures`). See the [district-irreducible census](district_census.md) for the 37 remaining classes, both numbering systems, and the effect of factorization.
+> These tables describe the full proof search (`--all-structures`). See the [district-irreducible census](district_census.md) for the 37 classes left by that search after filtering, both numbering systems and the effect of factorization. [Direct proofs beyond the search](information-bounded-prediction/census.md) cover 13 of those 37, leaving 24.
 
 The four-node census establishes a quantum–classical gap for 385 of 426 input classes. The **41 open classes contain 45 structures**. Here “open” means unresolved by the recorded search. Neither a gap nor equality of the two models follows from that status.
 

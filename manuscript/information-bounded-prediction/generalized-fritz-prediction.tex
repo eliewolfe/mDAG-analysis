@@ -1,0 +1,458 @@
+% Build with python build_guide.py. The script creates the vector figures.
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo}
+\usepackage[scaled=.92]{helvet}
+\usepackage{graphicx,booktabs,array,tabularx,xcolor}
+\usepackage[expansion=false]{microtype}
+\usepackage[paperwidth=612bp,paperheight=834bp,left=52bp,right=52bp,top=63bp,bottom=62bp,
+            headheight=18bp,headsep=16bp,footskip=32bp]{geometry}
+\usepackage{fancyhdr}
+\usepackage{ragged2e}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142D43}
+\definecolor{muted}{HTML}{385469}
+\definecolor{blue}{HTML}{245499}
+\definecolor{teal}{HTML}{006B60}
+\definecolor{rust}{HTML}{A23B17}
+\definecolor{line}{HTML}{B9CDD6}
+\definecolor{fog}{HTML}{F0F5F7}
+\hypersetup{pdftitle={Generalized Fritz prediction | Three sufficient certificates},
+ pdfsubject={Quantum-classical gaps in causal networks},pdfauthor={mDAG-analysis},
+ colorlinks=true,linkcolor=blue,urlcolor=blue,pdfdisplaydoctitle=true,
+ bookmarksopen=true,pdfstartview=FitH}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\newcommand{\sfsize}[1]{\sffamily\fontsize{#1}{\fpeval{1.19*#1}}\selectfont}
+\newcommand{\sectionname}{Guide}
+\newcommand{\jump}[2]{\hyperlink{#1}{#2}}
+\colorlet{headingink}{blue}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{.65pt}
+\renewcommand{\footrulewidth}{.5pt}
+\fancyhead[L]{\color{headingink}\sfsize{10.3}\bfseries\MakeUppercase{\sectionname}}
+\fancyhead[R]{\color{muted}\sfsize{10.3}GENERALIZED FRITZ PREDICTION\enspace
+ \textcolor{headingink}{\textbf{\thepage\ / 12}}}
+\fancyfoot[C]{\sfsize{10.6}\bfseries
+ \jump{start}{Guide}\hfill\jump{test}{Experiment}\hfill\jump{card}{1\enspace Cardinality}\hfill
+ \jump{ref}{2\enspace Reference}\hfill\jump{info}{3\enspace Information}\hfill
+ \jump{general}{General rules}\hfill\jump{counts}{Census}}
+\newcommand{\heading}[5]{%
+ \ifdim\pagetotal>0pt\clearpage\fi
+ \colorlet{accent}{#2}\colorlet{headingink}{#2}\renewcommand{\sectionname}{#3}
+ \hypertarget{#1}{}\pdfbookmark[0]{#4}{bm#1}%
+ {\sfsize{26}\bfseries\color{ink}#5\par}\vspace{3pt}}
+\newcommand{\lead}[1]{{\color{muted}\sfsize{13.9}\linespread{1.11}\selectfont #1\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{6pt}{\sfsize{15.3}\bfseries\color{accent}#1\par}\nobreak}
+\newcommand{\captiontext}[1]{{\sfsize{10.9}\color{muted}#1\par}}
+\newcommand{\take}[2]{\par\vfill\vspace{5pt}
+ \begingroup\setlength{\fboxsep}{11pt}%
+ \noindent\colorbox{fog}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep}
+ \RaggedRight\sfsize{11.8}\linespread{1.1}\selectfont\textcolor{accent}{\textbf{#1}}\enspace#2\end{minipage}}\par\endgroup}
+\newcommand{\plate}[1]{\par\smallskip\noindent\includegraphics[width=\linewidth]{#1}\par}
+\newcommand{\aside}[2]{\par\vspace{2pt}
+ \begin{minipage}[c]{.335\linewidth}\includegraphics[width=\linewidth]{#1}\end{minipage}\hfill
+ \begin{minipage}[c]{.62\linewidth}\RaggedRight\setlength{\parskip}{5pt}#2\end{minipage}\par}
+\newcommand{\tagline}[1]{{\sfsize{12.8}\color{accent}\bfseries#1\par}}
+\newcommand{\ind}{\mathrel{\perp\!\!\!\perp}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\E}{\mathbb E}
+\newcommand{\source}[2]{\href{https://github.com/chrisblaschke/causal-latent-hyperedges/blob/3b6526044958ab91d786fd90dc9aba69a610e5c4/paper/causal-latent-hyperedges.tex\#L#1}{#2}}
+\newcommand{\repo}[2]{\href{https://github.com/eliewolfe/mDAG-analysis/blob/main/manuscript/#1}{#2}}
+\newcommand{\note}[2]{\repo{information-bounded-prediction/#1}{#2}}
+\newcommand{\review}[1]{\href{https://github.com/eliewolfe/mDAG-analysis/pull/29\#pullrequestreview-6499128698}{#1}}
+\newcommand{\refrow}[3]{\jump{#1}{\textbf{#2}}&#3\\[7pt]}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{Z}{>{\RaggedRight\arraybackslash}X}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.4pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\newcommand{\panel}[3]{\begin{minipage}[t]{.315\linewidth}\centering
+ {\sfsize{12}\bfseries\strut #2\par}\vspace{5pt}\includegraphics[width=\linewidth]{#1}\par
+ {\sfsize{11.1}\color{muted}\strut #3\par}\end{minipage}}
+\begin{document}
+\color{ink}\RaggedRight
+\fontsize{12.15}{16.15}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+
+% 1. Begin with the common premise and three different conclusions.
+\heading{start}{ink}{Quantum-classical gaps}{Guide to the three certificates}{Generalized Fritz prediction}
+{\sfsize{18.5}\color{blue}\bfseries Three sufficient certificates for a quantum-classical gap\par}
+\medskip
+\lead{Two laboratories always report the same label. Did they learn it from a shared source, or did a message carry it from one to the other?}
+
+A \textbf{quantum-classical gap} means that a quantum experiment on a graph produces a distribution that no classical model on that graph can reproduce. A \textbf{Fritz prediction} is an exact agreement built into the experiment. Each certificate below uses that agreement to restrict what a classical model can do. One successful certificate suffices.
+
+\sub{Follow the same four laboratories}
+In these three graphs, $F$ reports a label $Y$ together with an outcome $B$. The selector $X$ sets the measurement at $A$. The decoder $E$ must repeat $Y$. Read the diagrams from left to right to see what changes.
+\par\medskip
+\panel{H}{$H$ \enspace Extended KPC}{A binary message}\hfill
+\panel{Gd}{$G_d$ \enspace Add $F\to X$}{The selector sees $F$}\hfill
+\panel{Gg}{$G_g$ \enspace Share $W$}{One source on $X,A,E$}
+\par\medskip
+\captiontext{Circles are visible reports. An arrow transmits the entire report. Each square is one independent hidden source. Its dashed lines go to all sites that receive it. The colored changes are the arrow in the middle panel and the three-site source on the right.}
+
+\sub{Three ways to certify the gap}
+\begin{tabularx}{\linewidth}{@{}P{.30\linewidth}Z@{}}
+\refrow{card}{1\quad Cardinality \quad p. 3}{Two answers use up a binary message. With the observed independence, we can reconstruct a free setting.}
+\refrow{ref}{2\quad Reference \quad p. 4}{Freeze the message at one extra setting. Overlapping trials then force a common label.}
+\refrow{info}{3\quad Information \quad p. 5}{The selector can still leak information. Bound that leak for a whole block and show the data require more.}
+\end{tabularx}
+\take{Reading order.}{Page 2 gives the shared experiment. Pages 3 to 8 prove the three examples. Pages 9 to 12 give the general tests, their relation to Blaschke's switch, applications beyond Bell and the census. The footer links to each section.}
+
+% 2. State the observable requirements before talking about latent variables.
+\heading{test}{ink}{The common experiment}{The experiment and the joint table}{What do the two answers reveal?}
+\lead{A classical model that can supply both answers on the same report gives us a way to guess the label. The quantum data make that guess unusually accurate.}
+
+\sub{Run the experiment}
+The source $L$ gives $F$ and $E$ a fair bit $Y$. The source $U$ gives $F$ and $A$ a maximally entangled pair. Site $F$ reports $(Y,B)$ as \textbf{one visible value}. Site $E$ always outputs $Y$. The selector $X$ uses a private draw, initially a fair bit, and ignores its other inputs.
+
+\begin{tabularx}{\linewidth}{@{}P{.18\linewidth}P{.35\linewidth}Z@{}}
+\toprule
+\textbf{Setting} & \textbf{Success condition} & \textbf{If $Y=1$ and $B=1$}\\
+\midrule
+$X=0$ & $A=B$ & The answer should be 1.\\
+$X=1$ & $A=B\oplus Y$ & The answer should be 0.\\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+Each condition holds with probability $s=(1+1/\sqrt 2)/2\simeq0.8536$ at every input pair. Each of the two successful output pairs has probability $s/2$. Each other pair has probability $(1-s)/2$. The symbol $\oplus$ means addition modulo two.
+
+\sub{What a classical model may use}
+Each site can use incoming reports, its share of each hidden source and private randomness. Each source is independent of the others. Different strategies can produce the same visible data. For example, $X$ may look independent of $F$ in the data even if the selector uses $F$. Page 4 shows how.
+
+\sub{How two hypothetical answers let us guess the label}
+Write $A_0,A_1$ for hypothetical answers on the two active settings. A \textbf{joint table} $T=(A_0,A_1)$ must be constructed so that each $(F,A_x)$ has the observed law of $(F,A)$ given $X=x$. The two rows must share \emph{both} $Y$ and $B$.
+\[
+ \underbrace{A_0=B}_{\text{success at 0}}
+ \quad\text{and}\quad
+ \underbrace{A_1=B\oplus Y}_{\text{success at 1}}
+ \quad\Longrightarrow\quad
+ \underbrace{A_0\oplus A_1=Y}_{\text{the common bit cancels}} .
+\]
+The guess can fail only if at least one row fails. Adding those failure probabilities gives
+\[
+ \Pr(A_0\oplus A_1\ne Y)\le 2(1-s)=1-1/\sqrt2=:\eps\simeq0.2929 .
+\]
+If $T$ is independent of $Y$, every guess from $T$ misses a fair bit half the time. This contradiction proves a gap once we justify such a table. On $G_g$ the table can depend on $Y$. We will bound how much it can reveal.
+
+\take{Quantum implementation.}{Use $(|00\rangle+|11\rangle)/\sqrt2$. Measure $(Z+(-1)^Y X_{\rm P})/\sqrt2$ at $F$ and $Z$ or $X_{\rm P}$ at $A$ for $x=0,1$. The Pauli correlations are $ZZ=X_{\rm P}X_{\rm P}=1$ in expectation and the cross terms vanish. Encode signs $+1,-1$ by $0,1$. This is the \href{https://doi.org/10.1103/PhysRevLett.23.880}{CHSH experiment}. Only the hypothetical classical model needs to supply both answers.}
+
+% 3. An elementary binary argument followed by the reusable version on page 9.
+\heading{card}{blue}{Certificate 1 \quad / \quad Cardinality}{1. Cardinality}{Cardinality of the entire message}
+\lead{On $H$, two active settings and a binary report at $A$ suffice. If $A$ must distinguish two possible labels, it has exactly one message available for each.}
+\aside{H}{\tagline{Graph $H$ \enspace Extended Khanna--Pusey--Colbeck}
+$X$ is a fair bit. The four sources $U,L,V,R$ are independent. Include private coins in these sources and write the classical responses as
+\[
+\begin{array}{ll}
+ F=\phi(U,L), & X=g(V),\\
+ A=d(X,U,R), & E=e(X,A,L,V,R).
+\end{array}
+\]
+The first field of $F$ is $Y=y(U,L)$. The data require $E=Y$ on every trial.}
+
+\sub{Compare labels at a fixed source value}
+For each fixed $\ell$, read $y(u,\ell)$ as a row of answers indexed by $u$. Every supported $(u,\ell)$ can occur at the same $v,r$ by independence. Since $X$ only uses $V$, the ordinary responses $A_x=d(x,U,R)$ give the two required marginals on one draw of $F$.
+
+\textbf{If every row is constant,} $Y$ depends only on $L$. Then $T$ uses only $U,R$ and is independent of $Y$. This contradicts page 2.
+
+\textbf{If one row varies,} call its answer $J(U)=y(U,\ell_*)$. Fix $v,r$. On this row $E$ must distinguish every value of $J$ from the message $A$. Only two messages are available. Both are used, one per answer. Call the two answers 0 and 1.
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Possible encoding at fixed $x,r$} & \textbf{$J=0$} & \textbf{$J=1$}\\
+\midrule
+Send the answer & 0 & 1\\
+Send its opposite & 1 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Site $A$ never sees $L$, so the same encoding applies on every row. For each $x$ choose a $v$ giving that setting. Some bit $c_x(R)$ then satisfies
+\[
+ A_x=J(U)\oplus c_x(R),\qquad A_0\oplus A_1=c_0(R)\oplus c_1(R).
+\]
+The guess depends only on $R$, independent of $Y$. Its error is again $1/2$. This proves a gap on $H$ without adding a reference setting.
+\take{Why the whole message matters.}{A second bit could carry a masked copy of $Y$ that $E$ can decode. It would still reach $E$ even if we discarded it during analysis. Page 9 gives the \repo{cardinality-aware-fritz/cardinality-aware-fritz.pdf}{binary reconstruction theorem}.}
+
+% 4. Give the failed two-setting witness and the successful reference on one page.
+\heading{ref}{teal}{Certificate 2 \quad / \quad Reference settings}{2. Reference settings}{A reference setting fixes the label}
+\lead{Add $F\to X$. Now the selector can read the entire report. A third setting lets us test the decoder while the message from $A$ is fixed.}
+
+\aside{Gd}{\tagline{Graph $G_d$ \enspace Why the two-setting test fails}
+Let $U=(Y,B)$ supply independent fair bits and let $V$ supply a fair mask. A classical strategy is
+\[
+ X=Y\oplus V,\quad E=X\oplus V,\quad A=B\oplus XY\oplus N,
+\]
+where $N$ is a private error bit of probability $1-s$. Site $A$ knows $Y,B$ from $U$. Even at fixed $F$, $X$ is fair. This simulates the two-setting experiment exactly.}
+
+\sub{Change the experiment on this same graph}
+Keep the active measurements, the report $F$ and the copy $E=Y$. Choose $X=\star$ with probability $3/5$ and each active value with probability $1/5$, at \textbf{every} $F=(Y,B)$. On the reference setting $\star$, make the \emph{entire} report $A$ equal to zero.
+
+In any classical explanation $F=\phi(U,L)$ and $X=g(F,V)$. The selector has no other access to $U,L$. Fix $L=\ell$ and try two values of $U$. For each resulting report, the set of $V$ values selecting $\star$ has mass $3/5$, because $V$ is independent of $U,L$.
+\plate{overlap}
+\captiontext{Each row has total mass one. Even if the two reference sets overlap as little as possible, the common mass is at least $3/5+3/5-1=1/5$. The strips illustrate probability mass.}
+
+\sub{Why the active responses are independent of $Y$}
+Fix $R$ as well. On the overlap, $E$ sees the same $(\ell,\star,0,V,R)$ in both trials. It must return the same label. Thus $Y=\psi(L)$, by \source{667-L675}{Blaschke's majority argument}. The conclusion holds on active trials because $F$ never reads $X,V,R$.
+
+At fixed $U,L,R$, each setting still has its observed probability. Selecting it leaves the law of these three sources unchanged. Since $A$ cannot read $V$, the table
+\[
+ T=\big(d(0,U,R),d(1,U,R)\big)
+\]
+has the required marginals and is independent of $Y$. Page 2 gives a gap with one pair.
+\take{Where the two certificates differ.}{On $H$, any positive reference rate gives a common draw because $X$ ignores $F$. The binary proof can dispense with $\star$. On $G_d$, the extra arrow defeats that two-setting experiment. The reference proof allows any finite active message alphabet.}
+
+% 5. Show that exact label recovery is insufficient with a shared selector source.
+\heading{info}{rust}{Certificate 3 \quad / \quad Information bounds}{3. Information bounds}{When selection reveals information}
+\lead{On $G_g$, the same reference setting still forces $Y=\psi(L)$. But a new shared source lets the responder learn about $Y$ from the selector's choice.}
+
+\aside{Gg}{\tagline{Graph $G_g$ \enspace The responder sees $W$}
+Replace the two separate sources $V,R$ by one source $W$ on $X,A,E$. The visible arrows stay the same. Now a classical model can use
+\[
+\begin{array}{ll}
+ F=\phi(U,L), & X=g(F,W),\\
+ A=d(X,U,W), & E=e(X,A,L,W).
+\end{array}
+\]
+The overlap proof still works with $W$ in place of $(V,R)$. But $A$ now reads the randomness used to select its own setting.}
+
+\sub{Try to imitate the reference experiment with one pair}
+Let $L$ supply $Y$ and $U$ supply $B$, independent fair bits. As before $F=(Y,B)$ and $E=Y$. Give $X$ and $A$ the same fair guess $Z$ and a uniform ticket from 1 to 5 through $W$. Use an independent error bit $N$ with probability $1-s$ of a flip.
+\par\smallskip
+\begin{tabularx}{\linewidth}{@{}ZP{.16\linewidth}P{.30\linewidth}@{}}
+\toprule
+\textbf{What the selector sees} & \textbf{Setting} & \textbf{Response at $A$}\\
+\midrule
+Ticket 1 & $0$ & $B\oplus N$\\
+Ticket 2 or 3 and $Z=Y$ & $1$ & $B\oplus Z\oplus N$\\
+All other cases & $\star$ & $0$\\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+At every $F$, the active rates are $1/5$ and $(2/5)(1/2)=1/5$. The reference gets the remaining $3/5$. Whenever $X=1$, the shared guess is right. The model reproduces \textbf{the entire one-pair law}. The \review{independent review} also gives a \note{extensions.md\#five-pairs-still-have-a-classical-model}{five-pair simulation}.
+
+\sub{Use one setting for a whole string}
+Use $n$ independent entangled pairs and a string $Y$ of $n$ independent fair bits. Site $F$ reports $(Y,B)$, two strings. Site $E$ repeats $Y$. Draw \textbf{one} $X$ for the whole block at the same probabilities. At $\star$ send $0^n$. At $0$ or $1$ use the selected measurement on every pair. The rates are still constant at each complete report.
+\[
+ \Pr(X=\star\mid Y=y,B=b)=\tfrac35,\qquad
+ \Pr(X=x\mid Y=y,B=b)=\tfrac15\quad(x=0,1).
+\]
+Sharing one selector is essential to this argument. Drawing a new $X$ for every pair would let the classical model exploit selection afresh at every position.
+
+\take{The remaining question.}{Could a shared guess work for an arbitrarily long label? We will allow any joint classical strategy across the entire block. The two rows of the table each use one selection for the whole block.}
+
+% 6. Keep the upstream report fixed and redraw the downstream variables.
+\heading{table}{rust}{Certificate 3 \quad / \quad Coupling}{Constructing the two rows}{One report, two selected responses}
+\lead{Imagine a classical explanation. Keep its upstream variables fixed. Draw downstream randomness twice, once for each setting. This builds the joint table that the argument needs.}
+
+\sub{1 \enspace Why the upstream draw can stay fixed}
+For each supported report $f$, let $S_x(f)$ be the set of $w$ with $g(f,w)=x$. Its probability before selection is $p_x=1/5$ for $x=0,1$. Indeed $W$ is independent of $(U,L)$ and the observed rate holds at every $f$. Even after fixing $u,\ell$, the rate is $p_x$ at $f=\phi(u,\ell)$. So conditioning on $X=x$ preserves the joint law of $U,L$.
+\plate{coupling}
+\captiontext{Call this law $P$. At fixed $U,L$, choose the two conditional draws independently. This is a choice in the construction. Nothing in the data requires the answers themselves to be independent.}
+
+\sub{2 \enspace Why each row has the right probabilities}
+For row $x$, restrict the prior $\mu_W$ to $S_x(F)$ and divide by $p_x$. Call the result $W_x$ and set $A_x=d(x,U,W_x)$. Ignoring the other draw leaves the original upstream law and exactly the conditional downstream law for setting $x$. Thus
+\[
+ P(F=f,A_x=a)=\frac{\Pr(F=f,A=a,X=x)}{p_x}
+              =\Pr(F=f,A=a\mid X=x).
+\]
+We now have both required marginals on the \textbf{same} $F$, including the same $B$.
+
+\sub{3 \enspace Compare with unrestricted draws}
+Write $R$ for a second probability law. Keep $U,L$ and the response functions unchanged, but draw both $W_0,W_1$ independently from their original prior. Each restriction multiplies the density by five on its allowed set and by zero elsewhere. Hence
+\[
+ \frac{dP}{dR}=
+ \frac{\mathbf 1\{W_0\in S_0(F)\}}{p_0}\,
+ \frac{\mathbf 1\{W_1\in S_1(F)\}}{p_1}\le 25.
+\]
+\take{What the factor 25 means.}{Every event has probability under $P$ at most 25 times its probability under $R$. There are two restrictions per block, regardless of the length of the strings. Under $R$, $Y=\psi(L)$ is independent of $T=(A_0,A_1)$, which uses only $U,W_0,W_1$.}
+
+% 7. The reviewed route through mutual information.
+\heading{bits}{rust}{Certificate 3 \quad / \quad The contradiction}{The information inequality}{How many bits can the table reveal?}
+\lead{Selection can reveal at most 4.644 bits about $Y$. The data demand a fixed amount of information for every pair. With 40 pairs they demand more than 5.102 bits.}
+
+\sub{The classical upper bound}
+Write $I(Y;T)$ for the reduction in uncertainty about $Y$ after learning $T$. Use base-two logarithms. The likelihood ratio on page 6 equals 25 almost surely under $P$, so the relative entropy $D(P\Vert R)=\mathbb E_P\log_2(dP/dR)$ is exactly $\log_2 25$.
+
+Discarding other records cannot increase relative entropy. Under $R$, the label and table are independent, with the same label distribution $P_Y$ as under $P$. Therefore
+\[
+ \log_2 25\ \ge\ D(P_{YT}\Vert P_Y R_T)
+       = I_P(Y;T)+D(P_T\Vert R_T)\ \ge\ I_P(Y;T).
+\]
+The extra term allows the distribution of the table itself to change after selection.
+
+\sub{The lower bound required by the measurements}
+For bit $i$ use $\widehat Y_i=A_{0i}\oplus A_{1i}$. Page 2 bounds its error by $\eps=1-1/\sqrt2$. Given $T$, learning whether this guess is wrong determines $Y_i$. The uncertainty left in that bit is at most the binary entropy $h_2(\eps)$, since $\eps<1/2$. Write
+\[
+ h_2(t)=-t\log_2 t-(1-t)\log_2(1-t).
+\]
+The label bits are independent and fair. Uncertainty about the string given $T$ is at most the sum of the uncertainties about its bits. Consequently
+\[
+ I_P(Y;T)=n-H_P(Y\mid T)
+ \ \ge\ n-\sum_i H_P(Y_i\mid T)
+ \ \ge\ n[1-h_2(\eps)]\simeq 0.12757\,n .
+\]
+\plate{information}
+\captiontext{The bars show the required information in bits. The last two cross the classical limit. The calculation allows arbitrary dependence between the classical errors at different positions.}
+
+\take{Conclusion for $G_g$.}{The \review{reviewed 40-pair experiment} proves a gap. Even 37 pairs suffice for this entropy argument. To check 40 exactly, use $\eps<3/10$. The inequality $40[1-h_2(3/10)]>\log_2 25$ reduces to $3^{12}7^{28}>25\cdot 5^{40}$.}
+
+% 8. A short finite sharpening, separate from the reviewed theorem.
+\heading{counting}{rust}{Certificate 3 \quad / \quad A sharper count}{Counting errors at 27 pairs}{Counting errors gives 27 pairs}
+\lead{Keep the very same experiment and branch probabilities. Apply the factor of 25 directly to the number of mistakes. This retains more information than the entropy comparison.}
+\sub{The data require fewer than eight mistakes}
+Let $D$ be the number of positions at which $A_0\oplus A_1$ disagrees with $Y$. Page 2 bounds the error in each position, even when the errors are correlated. Thus
+\[
+ \mathbb E_P D\le 27(1-1/\sqrt2)=7.9081\ldots<8 .
+\]
+\sub{The classical model requires more than eight}
+Under the unrestricted law $R$, fix the whole response table. Its guess is now fixed. All $2^{27}$ possible labels are equally likely. Exactly $\binom{27}{j}$ differ from that guess in $j$ places. Even after selection, page 6 gives
+\[
+ P(D=j)\le25\,R(D=j)=25\,\binom{27}{j}/2^{27}.
+\]
+\plate{distances}
+\captiontext{The bars give the chance of each number of mistakes under $R$, before selection. The marked region from zero to eight contains every outcome that can lower the average below nine.}
+
+\sub{How far below nine could the average fall?}
+A guess with eight mistakes saves one relative to nine. Seven mistakes save two. Give full credit for such savings and ignore the losses from guesses with ten or more mistakes. This can only overestimate the total saving. Writing $u_+=\max(u,0)$,
+\[
+ 9-\mathbb E_P D\le\mathbb E_P(9-D)_+
+ \le\frac{25}{2^{27}}\sum_{j=0}^{8}(9-j)\binom{27}{j}
+ =\frac{132\,876\,675}{134\,217\,728}<1 .
+\]
+So $\mathbb E_P D>8$, contradicting the data. Nine is a convenient cutoff because we can bound all the savings below it by less than one.
+\take{What this improves.}{This step came after the independent review. The \note{check_witness.py}{integer check} also fills the smallest allowed error counts first. With these probabilities, five pairs have a classical model and 27 suffice for a gap on $G_g$. The minimum remains open.}
+
+% 9. The hypotheses of the three certificates are deliberately separate.
+\heading{general}{ink}{General rules}{Three sufficient certificates}{Using the certificates beyond Bell}
+\lead{First construct a quantum law on the target graph. Then ask which restriction every classical explanation must satisfy. The observed data must contradict that restriction.}
+For finite reports, a \repo{district_census.md\#why-the-gap-test-is-exact}{convex hull argument} lets us use finite classical sources. Include private coins in independent blocks. Each source must fit wholly within one block. Giving a site extra inputs can help a classical model. The quantum construction must use only the inputs in the graph.
+
+\colorlet{accent}{blue}
+\sub{1 \enspace Cardinality can reconstruct a fresh label}
+For independent $U,L,N$, suppose $F=\phi(U,L)$, $A=\alpha(U,N)$, $X=\xi(A,N)$ and $E=e(L,A,N)$. Require $E=Y=h(F)$, $Y\ind(X,A)$ and at most two reports at $A$. Then we can keep the mechanisms for $A,X$, draw $Y$ independently of $U,N$ and resample $F$ given $Y,U$ without changing the visible law.
+
+If $Y$ depends only on $L$, sample the original conditional law of $F$. Otherwise page 3 gives a bit $J(U)$ such that $C=(X,A)$ depends only on $J,N$. Hence $C\ind F\mid J$. The law of $C$ given $Y=y$ is a mixture of two fixed laws $P(C\mid J=j)$. If these differ, $C\ind Y$ forces constant mixture weights, so $J\ind Y$. Sample $F$ given $Y,J$. If they coincide, $C\ind F$ and sampling $F$ given $Y$ suffices. This statement concerns an \emph{equivalent representation}. The original hidden label need not depend on $L$ alone.
+
+\colorlet{accent}{teal}
+\sub{2 \enspace Reference settings can force a common label}
+Suppose $Y=y(U,L)$ and a decoder with inputs $(L,Z)$ must return $Y$ on reference trials. Include every other input, even private randomness, in $Z$. At fixed $\ell$, join two possible values of $U$ if the same reference input $Z$ has positive probability under each. A correct decoder forces the same answer along every edge. Connectivity implies $Y=\psi(L)$. One common input or a strict majority as on page 4 suffices. Separately verify that the active responses can be generated with the required independences.
+
+\colorlet{accent}{rust}
+\sub{3 \enspace Information bounds can replace independence}
+Suppose a classical explanation supplies a joint table $T$ with $I(Y^n;T)\le K$. Let $Y_i$ be independent, and $T_i$ be read from $T$. If every compatible one-position law requires $I(Y_i;T_i)\ge\Delta>0$, then
+\[
+ K\ge I(Y^n;T)\ge \sum_{i=1}^n I(Y_i;T_i)\ge n\Delta.
+\]
+The middle step uses conditional subadditivity. Thus a realizable quantum experiment with $n\Delta>K$ gives a gap. On a nonempty compact set of finite candidate laws excluding independence, continuity supplies such a $\Delta$.
+\take{Scope.}{To transfer an existing witness, check that the recovered data and sources obey its graph. Page 10 gives a bound $K$ for a selector with any finite number of active settings. Page 11 shows how to obtain $\Delta$ for a different experiment.}
+
+% 10. Exact attribution at each step and the direction of the special case.
+\heading{switch}{teal}{Prior work \quad / \quad Blaschke's switch}{Relation to the switch construction}{What comes from the switch?}
+\lead{Blaschke asks when a selector can route a symbol to one of two receivers. The same selection argument can bound a whole table of responses, even when the responses are noisy and only a field of the report is copied.}
+
+Use the functions on page 5 with independent $U,L,W$. In \source{591-L634}{Blaschke's notation}, $(A,B,C,D)$ are our $(F,X,A,E)$, and his $(Y,Z,X)$ are our $(U,L,W)$. Keep $Y=h(F)$, with $h$ any fixed function. Every supported $f$ must give the same positive branch probabilities $p_x$. Write $r=p_\star$ and let $J$ index the active settings. Require $A=a_\star$ and $E=Y$ exactly on $\star$.
+
+\sub{The general selection bound}
+With one draw of $F$ we can construct a table $T=(A_x:x\in J)$ with all required marginals and
+\[
+ \boxed{\displaystyle I_P(Y;T)\ \le\
+   \log_2\lfloor 1/r\rfloor + \sum_{x\in J}\log_2(1/p_x).}
+\]
+\textbf{How many labels are possible?} At fixed $\ell$, different answers require disjoint reference sets of $W$, each of mass $r$. Hence at most $\lfloor 1/r\rfloor$ labels can occur. This is Blaschke's \source{1569-L1590}{local list argument}. As in his \source{800-L813}{entropy calculation},
+\[
+ I(Y;U)\le I(Y,L;U)=I(Y;U\mid L)\le H(Y\mid L)\le\log_2\lfloor1/r\rfloor.
+\]
+\textbf{How much does selection add?} Repeat page 6 with one restricted draw per active setting. The product of \source{804-L806}{one-branch density factors} gives divergence $\sum_{x\in J}\log_2(1/p_x)$ from unrestricted draws. This bounds $I_P(U,L;W_J)$ for the collection of draws $W_J$. Since $T$ uses $U,W_J$ and $Y$ uses $U,L$,
+\[
+ I_P(Y;T)\le I(Y;U)+I_P(Y;W_J\mid U)\le I(Y;U)+I_P(U,L;W_J).
+\]
+
+\textbf{Why count both draws?} A \note{extensions.md\#why-both-selection-factors-matter}{classical example with 20 labels} at the rates on page 5 gives $I_P(Y;T)=\log_2 20$. Counting only one draw would give the false limit $\log_2 5$.
+
+\sub{Recovering one direction of the biased switch}
+Set $Y=F$ and $r>1/2$. On $\star$ let $E$ copy $F$ and freeze $A$. On the sole active setting of probability $t=1-r$, let $A$ copy $F$ and freeze $E$. Then $T=F$ under $P$. Under $R$ they are independent, and the density is bounded by $1/t$. For each supported $f$,
+\[
+ P_F(f)=P(F=f,T=f)\le P_F(f)R_T(f)/t .
+\]
+Thus $R_T(f)\ge t$. For $m$ symbols, $mt\le1$. This recovers \source{636-L675}{necessity in this orientation}. Blaschke also treats achievability, fair switches and \source{1136-L1160}{imperfect copying}.
+\take{What the joint construction adds.}{With two settings we retain the same $B$ in both rows. Separate information bounds can miss what the two answers reveal together. A classical obstruction to a switch also needs a quantum implementation to establish a gap.}
+
+% 11. Two applications where no CHSH inequality is needed.
+\heading{examples}{ink}{Applications \quad / \quad Two other experiments}{Two applications beyond Bell}{Two transfers beyond Bell}
+\lead{In the first graph $A$ sends a message to $X$. In the second example $X$ again chooses the measurement at $A$, but the label now has three values.}
+
+\colorlet{accent}{blue}
+\sub{An Evans example where cardinality works directly}
+\aside{Evans}{Start from the \href{https://doi.org/10.1103/3854-r395}{binary Evans witness of Lauand et al.} The central site $A$ sends its outcome to endpoints $X$ and $B$. On the target, keep $A$ and $X$. Let $L$ send a fresh uniform bit $Y$ to $E$ and $F$. At $F$ use $Y$ as the endpoint input and report $(Y,B)$. Site $E$ copies $Y$. The quantum sources $U$ and $W$ supply the two pairs, with $E$ ignoring its share of $W$.}
+
+The data give $Y\ind(A,X)$ by independence and no signalling. Page 9, with $N=W$, permits a fresh independent $Y$ in a classical model. Substituting $Y=A$ would now recover the forbidden Evans law in both models, since
+\[
+ p_{\rm Evans}(a,x,b)=2\,p_{\rm target}(A=a,X=x,Y=a,B=b).
+\]
+Here $X$ reads $A$. The only pair without a common source is $F,X$, and only $F$ has no visible parent. Thus no relabelling gives the selector arrangement on pages 4 and 5. Conversely, the \href{https://github.com/eliewolfe/mDAG-analysis/blob/main/cardinality_fritz.py}{implemented binary test} has no direct placement on $G_d$, where page 4 succeeds.
+
+\colorlet{accent}{teal}
+\sub{An instrumental test for the other two certificates}
+Use the \href{https://arxiv.org/abs/1804.04119}{instrumental game of Van Himbeeck et al.} Take a uniform trit $Y$, treatment $B$ and response $A$. At each position read the answer at input $x=B$ from the corresponding row. The observed probabilities are $\Pr(Y=y,B=b,A=a\mid X=b)$, summed over the winning cells. These slices normalize because $F$ has the same law on either setting.
+
+\begin{tabularx}{\linewidth}{@{}P{.08\linewidth}P{.28\linewidth}ZP{.16\linewidth}@{}}
+\toprule
+$Y$ & \textbf{Win if} & \textbf{Action at $F$} & \textbf{Win rate}\\
+\midrule
+0 & $B=A$ & Measure $Z$ & $s$\\
+1 & $A=0$ & Measure $X_{\rm P}$ & $s$\\
+2 & $B=0$ and $A=1$ & Set $B=0$ & $1/2$\\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+Use the same state and reference as before, with $A$ measuring $(Z+(-1)^xX_{\rm P})/\sqrt2$. The mean win rate is $q=(3+\sqrt2)/6$. With fixed $T$, winning at 2 requires $A_0=1$. Winning also at 1 then requires $A_1=0$, making 0 impossible. So an independent table wins at most $2/3$. This proves a one-pair gap on $G_d$.
+
+\take{On $G_g$.}{At each position, the table permits a win for some treatment with probability at least $q$, versus at most $2/3$ under independent label and table marginals. Data processing gives $\Delta\ge q\log_2(3q/2)+(1-q)\log_2(3(1-q))$. With one selector for 289 pairs, $289\Delta>\log_2 25$.}
+
+% 12. Keep the exact baseline denominator and the extra paper proofs separate.
+\heading{counts}{ink}{Census \quad / \quad Further reading}{Census and sources}{Which classes acquire a proof?}
+\lead{The automated search proves gaps in 355 of 392 district-irreducible classes. Applying the two further certificates directly adds 13 classes, leaving 24 before any further propagation.}
+
+\begin{tabularx}{\linewidth}{@{}Zrrr@{}}
+\toprule
+\textbf{Evidence included, cumulatively} & \textbf{Added} & \textbf{Proved} & \textbf{Left}\\
+\midrule
+Automated search before cardinality & & 350 & 42\\
+\textcolor{blue}{1\quad Cardinality} \enspace (in the search) & 5 & 355 & 37\\
+\textcolor{teal}{2\quad Reference settings} & 5 & 360 & 32\\
+\textcolor{rust}{3\quad Information bounds} & 8 & 368 & 24\\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+These are \repo{district_census.md}{the same 392 classes} throughout. The search keeps all members available and counts the classes containing district-irreducible graphs. The extra proofs below are separate from the search output. The 37 classes it leaves each contain one retained graph.
+
+\sub{How to recognize a placement}
+Only two shared sources touch $F$. One supplies $F,A$ with entanglement. The other supplies $F,E$ with the label. All other sources must lie within $X,A,E$. Require $X\to A$. The only other allowed arrows are $F\to X$, $X\to E$ and $A\to E$. The quantum construction can ignore these optional arrows and sources. Classically, giving all downstream randomness to $X,A,E$ only helps them, so page 6 applies. If no source reaches both $X$ and $A$, page 4 applies.
+
+\begin{tabularx}{\linewidth}{@{}P{.31\linewidth}ZP{.27\linewidth}@{}}
+\toprule
+\textbf{First proof counted} & \textbf{Baseline class numbers} & \textbf{Blaschke examples}\\
+\midrule
+Reference, one pair & 1, 9, 13, 32, 36 & $G_c,G_d$\\
+Information, 27 pairs & 8, 11, 16, 31, 33, 34, 35, 37 & $G_a,G_b,G_e,G_f,G_g$\\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+The information bound covers all 13. Five also have the one-pair proof. There are 14 placements because class 1 admits two choices of roles. Count that class once. The \note{census.md}{full mapping} gives the sources and parents for every match.
+
+\sub{Sources and reproducible checks}
+\href{https://doi.org/10.1088/1367-2630/14/10/103001}{Fritz, \emph{Beyond Bell's theorem}} gives the prediction construction. The \href{https://arxiv.org/abs/2512.04058}{Khanna, Pusey and Colbeck paper} motivates $H$. The \repo{cardinality-aware-fritz/cardinality-aware-fritz.pdf}{binary proof} credits Matt Pusey's dot agent for the support argument. See also \source{165-L184}{Chris Blaschke, \emph{What probabilities reveal about hidden common causes}}, for the seven graphs, and \jump{switch}{page 10} for the switch results used here.
+
+\take{Check the claims.}{The \note{README.md}{detailed proof} gives the coupling and exact arithmetic. The \note{check_witness.py}{witness checker} tests the measurements, simulations and inequalities. The \note{check_census.py}{graph checker} rebuilds the baseline and tries all 24 role assignments. A failed placement leaves that proof route inconclusive.}
+\end{document}
