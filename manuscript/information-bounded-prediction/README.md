@@ -91,15 +91,20 @@ K_x(dw\mid f)=\frac{\mathbf 1_{S_x(f)}(w)}{p_x}\,\mu_W(dw),\qquad x=0,1.
 
 Set $A_x=d(x,U,W_x)$ and $T=(A_0,A_1).$ Call this coupled law $P.$ These are mathematical draws from the hypothetical classical functions. No simultaneous quantum measurement is required. The two rows use the **same** $Y,B$ and the same upstream sources.
 
-Step 1 normalizes each kernel. Integrating out the other draw gives, for any event $C$ of the pair of visible reports,
+Step 1 normalizes each kernel. Let $\mu$ be the original product law of $U,L,W.$ For any event $C$ of the pair of visible reports, integrate out the other draw to obtain
 
 ```math
-\begin{aligned}
-P((F,A_x)\in C)
- &=\frac{1}{p_x}\int \mathbf 1_{S_x(\phi(u,\ell))}(w)
- \mathbf 1_C(\phi(u,\ell),d(x,u,w))\,d\mu_U(u)\,d\mu_L(\ell)\,d\mu_W(w)\\
- &=p((F,A)\in C\mid X=x).
-\end{aligned}
+P((F,A_x)\in C)=\frac{1}{p_x}
+\mathbb E_{\mu}\left[
+\mathbf 1_{S_x(F)}(W)\,\mathbf 1_C(F,d(x,U,W))
+\right].
+```
+
+Inside this expectation the first indicator selects precisely the original trials with $X=x.$ On those trials $d(x,U,W)=A.$ Consequently
+
+```math
+P((F,A_x)\in C)=\frac{p((F,A)\in C,X=x)}{p_x}
+=p((F,A)\in C\mid X=x).
 ```
 
 This identity uses both the observed rates and the graph. No independence between the two responses is inferred from the data.
